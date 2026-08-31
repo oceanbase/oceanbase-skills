@@ -3,7 +3,7 @@ name: cluster-management
 description: Deploy and operate community or commercial OceanBase clusters with obd, including distributed and commercial standalone or centralized forms, multi-node maximum-utilization sizing, lifecycle changes, upgrades, monitoring, OCP, network access, Config Server, Binlog/CDC services, OMS, oceanbase.ai, oblogservice, and shared-storage topologies. Use for OceanBase cluster control-plane work; route tenant, benchmark, diagnostic, controller-administration, and unrelated product workflows elsewhere.
 metadata:
   author: oceanbase
-  version: "3.0"
+  version: "2.0.1"
 ---
 
 <!-- Compatibility anchors retained for published 2.x deep links. -->
@@ -54,7 +54,7 @@ Before the first package lookup, download, import, or image load for a deploymen
 
 ## Online Package Source Priority
 
-Before any package network request, apply the shared [fixed mirror-source and acquisition-fallback workflow](../obd-administration/references/mirror-and-repositories.md#fixed-online-package-source-order). Try normal OBD/repository acquisition on the selected controller first. If that path fails, try the exact artifact there with `curl`, `wget`, the operating-system package manager, or another applicable downloader; verify it, import an OBD-consumed RPM with `obd mirror clone <path>` or use the artifact's proved local registration/install path, and continue through local resolution. If every controller-local method fails, use another reachable host only as a checksummed artifact relay from the same ordered sources; do not move OBD or deployment execution. Never use `obd mirror` as a network downloader.
+Classify the requested artifact as public/community or commercial before any package network request. Public/community artifacts follow the shared [fixed mirror-source and acquisition-fallback workflow](../obd-administration/references/mirror-and-repositories.md#fixed-online-package-source-order): try normal OBD/repository acquisition on the selected controller first, then controller-local `curl`, `wget`, the operating-system package manager, or another applicable downloader, and use a checksummed relay only after the controller-local paths fail. Commercial (Enterprise Edition) artifacts instead follow the [commercial package-acquisition workflow](../obd-administration/references/mirror-and-repositories.md#commercial-package-acquisition); never search the community mirrors for them. Verify every acquired artifact and import an OBD-consumed local RPM with `obd mirror clone <path>` or use its proved local registration/install path. Do not move OBD or deployment execution, and never use `obd mirror` as a network downloader.
 
 ## Default Database Bootstrap Password
 

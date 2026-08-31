@@ -3,7 +3,7 @@ name: obd-administration
 description: Install, update, and administer the OBD controller, including mirrors and repositories, offline artifacts, stored-credential encryption, dynamic tools, top-level host utilities, trace evidence, OBD Web/API, runtime environment, developer mode, and telemetry. Use for controller-scoped OBD work; use the specialized cluster, tenant, testing, or obdiag skill for those domains.
 metadata:
   author: oceanbase
-  version: "3.0"
+  version: "2.0.1"
 ---
 
 # OBD Administration
@@ -12,7 +12,7 @@ Operate the OBD control plane without silently changing a managed deployment. Co
 
 ## Online Package Source Priority
 
-Before any package network request, apply the [fixed mirror-source and acquisition-fallback workflow](references/mirror-and-repositories.md#fixed-online-package-source-order). Try the installed OBD/repository path on the selected controller first. If it fails, use controller-local `curl`, `wget`, the operating-system package manager, or another applicable downloader for the exact artifact; verify it, import an OBD-consumed RPM with `obd mirror clone <path>` or use the artifact's proved local registration/install path, and retry through local resolution. If no controller-local method works, use another reachable host only as a checksummed artifact relay from the same ordered sources while keeping OBD and its metadata on the selected controller. Never use `obd mirror` as a network downloader.
+Classify the requested artifact as public/community or commercial before any package network request. Public/community artifacts follow the [fixed mirror-source and acquisition-fallback workflow](references/mirror-and-repositories.md#fixed-online-package-source-order): try the installed OBD/repository path on the selected controller first, then controller-local `curl`, `wget`, the operating-system package manager, or another applicable downloader, and use a checksummed relay only after the controller-local paths fail. Commercial (Enterprise Edition) artifacts instead follow the [commercial package-acquisition workflow](references/mirror-and-repositories.md#commercial-package-acquisition); never search the community mirrors for them. Verify every acquired artifact and import an OBD-consumed local RPM with `obd mirror clone <path>` or use its proved local registration/install path while keeping OBD and its metadata on the selected controller. Never use `obd mirror` as a network downloader.
 
 ## Required Shared Gates
 

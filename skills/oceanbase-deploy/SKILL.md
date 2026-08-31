@@ -3,7 +3,7 @@ name: oceanbase-deploy
 description: Route OceanBase deployment and operations through obd across community, commercial distributed, and commercial standalone or centralized product forms. Use for general or multi-domain OceanBase/obd requests, product-form discovery, or when the correct specialized skill is unclear. Route concrete work to cluster management, OBD administration, tenant management, testing, or diagnostics. Preserve the bundled SeekDB route for OBD-managed SeekDB lifecycle, HA, and monitoring work.
 metadata:
   author: oceanbase
-  version: "3.0"
+  version: "2.0.1"
 ---
 
 <!-- Compatibility anchors retained for published 2.x deep links. -->
@@ -40,6 +40,8 @@ Before the first package lookup or acquisition for any deployment, component add
 ## Online Package Source Priority
 
 For every package acquired online from OceanBase public repositories, first let the selected controller-side OBD or repository workflow try the exact artifact in this fixed mirror-source order: `https://mirrors.oceanbase.com`, then the direct package directories under `https://mirrors.aliyun.com/oceanbase`. Do not put a generic Internet-connectivity test ahead of the first source attempt. Across the required attempts on one source, do not repeat only the same failed fetch path: after the normal OBD/repository acquisition fails, try the exact file on the same controller with `curl`, `wget`, the operating-system package manager, or another applicable downloader. Verify the artifact, import an OBD-consumed local RPM with `obd mirror clone <path>` or use the artifact's version-proved local registration/install path, and retry through local resolution. If no controller-local method can acquire it, use another reachable host only as a checksummed artifact relay from the same ordered sources; keep OBD and execution on the selected controller. Ask only after the approved sources, compatible suffixes, controller-local methods, and relay have failed, or before introducing an unlisted source or a different controller. Never use `obd mirror` as a network downloader. Read the detailed [fixed package-source workflow](obd-administration/references/mirror-and-repositories.md#fixed-online-package-source-order) before the first package network request.
+
+That public mirror order applies only to public/community artifacts. OceanBase community repositories do not provide commercial (Enterprise Edition) artifacts, so never probe them for a commercial package. Obtain commercial standalone/centralized packages from the [OceanBase Standalone Software Center](https://www.oceanbase.com/softwarecenter-standalone). A contracted Enterprise Edition customer can use the authenticated [Enterprise Software Download](https://www.oceanbase.com/user/software-enterprise) portal or contact their OceanBase support representative. If the required entitlement or authenticated download is not available to the executing agent, ask the user for the exact commercial files or their existing path before acquisition; do not substitute community packages. Read the detailed [commercial package-acquisition workflow](obd-administration/references/mirror-and-repositories.md#commercial-package-acquisition).
 
 ## Default Database Bootstrap Password
 

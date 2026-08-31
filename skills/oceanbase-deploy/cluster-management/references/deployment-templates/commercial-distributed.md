@@ -4,7 +4,7 @@ Use this blueprint for an authorized commercial distributed OceanBase artifact s
 
 ## Required User and Artifact Inputs
 
-- approved repository, all-in-one bundle, or local artifacts with provenance and access/license boundary;
+- contracted [Enterprise Software Download](https://www.oceanbase.com/user/software-enterprise) access, support-delivered artifacts, an approved commercial repository/all-in-one bundle, or local artifacts with provenance and access/license boundary; community repositories are not a commercial package source;
 - exact OceanBase version, release, architecture, hash, plugin/workflow identity, and full dependency closure;
 - supported upgrade/deployment compatibility evidence for OBD, OS/runtime, OBProxy, OBAgent, OCP, Config Server, log service, and storage mode as selected;
 - cluster identity, target hosts, any explicit zone/failure-domain mapping, paths, ports, resources, non-database credential sources, and any explicitly supplied database bootstrap-password override; when no mapping is supplied for multiple Observer hosts, assign each distinct host to a distinct new zone in deterministic host order without asking, and do not request a password override when none was supplied;

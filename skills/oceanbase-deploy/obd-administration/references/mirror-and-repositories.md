@@ -12,9 +12,18 @@ When acquisition serves a deployment, component addition, upgrade, or reinstall,
 
 Read the installed `obd mirror` and `obd repo` help before constructing commands; available subcommands and argument forms vary by OBD build.
 
+## Commercial Package Acquisition
+
+OceanBase community repositories do not provide commercial (Enterprise Edition) artifacts. Do not query `mirrors.oceanbase.com`, `mirrors.aliyun.com/oceanbase`, or another community repository for a commercial package, and do not run the public mirror retry matrix merely to prove that a known commercial artifact is absent.
+
+- Obtain commercial standalone/centralized packages from the official [OceanBase Standalone Software Center](https://www.oceanbase.com/softwarecenter-standalone).
+- A contracted Enterprise Edition customer can obtain entitled packages from the authenticated [Enterprise Software Download](https://www.oceanbase.com/user/software-enterprise) portal or through their OceanBase support representative.
+
+Use an authenticated portal only through user-approved access already available to the workflow. If entitlement, an authenticated session, or support-delivered artifacts are unavailable, ask the user for the exact required files or their existing path; name the complete missing commercial package closure rather than asking them to choose implementation details. After receipt, verify provenance, product form, version, release, architecture, operating-system compatibility, checksum, and dependency closure, transfer the artifacts to the selected controller when necessary, verify them again there, and import/register them through the version-supported local path. Never substitute a community artifact for a missing commercial one.
+
 ## Fixed Online Package Source Order
 
-For every package carried by the OceanBase public repositories, use these mirror sources in exactly this order:
+For every public/community package carried by the OceanBase public repositories, use these mirror sources in exactly this order:
 
 1. `https://mirrors.oceanbase.com`
 2. the direct package directories under `https://mirrors.aliyun.com/oceanbase`

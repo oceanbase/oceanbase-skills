@@ -5,7 +5,7 @@ Use this blueprint only when the installed OBD build and supplied commercial art
 ## Required Inputs
 
 - product terminology and intended operating mode confirmed by the user;
-- component key, version, release, architecture, artifact hash, plugin identity, and approved source;
+- component key, version, release, architecture, artifact hash, plugin identity, and approved source from the [OceanBase Standalone Software Center](https://www.oceanbase.com/softwarecenter-standalone), contracted [Enterprise Software Download](https://www.oceanbase.com/user/software-enterprise), an OceanBase support representative, or already supplied entitled files; community repositories are not a commercial package source;
 - supported host count and topology from the installed plugin;
 - controller management address, Observer service identity, SQL/RPC/obshell addresses, and client routing;
 - canonical home/data/log paths, storage mode, resources, non-database credentials, any explicitly supplied database bootstrap-password override, and lifecycle expectations; do not request an override when none was supplied;
