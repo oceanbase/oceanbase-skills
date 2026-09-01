@@ -28,7 +28,9 @@ Determine the product form from the user's stated goal plus observable evidence:
 
 OBD builds commonly use `oceanbase-ce` for community distributed deployments, `oceanbase` for commercial distributed deployments, and `oceanbase-standalone` for the standalone or centralized commercial form. Treat these as candidates, not universal aliases: confirm the exact component key in the installed build before using it.
 
-Do not copy a community template and replace only the component name. Product forms can differ in package closure, topology, required parameters, supported lifecycle commands, and compatibility rules.
+Treat `oceanbase-ce` and `oceanbase` as one distributed OBD operating family unless the installed public surface or version-matched official documentation proves a material difference. The reviewed OBD source groups both component keys under the same OceanBase component family and common plugin workflows, while the official V4.6.0 guide states that OBD supports both editions and uses Community Edition as its worked example. Therefore, reuse the distributed server/global configuration structure and ordinary deployment, lifecycle, tenant, component, monitoring, and upgrade workflows by default. Do not convert an example's `oceanbase-ce` spelling into a community-only capability restriction.
+
+Still replace every artifact-specific identity consistently: component/package names, companion libraries, repository source, version/release/hash, and any proxy or utility name. Resolve actual licensed features, compatibility modes, shared-storage behavior, and commercial artifact entitlement from the selected product. `oceanbase-standalone` remains a different topology and schema. A configuration must never become a commercial one by changing only a single component key while leaving community package identities behind.
 
 ## Build a Capability Record
 
@@ -42,6 +44,8 @@ Use the evidence needed for the requested operation:
 6. Select a compatible artifact per component; use an exact reviewed artifact when reproducibility or an existing deployment requires it.
 7. Inspect the installed packaged plugin or workflow only when the public surface and observed state cannot establish an execution-critical behavior.
 
+When the requested behavior is a generic distributed OBD operation, absence of a second commercial-specific example is not negative evidence. Apply an edition-specific restriction only when the evidence names the component/product boundary or the installed behavior actually differs; record that evidence with the restriction.
+
 The evidence priority is:
 
 1. this Skill's applicable workflow and invariants;
@@ -53,6 +57,8 @@ The evidence priority is:
 If these layers disagree on a material behavior, report the conflict and prefer the installed public surface and observed state. Do not decompile or disassemble binaries, modify OBD/plugins, execute extracted code, or inspect a development checkout as routine capability discovery.
 
 ## Fixed Package Sources and Platform Fallback
+
+`ob-deploy` is edition-neutral and always remains a public controller artifact, even when it will manage a commercial OceanBase deployment. Resolve it first beneath `https://mirrors.oceanbase.com/community/`; do not infer a commercial OBD package from the target database edition.
 
 Classify the requested artifact before selecting a source. The fixed mirror-source order below applies only to public/community packages carried by the OceanBase public repositories; commercial (Enterprise Edition) artifacts follow the [commercial artifact boundary](#commercial-artifact-boundary) and must not be searched for in community repositories.
 
@@ -83,7 +89,7 @@ This revision was reviewed against the official OBD V4.6.0 Quick Start, User Gui
 
 ## Commercial Artifact Boundary
 
-OceanBase community repositories do not provide commercial (Enterprise Edition) artifacts. For commercial standalone/centralized packages, use the official [OceanBase Standalone Software Center](https://www.oceanbase.com/softwarecenter-standalone). A contracted Enterprise Edition customer can use the authenticated [Enterprise Software Download](https://www.oceanbase.com/user/software-enterprise) portal or contact their OceanBase support representative. Do not spend community-mirror attempts looking for these artifacts.
+OceanBase community repositories do not provide commercial (Enterprise Edition) database or component artifacts. For commercial standalone/centralized packages, use the official [OceanBase Standalone Software Center](https://www.oceanbase.com/softwarecenter-standalone). A contracted Enterprise Edition customer can use the authenticated [Enterprise Software Download](https://www.oceanbase.com/user/software-enterprise) portal or contact their OceanBase support representative. Do not spend community-mirror attempts looking for these artifacts. The edition-neutral `ob-deploy` controller package is explicitly outside this commercial boundary and remains under `https://mirrors.oceanbase.com/community/`.
 
 Commercial requests are supported, but the skill must not invent unavailable commercial material or assume access to a customer's entitlement. Determine whether the workflow has user-approved authenticated portal access, an approved commercial repository or all-in-one bundle, local RPM/TAR files, support-delivered artifacts, or an already registered deployment. If none is available, ask the user for the exact required commercial files or their existing path. Verify provenance, license/access boundary, checksum, dependency closure, and the target operating system before generating a commercial configuration.
 

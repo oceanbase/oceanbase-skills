@@ -32,6 +32,8 @@ metadata:
 
 This skill supports both community and commercial OceanBase. Never select a component key, package, YAML field, or lifecycle command from the product label alone.
 
+Community `oceanbase-ce` and commercial `oceanbase` distributed clusters use the same OBD operating model by default. Reuse the common distributed schema and deployment/lifecycle/tenant/upgrade workflows unless installed public evidence identifies a real difference. Do not classify a generic OBD function as community-only merely because the maintained example or official walkthrough uses `oceanbase-ce`; separate only exact package identities and channels, entitlement, licensed/compatibility-mode features, and version-specific plugin behavior. Keep `oceanbase-standalone` on its distinct standalone/centralized path.
+
 When OBD or the version-matched plugin is unavailable, you may still prepare a clearly labeled, non-executable decision blueprint containing placeholders and unresolved evidence. Do not claim schema validation, artifact compatibility, precheck success, or runtime support until those inputs exist.
 
 ## Default Controller, SSH, and Cluster Discovery
@@ -42,7 +44,7 @@ If both SSH user and password are omitted, first try passwordless `root` SSH wit
 
 ## Default New-Cluster Sizing
 
-When a new OceanBase deployment request does not specify resource values, a cap, or a non-maximum profile, select [maximum-utilization sizing](references/maximum-utilization.md) by default and do not ask the user to choose a deployment size. Preserve explicit user sizing. Apply maximum sizing only to the resolved target hosts and requested database component; do not infer extra nodes, optional components, or tenants.
+When a new OceanBase deployment request does not specify resource values, a cap, or a non-maximum profile, select [maximum-utilization sizing](references/maximum-utilization.md) by default and do not ask the user to choose a deployment size. For a distributed maximum deployment, use `obd cluster autodeploy` by default without requiring the user to know or request the command; do not substitute separate `deploy` and `start` as the ordinary maximum path. Preserve explicit user sizing. Apply maximum sizing only to the resolved target hosts and requested database component; do not infer extra nodes, optional components, or tenants.
 
 ## Default New-Cluster Zone Placement
 
@@ -50,11 +52,15 @@ For a new distributed deployment with multiple user-supplied Observer hosts and 
 
 ## Deployment Package Closure
 
-Before the first package lookup, download, import, or image load for a deployment, component addition, upgrade, or reinstall, read the shared [deployment package closure](../references/deployment-package-sets.md). Expand the final requested component graph into every primary and companion artifact before acquisition. A database RPM without its applicable `*-libs`, an OCP package without its plugin-selected JRE, or an OMS archive loaded on only some nodes is not a complete local/offline package plan.
+Before the first package lookup, download, import, or image load for a deployment, component addition, upgrade, or reinstall, read the shared [deployment package closure](../references/deployment-package-sets.md). Expand the final requested component graph into every primary and companion artifact before acquisition. Before deploying a cluster, prove a compatible controller-side SQL client and add `obclient` + matching `libobclient` before mutation when none exists. A database RPM without its applicable `*-libs`, an OCP package without its plugin-selected JRE, or an OMS archive loaded on only some nodes is not a complete local/offline package plan.
 
 ## Online Package Source Priority
 
+`ob-deploy` does not have separate community and commercial editions. For every target product form, classify the OBD controller RPM as a public artifact and obtain it first from `https://mirrors.oceanbase.com/community/`; never apply the commercial component acquisition path to `ob-deploy`.
+
 Classify the requested artifact as public/community or commercial before any package network request. Public/community artifacts follow the shared [fixed mirror-source and acquisition-fallback workflow](../obd-administration/references/mirror-and-repositories.md#fixed-online-package-source-order): try normal OBD/repository acquisition on the selected controller first, then controller-local `curl`, `wget`, the operating-system package manager, or another applicable downloader, and use a checksummed relay only after the controller-local paths fail. Commercial (Enterprise Edition) artifacts instead follow the [commercial package-acquisition workflow](../obd-administration/references/mirror-and-repositories.md#commercial-package-acquisition); never search the community mirrors for them. Verify every acquired artifact and import an OBD-consumed local RPM with `obd mirror clone <path>` or use its proved local registration/install path. Do not move OBD or deployment execution, and never use `obd mirror` as a network downloader.
+
+For every RPM-like artifact in either channel, apply the same platform-candidate order: exact target-OS suffix, then EL8, then EL7, preserving component/version/release/architecture and proving runtime compatibility. The fallback suffix does not change the artifact's public or commercial source boundary.
 
 ## Default Database Bootstrap Password
 
@@ -69,8 +75,9 @@ Read these references at the indicated point:
 - Define acceptance before execution with the [completion criteria](../references/completion-criteria.md).
 - After a failure, timeout, interruption, or mixed result, read [failure recovery and evidence](../references/failure-recovery-and-evidence.md) before retrying or cleaning.
 - Before cleanup, removal, destroy, redeploy, prune, or deletion, read [cleanup and ownership boundaries](../references/cleanup-boundaries.md).
+- Before the first command in an unattended or multi-stage execution, read [non-interactive automation execution](../references/automation-execution.md) and resolve every possible prompt; do not defer this until a command is already waiting for input.
 
-Treat `oceanbase-ce`, `oceanbase`, `oceanbase-standalone`, and `oceanbase.ai` as version-dependent candidate component keys. Confirm the installed plugin and repository entry. Do not turn a community configuration into a commercial configuration by renaming one key.
+Treat `oceanbase-ce`, `oceanbase`, `oceanbase-standalone`, and `oceanbase.ai` as version-dependent candidate component keys. Confirm the installed plugin and repository entry. The `oceanbase-ce`/`oceanbase` distributed structure is shared, but an edition transition still requires consistent replacement of the complete artifact identity and dependency closure rather than renaming one key.
 
 ## Route by Operation
 
@@ -100,6 +107,8 @@ Read only the references needed for the request.
 | Deploy, operate, or upgrade OMS through an installed OBD OMS workflow | [oms.md](references/oms.md) |
 | Commercial shared-storage deployment topology | [shared-storage.md](references/shared-storage.md) |
 | Load or inspect a license for an OBD-managed commercial standalone/centralized deployment | [commercial standalone license gate](references/deployment-templates/commercial-standalone.md#license-management) |
+
+For an ordinary unattended distributed deployment, keep the route bounded: common gates, `config-deployment.md`, exactly one distributed blueprint, `maximum-utilization.md` only when sizing is omitted or requested as maximum, package closure before acquisition, and `automation-execution.md` before the first command. Do not add the other edition's blueprint, standalone/shared-storage/OCP references, or implementation analysis unless that feature is actually selected or public evidence leaves a critical behavior unresolved.
 
 ## Essential Boundaries
 

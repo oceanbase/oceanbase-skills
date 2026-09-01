@@ -13,6 +13,19 @@ The names below are a maintained planning baseline, not permission to deploy eve
 
 An artifact already present with the exact reviewed identity can satisfy the closure; do not download it again merely to follow this list. A running dependency does not prove that its package is available to a later package-selecting workflow, and a package in the controller repository does not prove that the corresponding service is running.
 
+`ob-deploy` is the same public controller package for community and commercial deployments. Resolve it from `https://mirrors.oceanbase.com/community/` first; it is never part of the commercial database/component entitlement set.
+
+## Keep Distribution Channel and Platform Suffix Separate
+
+Artifact edition decides **where** a package may be acquired; target compatibility decides **which platform build** may run. Do not merge those decisions:
+
+- public/controller/community artifacts use the fixed public mirror order;
+- commercial database/component artifacts stay on the approved commercial channel or user-supplied path;
+- every RPM-like artifact in either channel uses the same candidate order: exact target operating-system suffix, then EL8, then EL7, while preserving product/component/version/release/architecture;
+- every fallback remains a candidate until its RPM requirements, loader, GLIBC, libraries/symbols, package-manager behavior, installation, and startup compatibility are proved on the target.
+
+An EL8 or EL7 commercial candidate does not become a community artifact, and a public mirror miss is not evidence that an entitled commercial build does not exist.
+
 ## Expand Database Components First
 
 For a controller-local or air-gapped repository, stage both the selected database package and its matching companion library package. For online resolution, prove both are available for the selected version, release family, architecture, and platform candidate even when OBD may skip downloading or installing the companion because the target host already satisfies `ldd`.
@@ -29,7 +42,7 @@ For a controller-local or air-gapped repository, stage both the selected databas
 
 For ARM hosts without LSE support, select the documented `nonlse` OceanBase database variant when the chosen version requires it. OceanBase All-in-One does not supply that variant. Keep its companion closure and architecture consistent with the selected package.
 
-## Community, Proxy, and Monitoring Sets
+## Distributed Database, Proxy, and Monitoring Sets
 
 The following sets describe deployment payloads after the controller itself is available:
 
@@ -134,13 +147,15 @@ Primary and standby members must resolve to a mutually compatible SeekDB package
 
 ## Controller-Side SQL Acceptance Tools
 
-The official V4.6.0 command-line deployment workflow expects an OBClient-compatible SQL client for verification, and OceanBase All-in-One installs OBClient. When OBD must supply the managed client tool, its closure is `obclient` + matching `libobclient`. An already approved compatible SQL client can satisfy the acceptance need without downloading OBClient; record its exact executable and version. Do not confuse this operator tool with a cluster component.
+The official V4.6.0 command-line deployment workflow expects an OBClient-compatible SQL client for verification, and OceanBase All-in-One installs OBClient. Before the first deployment mutation, inventory the selected controller for a compatible SQL client whenever authenticated SQL is part of acceptance. If none exists, add and acquire the controller-side client closure before deployment rather than discovering the gap after startup. When OBD supplies that tool, the closure is `obclient` + matching `libobclient`; an already approved compatible SQL client can satisfy the need when its exact executable/version and target protocol are proved.
+
+Do not treat OBD's private Python or an unverified `mysql.connector` import as the SQL client plan, and do not confuse this operator tool with a cluster component. If no compatible client or complete client closure can be obtained, report the acceptance prerequisite before mutating the cluster.
 
 ## Resolve and Acquire Every Closure Entry
 
 1. Freeze the requested topology and list every selected YAML component, companion requirement, conditional package actually chosen, external prerequisite, and already-satisfied artifact.
-2. For each RPM-like artifact, preserve product form, component name, version, release, architecture, and hash. Apply the target-system suffix first, then EL8, then EL7 only when the preceding candidate does not exist and runtime compatibility is verified. Do not apply an EL suffix to an image/archive that does not use one.
-3. Classify each candidate by distribution channel. For a public/community artifact, use the shared fixed source order: `mirrors.oceanbase.com`, then the direct package directory under `mirrors.aliyun.com/oceanbase`, with the defined three attempts per source before advancing. After normal OBD/repository fetching fails, vary those attempts with controller-local `curl`, `wget`, the package manager, or another applicable downloader; use the bounded artifact relay only after controller-local methods are exhausted. For a commercial (Enterprise Edition) artifact, never query those community mirrors; use the [official commercial acquisition channels](../obd-administration/references/mirror-and-repositories.md#commercial-package-acquisition) or ask the user for the exact entitled files or their existing path.
+2. For each RPM-like artifact in either edition/channel, preserve product form, component name, version, release, architecture, and hash. Apply the target-system suffix first, then EL8, then EL7 only when the preceding candidate does not exist and runtime compatibility is verified. Do not apply an EL suffix to an image/archive that does not use one.
+3. Classify each candidate by distribution channel independently of step 2. For a public/community artifact, use the shared fixed source order: `mirrors.oceanbase.com`, then the direct package directory under `mirrors.aliyun.com/oceanbase`, with the defined three attempts per source before advancing. After normal OBD/repository fetching fails, vary those attempts with controller-local `curl`, `wget`, the package manager, or another applicable downloader; use the bounded artifact relay only after controller-local methods are exhausted. For a commercial (Enterprise Edition) database/component artifact, never query those community mirrors; use the [official commercial acquisition channels](../obd-administration/references/mirror-and-repositories.md#commercial-package-acquisition) or ask the user for the exact entitled files or their existing path. The same EL8/EL7 fallback order still applies within that commercial channel.
 4. In **online mode**, prove a unique remote candidate for every required closure entry. OBD may fetch it during the package-selecting workflow; pre-downloading into the local repository is not required. If online fetching fails but an explicit download or relay obtains the artifact, transition the complete closure to local-package mode rather than mixing local and unresolved remote winners.
 5. In **local-package/offline mode**, acquire, verify, and import every required RPM closure entry on the selected remote controller before disabling participating remote repositories. Load node-local image artifacts such as OMS on every required node. Re-list the local repository and image inventory after import/load.
 6. Treat an All-in-One bundle as a transport for a tested package set, not as evidence by name. The V4.6.0 OceanBase All-in-One baseline includes deployment components except `obbinlog`, but contents vary by product series and it does not include the ARM `nonlse` database variant. Inventory the actual bundle and add every missing selected artifact explicitly.

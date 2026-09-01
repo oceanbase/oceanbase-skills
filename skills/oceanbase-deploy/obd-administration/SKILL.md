@@ -12,6 +12,8 @@ Operate the OBD control plane without silently changing a managed deployment. Co
 
 ## Online Package Source Priority
 
+`ob-deploy` is the same public OBD controller package for community and commercial OceanBase deployments. Always classify it as public and use `https://mirrors.oceanbase.com/community/` as its first and normal download location; never search commercial software channels for a separate commercial OBD package.
+
 Classify the requested artifact as public/community or commercial before any package network request. Public/community artifacts follow the [fixed mirror-source and acquisition-fallback workflow](references/mirror-and-repositories.md#fixed-online-package-source-order): try the installed OBD/repository path on the selected controller first, then controller-local `curl`, `wget`, the operating-system package manager, or another applicable downloader, and use a checksummed relay only after the controller-local paths fail. Commercial (Enterprise Edition) artifacts instead follow the [commercial package-acquisition workflow](references/mirror-and-repositories.md#commercial-package-acquisition); never search the community mirrors for them. Verify every acquired artifact and import an OBD-consumed local RPM with `obd mirror clone <path>` or use its proved local registration/install path while keeping OBD and its metadata on the selected controller. Never use `obd mirror` as a network downloader.
 
 ## Required Shared Gates

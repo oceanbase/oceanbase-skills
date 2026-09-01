@@ -2,13 +2,15 @@
 
 Use this blueprint only after the installed OBD build proves the community distributed component, commonly `oceanbase-ce`, and its exact plugin/schema. It is a rendering contract, not copy-paste production YAML.
 
+The distributed server/global structure and ordinary OBD workflows are shared with commercial distributed `oceanbase` unless installed evidence proves a difference. This page locks the community artifact identity and gives the concrete `oceanbase-ce` rendering; it is not evidence that a generic distributed OBD function is community-only.
+
 ## Required Inputs
 
 - approved OceanBase Community Edition version, release, architecture, artifact hash, repository source, and plugin identity;
 - one-node development or multi-node availability topology, target hosts, and any explicit zone/failure-domain mapping; when no mapping is supplied for multiple Observer hosts, assign each distinct host to a distinct new zone in deterministic host order without asking;
 - target host identities, SSH account, canonical paths, and ports, plus any explicitly supplied resource values or caps; when sizing is omitted, derive the resource budget through the default maximum-utilization workflow;
 - any user-specified initial cluster/administrator password override and any explicitly requested tenant behavior; do not request an override when none was supplied because OBD owns random generation by default;
-- explicit persistent auto-start choice; keep the schema option false or unset unless requested and approved through the lifecycle systemd gate;
+- keep persistent auto-start false or unset unless the user requested it; do not ask for an auto-start choice merely because the schema exposes one;
 - optional OBProxy/OBAgent/monitoring components, each separately justified.
 
 ## Version Gate
@@ -21,7 +23,7 @@ Inspect the selected community plugin's parameter definition and examples. Confi
 4. which values the plugin generates and which must be supplied;
 5. whether the selected package supports the target OS/runtime and intended topology.
 
-Do not copy fields from a commercial `oceanbase`, `oceanbase-standalone`, SeekDB, or older community plugin.
+Do not mix artifact identities from `oceanbase`, `oceanbase-standalone`, SeekDB, or another release into this `oceanbase-ce` manifest. The shared `oceanbase`/`oceanbase-ce` distributed structure may be reused when the installed schema agrees; standalone, SeekDB, package names, and edition-specific features remain separate.
 
 The V4.6.0 guide shows both `el7` and `el8` OceanBase packages for x86 and ARM. Apply the shared package policy without changing component/version/release/architecture: prefer the suffix matching the target OS major version, then EL8 when that artifact is absent, then EL7 when both earlier candidates are absent. Inspect the exact RPM requirements and target runtime, including loader, GLIBC, and required libraries, before using either fallback; suffix order alone does not prove compatibility.
 
@@ -105,6 +107,8 @@ oceanbase-ce:
 ```
 
 `package_hash` is documented for exact package selection in V4.6.0 examples/FAQ; use it only when the installed plugin schema accepts it. Confirm `obshell_port` support for the selected OceanBase version. On a multi-homed host, resolve the installed `local_ip`/`devname` rules instead of relying on automatic selection. If a key is unsupported, return to the installed example/schema; do not rename it by analogy.
+
+In this named-server structure, do not move `zone` into a `servers` list item. Require one sibling `serverN` section per listed name and verify the effective server-to-zone map before bootstrap; affected builds can parse an unknown list-item field while silently falling back every Observer to `zone1`.
 
 The V4.6.0 community schema documents `2881` as the default SQL port, `2882` as the default RPC port, and `2886` as the default obshell operation port. Preserve those familiar defaults when they fit the reviewed topology, but still treat them as explicit per-host manifest values and prove they are free. The guide warns not to change SQL or RPC ports after the cluster has started; route an existing identity change through the version-supported network/lifecycle workflow instead of editing the YAML in place.
 

@@ -29,6 +29,21 @@ Immediately before confirmation, display the deployment, component, repository o
 
 If an automation client has already left an OBD process waiting for input, identify the caller-owned PID and children, determine whether any mutation began, interrupt only that invocation through its normal caller/session boundary, and reconcile controller and target state before another attempt. Retry only after the first invocation is terminal or absent and idempotence is proved. Never leave an unidentified prompt-waiting process attached to the controller.
 
+### Known OBD Command Interaction Forms
+
+Resolve these forms against the installed help before launch; they are command-specific and must not be generalized to another subcommand:
+
+| Command/path | Unattended handling |
+|---|---|
+| `cluster destroy` | After the exact destructive target and removal set have already been authorized, reviewed V4.6.0 builds use `--confirm` to acknowledge that one destroy prompt. `-f`/`--force-kill` is process killing, not confirmation, and must never be substituted. |
+| `cluster prune-config` | After the exact metadata removal has been authorized, reviewed builds use `--confirm` for that one prompt. It does not authorize destroy or repository cleanup. |
+| `cluster init4env` | The reviewed public command has no confirmation option, while the workflow can prompt after displaying its system-parameter change list. Use a real PTY, match that exact prompt and target diff, and send one scoped answer; an ordinary pipe is not valid. |
+| `cluster upgrade` | The reviewed implementation can always display the selected package path and ask for confirmation about a non-official release, with no public bypass flag. Use a real PTY only after the exact hop/package table and upgrade scope pass the upgrade workflow. Do not pipe `yes`, use force, or ask the user for a duplicate confirmation when the explicit upgrade request already covers the proved package transition. |
+| `cluster edit-config` editor path | Follow the configuration-change workflow: use a real PTY and an editor that rewrites the generated file in place without changing its device/inode. Non-TTY stdin is a separate complete-YAML replacement path, not a way to drive the editor. |
+| `mirror clean` and other prompting repository deletion | Use a PTY unless the exact installed command exposes a reviewed confirmation selector. Expand and authorize the exact hash/path set first. |
+
+A PTY driver must wait for and match the expected command-specific prompt before sending its single response, capture a redacted transcript and PID, and fail closed on an unexpected prompt or target. It must not become a generic automatic-answer wrapper.
+
 ## Record Structured Events
 
 For unattended or multi-stage work, write an append-only JSON Lines record in an approved, permission-controlled local path. Use one event per line and keep raw secrets out of every field. At minimum record:

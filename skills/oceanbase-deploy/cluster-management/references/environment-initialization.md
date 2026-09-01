@@ -24,7 +24,18 @@ Use the installed syntax, commonly:
 obd cluster init4env <deploy_name>
 ```
 
-Preserve the trace. On every target verify live and persistent values, ownership/permissions, expected boot behavior, absence of duplicate/unrelated changes, and the original failed check. A successful exit is insufficient.
+The reviewed command has no public confirmation option, while its workflow can display a system-parameter change list and prompt before applying it. For unattended execution, use the command-specific real-PTY procedure in [non-interactive automation execution](../../references/automation-execution.md); do not pipe an answer. Match the displayed deployment and exact parameter list before sending one response.
+
+Prefer the supported `init4env` path. A manual equivalent is allowed only when all of the following are proved:
+
+1. the exact installed `init4env` workflow is version-supported but unusable because of a reproduced command/interaction defect, not merely inconvenient;
+2. the failed invocation is terminal and evidence proves whether it changed anything;
+3. the workflow's complete per-host change list, target values, persistent files, live effects, and rollback are known, and every item is necessary to clear the original deployment check;
+4. the manual plan applies exactly that bounded diff under the same target identity, without extra tuning, duplicate entries, broader limits/sysctl changes, or a reboot.
+
+The original request authorizes this exact necessary equivalent diff under the same persistent-change rule; do not ask for a duplicate confirmation. If the equivalence or prior state cannot be proved, stop rather than improvising host tuning.
+
+Preserve the trace and the exact execution path. On every target verify live and persistent values, ownership/permissions, expected boot behavior, absence of duplicate/unrelated changes, and the original failed check. For PAM limits or another setting applied at login/session creation, open a fresh SSH login under the actual deployment user and verify `ulimit` there; a pre-existing shell retaining the old value is not failure evidence. If the installed workflow says a reboot may be required, report that pending effect and do not reboot unless the user requested it. A successful exit is insufficient.
 
 If a host is partially changed, freeze cluster retries. Before rollback, re-inventory every deployment, process, and organization-owned baseline that may now depend on the changed host settings. Complete only the original exact diff, or treat a reviewed itemized rollback as a new recovery action after proving that it will not break those dependencies. Do not broaden sysctl/limits edits, force the workflow, or redeploy.
 

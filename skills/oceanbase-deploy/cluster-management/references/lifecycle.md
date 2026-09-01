@@ -67,15 +67,20 @@ Read [cleanup and ownership boundaries](../../references/cleanup-boundaries.md) 
 
 Obtain destructive authorization immediately before the exact command. Do not add an ignore, force, or standby-bypass option automatically.
 
+A deployment created in the current run, an empty business-tenant inventory, or discovery of a wrong zone/topology does not by itself authorize destroy and rebuild. Stop and report the current state unless the user already authorized that exact removal/recovery outcome. Never reinterpret a deployment defect as implicit cleanup consent.
+
 Before launching `destroy`, establish whether the caller has a controllable TTY. In a non-interactive runner, use only a public command-local confirmation form whose installed help and observed semantics prove that it acknowledges this exact prompt without widening deletion, forcing process termination, or changing standby behavior. Otherwise require a real PTY; an ordinary input pipe is not an interactive-session substitute. Do not enable controller-wide automatic confirmation, pipe generic `yes`, or substitute a force option. If neither safe form exists, stop before launch.
 
 If an earlier invocation is already waiting for confirmation, identify its caller-owned PID and children and determine whether destruction began. Interrupt only that waiting invocation through its caller/session boundary, then reconcile registration, tasks, processes, listeners, and paths before another attempt; do not leave it running or assume that terminating the client rolled back server-side work.
 
-After that authorization, preserve the installed public command shape:
+After that authorization, preserve the installed public command shape. In an interactive session use the ordinary prompt; in a non-interactive session, reviewed V4.6.0 builds expose `--confirm` as the command-local acknowledgement for the already-authorized deployment:
 
 ```bash
 obd cluster destroy <deploy_name>
+obd cluster destroy <deploy_name> --confirm  # non-interactive, only when installed semantics match
 ```
+
+Do not use `-f` as confirmation. On this command it means `--force-kill` and changes process-termination behavior; it requires its own proved need and authorization.
 
 After destroy, report independently whether deployment-owned processes/listeners/data paths were removed; empty deployment parent directories remain; OBD registration/configuration and traces remain; local mirror/package repositories remain; and any unexpected process, listener, data, unit, task, or reference remains. Expected controller evidence or an empty parent directory is not a failed data-destruction result, and destroy does not authorize `prune-config` or repository cleanup.
 
@@ -107,15 +112,17 @@ After redeploy, verify the replacement artifact/configuration, process/listener 
 
 Before execution, read installed help/workflow; inspect the matching registered name, target paths, ports, processes, and component set; and explain every object that can be overwritten or removed. In the inspected current source, `demo` internally enables force, clean, force-delete, and force-kill, while `perf` enables force, clean, force-delete, and maximum-resource generation. These are implicit implementation behaviors even when the user does not type those flags. Reconfirm them for the installed build and bind authorization to the complete collision and deletion set. Prefer a uniquely named config deployment whenever ownership is unclear.
 
-`perf` is the official maximum-specification local quick-deploy command, not an alias for `autodeploy`. It defaults to a build-defined component set and a fixed `perf` namespace. Do not silently substitute `autodeploy`, use it as a general production or commercial deployment path, or assume “maximum” consumes every byte safely. Reserve OS and operational headroom and review the generated topology and resources before execution.
+`perf` is the official maximum-specification local quick-deploy command, not an alias for `autodeploy`. It defaults to a build-defined component set and a fixed `perf` namespace. Do not silently substitute `autodeploy`, use it as a general production or multi-node deployment path, or assume “maximum” consumes every byte safely. The reviewed build advertises community component keys for this shortcut, but that is a build-specific command surface rather than a rule that quick deployment is inherently community-only; use a commercial component only when the installed `perf` help explicitly lists it. Reserve OS and operational headroom and review the generated topology and resources before execution.
 
 For multi-node maximum utilization, do not repeat `perf` per host. Follow the cluster-consistent workflow in [maximum-utilization.md](maximum-utilization.md).
 
-For the previously supported database-only demo scope, prefer the explicit long form when installed help confirms it:
+For a database-only demo scope, prefer the explicit long form with the resolved component when installed help confirms that component. The reviewed V4.6.0 example is:
 
 ```bash
 obd demo --components=oceanbase-ce
 ```
+
+Do not infer from that example that every build excludes `oceanbase`; equally, do not substitute `oceanbase` unless the installed shortcut help exposes it.
 
 After execution, verify the registered `demo` component list, real processes/listeners, exact paths, and authenticated SQL/HTTP data planes that apply. Report cleanup or overwritten state separately from the new demo result.
 

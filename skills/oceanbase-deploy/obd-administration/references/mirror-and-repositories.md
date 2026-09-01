@@ -12,12 +12,18 @@ When acquisition serves a deployment, component addition, upgrade, or reinstall,
 
 Read the installed `obd mirror` and `obd repo` help before constructing commands; available subcommands and argument forms vary by OBD build.
 
+## OBD Controller Package Is Edition-Neutral
+
+`ob-deploy` does not have separate community and commercial editions. Community, commercial distributed, and commercial standalone or centralized deployments all use the same public OBD controller package. Always classify `ob-deploy` as a public controller artifact and use `https://mirrors.oceanbase.com/community/` as its first and normal download location. If that source is exhausted, retain the public-package fallback order below; never switch `ob-deploy` to the commercial acquisition workflow or ask the user for a commercial OBD package merely because the target database is commercial.
+
 ## Commercial Package Acquisition
 
-OceanBase community repositories do not provide commercial (Enterprise Edition) artifacts. Do not query `mirrors.oceanbase.com`, `mirrors.aliyun.com/oceanbase`, or another community repository for a commercial package, and do not run the public mirror retry matrix merely to prove that a known commercial artifact is absent.
+OceanBase community repositories do not provide commercial (Enterprise Edition) database or component artifacts. Do not query `mirrors.oceanbase.com`, `mirrors.aliyun.com/oceanbase`, or another community repository for such a commercial package, and do not run the public mirror retry matrix merely to prove that a known commercial artifact is absent. This boundary does not include the edition-neutral public `ob-deploy` controller package.
 
 - Obtain commercial standalone/centralized packages from the official [OceanBase Standalone Software Center](https://www.oceanbase.com/softwarecenter-standalone).
 - A contracted Enterprise Edition customer can obtain entitled packages from the authenticated [Enterprise Software Download](https://www.oceanbase.com/user/software-enterprise) portal or through their OceanBase support representative.
+
+Within the approved commercial channel, use the same RPM platform-candidate order as other OBD-managed packages: exact target-system suffix, then EL8, then EL7, while preserving component/version/release/architecture and proving runtime compatibility. Suffix fallback never authorizes a switch to a community repository or package.
 
 Use an authenticated portal only through user-approved access already available to the workflow. If entitlement, an authenticated session, or support-delivered artifacts are unavailable, ask the user for the exact required files or their existing path; name the complete missing commercial package closure rather than asking them to choose implementation details. After receipt, verify provenance, product form, version, release, architecture, operating-system compatibility, checksum, and dependency closure, transfer the artifacts to the selected controller when necessary, verify them again there, and import/register them through the version-supported local path. Never substitute a community artifact for a missing commercial one.
 
@@ -27,6 +33,8 @@ For every public/community package carried by the OceanBase public repositories,
 
 1. `https://mirrors.oceanbase.com`
 2. the direct package directories under `https://mirrors.aliyun.com/oceanbase`
+
+For `ob-deploy`, source 1 resolves under `https://mirrors.oceanbase.com/community/` regardless of whether the database deployment is community or commercial. Preserve its exact version, release, architecture, and operating-system suffix while resolving the package beneath that tree.
 
 The second source means its actual `community/stable`, `development-kit`, or other proved package directory. Merely downloading or registering `https://mirrors.aliyun.com/oceanbase/OceanBase.repo` does not count as trying the second source when that file's resolved `baseurl` points back to `mirrors.oceanbase.com`. Record and use the package request's effective base URL, not the repository-definition download host.
 

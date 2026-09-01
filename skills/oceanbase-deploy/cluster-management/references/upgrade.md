@@ -12,7 +12,7 @@ Use the supported upgrade workflow for a version transition that requires compat
 6. Default to a rolling upgrade when the user did not specify an upgrade mode. Prove from the installed workflow that the selected path is rolling, then record order, health gates between units, expected mixed-version window, irreversible stage, and rollback artifact/data requirements. Do not ask the user to choose the default mode. If the installed path cannot perform a rolling upgrade, do not silently switch to component-wide or full-outage execution; report that limitation and stop unless the user explicitly requested another mode.
 7. Inventory restorable backups and separately preserve metadata/configuration snapshots. When the observed cluster has no backup (`backup_jobs=0` or the version-equivalent inventory is empty), record that fact and continue by default: the explicit upgrade request accepts the no-backup recovery risk and does not require another confirmation or automatic backup creation. A package downgrade is not necessarily a data-format rollback.
 
-Commercial and community paths must be resolved independently. Do not infer commercial upgrade support from an equivalent community version string, or select public community packages when a commercial artifact is missing.
+Community `oceanbase-ce` and commercial `oceanbase` distributed clusters use the same OBD upgrade operating workflow unless installed evidence proves a difference. Do not mark the generic command, rolling sequence, health gates, or recovery model community-only merely because a worked example uses `oceanbase-ce`. Resolve the exact source/target versions, hop route, package names/hashes, dependency compatibility, and distribution channel for the selected component; commercial artifacts remain commercial and must never be replaced by public community packages.
 
 ## Preflight and Default Execution Consent
 
@@ -21,6 +21,8 @@ Refresh product-side topology, tenant and replication health, active workloads/t
 Record the exact source and target identities, rolling sequence, client impact, backup evidence or confirmed absence, irreversible boundary, and recovery plan. An explicit request to perform the upgrade already authorizes the target version/artifact/configuration changes, rolling service restarts, and other persistent effects intrinsic to the proved path; do not request separate availability, configuration, persistent-change, or no-backup authorization. This does not authorize force, a non-rolling fallback, backup creation, destruction, redeploy, or an unproved recovery action.
 
 ## Execute
+
+For unattended execution, preflight interaction through [non-interactive automation execution](../../references/automation-execution.md). The reviewed implementation displays the selected package table and asks whether to proceed with a non-official release even when the package plan was already selected; it exposes no public confirmation-bypass option for that prompt. Do not treat the wording alone as proof that the selected artifact is unofficial. After the exact hop table, hashes, source, rolling scope, and ordinary upgrade authorization have passed this workflow, use a real PTY that matches that exact prompt and sends one scoped response. Do not use a pipe, generic `yes`, force, or another command's `--confirm`, and do not ask the user for a duplicate confirmation merely because the implementation prompts.
 
 Construct the command only from installed help, for example:
 
