@@ -3,7 +3,7 @@ name: oceanbase-deploy
 description: Route OceanBase deployment and operations through obd across community, commercial distributed, and commercial standalone or centralized product forms. Use for general or multi-domain OceanBase/obd requests, product-form discovery, or when the correct specialized skill is unclear. Route concrete work to cluster management, OBD administration, tenant management, testing, or diagnostics. Preserve the bundled SeekDB route for OBD-managed SeekDB lifecycle, HA, and monitoring work.
 metadata:
   author: oceanbase
-  version: "2.0.1"
+  version: "2.0.2"
 ---
 
 <!-- Compatibility anchors retained for published 2.x deep links. -->

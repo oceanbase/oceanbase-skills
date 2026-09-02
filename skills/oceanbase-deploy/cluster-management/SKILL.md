@@ -3,7 +3,7 @@ name: cluster-management
 description: Deploy and operate community or commercial OceanBase clusters with obd, including distributed and commercial standalone or centralized forms, multi-node maximum-utilization sizing, lifecycle changes, upgrades, monitoring, OCP, network access, Config Server, Binlog/CDC services, OMS, oceanbase.ai, oblogservice, and shared-storage topologies. Use for OceanBase cluster control-plane work; route tenant, benchmark, diagnostic, controller-administration, and unrelated product workflows elsewhere.
 metadata:
   author: oceanbase
-  version: "2.0.1"
+  version: "2.0.2"
 ---
 
 <!-- Compatibility anchors retained for published 2.x deep links. -->

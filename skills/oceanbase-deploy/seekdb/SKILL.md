@@ -4,7 +4,7 @@ description: >-
   Operate SeekDB through OBD: install or deploy, lifecycle, takeover, primary-standby HA, and OBD-managed OBAgent/Prometheus/Grafana monitoring for a SeekDB deployment. Use only when the requested mechanism is obd seekdb or the task is an OBD controller lifecycle, HA, or monitoring operation on an OBD-managed SeekDB deployment. Do not use for a generic SeekDB mention or for product documentation, non-OBD installation/build, SQL/CLI work, data import, or querying; route those to the top-level SeekDB product skill.
 metadata:
   author: oceanbase
-  version: "2.0.1"
+  version: "2.0.2"
 ---
 
 # obd-seekdb: SeekDB Operations Through OBD
