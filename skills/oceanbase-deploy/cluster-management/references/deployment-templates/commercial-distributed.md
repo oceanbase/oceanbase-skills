@@ -6,7 +6,7 @@ Commercial distributed and community distributed OceanBase use the same OBD depl
 
 ## Required User and Artifact Inputs
 
-- contracted [Enterprise Software Download](https://www.oceanbase.com/user/software-enterprise) access, support-delivered artifacts, an approved commercial repository/all-in-one bundle, or local artifacts with provenance and access/license boundary; community repositories are not a commercial package source;
+- an exact complete commercial package closure already registered in the selected controller's OBD local repository, or user-provided files/an existing accessible path with provenance and access/license boundary; do not automatically download from Enterprise Software Download, a software center, support, a private repository, or a community mirror;
 - exact OceanBase version, release, architecture, hash, plugin/workflow identity, and full dependency closure;
 - supported upgrade/deployment compatibility evidence for OBD, OS/runtime, and only the OBProxy, OBAgent, OCP, or Config Server actually selected;
 - cluster identity, target hosts, any explicit zone/failure-domain mapping, paths, ports, resources, non-database credential sources, and any explicitly supplied database bootstrap-password override; when no mapping is supplied for multiple Observer hosts, assign each distinct host to a distinct new zone in deterministic host order without asking, and do not request a password override when none was supplied;
