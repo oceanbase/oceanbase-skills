@@ -1,6 +1,6 @@
 # Physical Primary/Standby Tenants
 
-Use this workflow for tenant-level physical standby creation, topology inspection, switchover, failover, decouple, recovery-target changes, log-source changes, or protection-mode changes. Do not confuse it with deployment topology or SeekDB HA.
+Use this workflow for tenant-level physical standby creation, topology inspection, switchover, failover, decouple, recovery-target changes, log-source changes, or protection-mode changes. Do not confuse it with deployment topology.
 
 ## Prove Both Compatibility Layers
 

@@ -29,7 +29,6 @@ Resolve the product form before writing YAML, then read exactly one blueprint:
 
 - [Community distributed](deployment-templates/community.md)
 - [Commercial distributed](deployment-templates/commercial-distributed.md)
-- [Commercial standalone or centralized](deployment-templates/commercial-standalone.md)
 
 The blueprints are intentionally schema-gated. They identify required decisions and configuration structure without claiming that fields from one OBD/plugin version are valid in another. Produce an executable YAML only after validating every key against the selected installed plugin.
 
@@ -54,7 +53,7 @@ Apply this default only to a new deployment when the user did not specify the re
 Resolve the base independently on every target while logged in as the same login-session user that will run OBD and own the deployment:
 
 1. Enumerate canonical mounted filesystems and their available bytes, inode capacity, mount options, quota visible to the login user, persistence, and underlying mount identity. Rank candidates by usable free bytes after known commitments and required reserves—not by directory entry count, `du`, nominal device size, or a remembered path name.
-2. Exclude read-only, virtual, pseudo, volatile-memory, package-image, container-overlay, inaccessible, unknown-ownership, symlinked, non-empty deployment, or conflicting filesystems and paths. A network or shared filesystem is eligible only when the selected component and operational model explicitly support it.
+2. Exclude read-only, virtual, pseudo, volatile-memory, package-image, container-overlay, network/shared, inaccessible, unknown-ownership, symlinked, non-empty deployment, or conflicting filesystems and paths from this tested automatic-selection workflow.
 3. On each remaining filesystem, resolve a safe canonical parent that the login-session user can read, write, and traverse. In implementation mode, prove those effective permissions with a bounded uniquely named create/remove probe in that parent before rendering YAML. Do not `chmod` or `chown` an existing directory merely to make a larger filesystem win.
 4. Select the eligible filesystem with the greatest usable free capacity. On an exact tie, prefer the candidate with greater usable inode capacity, then the lexically first canonical parent for determinism. Do not fall back to the login user's home while a larger eligible filesystem exists, and do not assume that `/data/1`, `/data`, or `/mnt` exists or is largest without inspection.
 5. Create new, empty, non-symlinked, deployment-specific paths beneath the selected parent, owned by the login-session user. Resolve component `home_path`, `data_dir`, `redo_dir`, log, cache, and temporary paths as the installed schema and component layout permit. For Observer defaults, make home, data, and redo disjoint siblings such as `<base>/home`, `<base>/data`, and `<base>/redo`; when an eligible separate redo filesystem is selected, use a deployment-specific redo path on that filesystem instead of forcing it under the home/data filesystem. When the schema supports host-specific paths, retain each host's independently selected paths; when it requires one common path string, use a path that is eligible on every target and record that constraint.
@@ -130,11 +129,11 @@ Record these inputs before downloading artifacts or writing YAML:
 | Artifacts | component, version, release, operating-system suffix when applicable, architecture, hash, source, dependency closure |
 | Topology | deployment name, app/cluster identity, zones, server-to-component mapping |
 | SSH | target machine identity, management IP, SSH user/port/key and privilege boundary |
-| Paths | explicit user paths, or each host's verified largest writable persistent deployment base and the canonical home, data, log, redo, cache, temporary, and shared-storage paths beneath or associated with it as applicable |
+| Paths | explicit user paths, or each host's verified largest writable persistent deployment base and the canonical home, data, log, redo, cache, and temporary paths beneath or associated with it as applicable |
 | Network | management, SQL, RPC, obshell, proxy, monitoring, OCP, and component-specific addresses/ports |
 | Resources | CPU, memory, disk, inode, filesystem/mount, cgroup/container limits, and headroom; explicit user sizing when supplied, otherwise the verified maximum-utilization derivation |
 | Persistent host behavior | user-requested auto-start only; otherwise keep it disabled/unset without asking, and route an explicit request through the lifecycle systemd gate |
-| Optional scope | requested OBProxy, OBAgent, monitoring, OCP, Config Server, `oceanbase.ai`, `oblogservice`, or shared storage |
+| Optional scope | requested OBProxy, OBAgent, monitoring, OCP, or Config Server |
 | SQL acceptance tool | exact existing compatible controller-side client, or the pre-acquired `obclient` + matching `libobclient` closure when none exists |
 | Database bootstrap credential | OBD-generated by default; protected user override only when explicitly supplied |
 | Other secrets | approved protected input source and redaction plan; never literal reusable values |

@@ -37,8 +37,6 @@ ob-configserver:
 
 This fragment is not deployable until every placeholder, host, path, exposure decision, and installed-schema default is reviewed. In the V4.6.0 schema, `storage.database_type` supports `sqlite3` or `mysql`. A SQLite URL can be omitted to use the version's derived database under `home_path`; a MySQL or OceanBase MetaDB URL can contain a username and password, so construct it only in a protected local procedure and never place the literal URI in reusable YAML, chat, or reports. Verify the MetaDB database and least-privilege DDL/DML account separately.
 
-For multiple Config Server nodes, configure and prove a reachable load balancer before setting `vip_address` and `vip_port`. Do not use an arbitrary server address as a VIP. Verify backend health, failover, advertised URL, metadata-store concurrency, and every consumer path.
-
 ## Select One V4.6.0 Topology Branch
 
 ### Combined OceanBase, ODP, and Config Server

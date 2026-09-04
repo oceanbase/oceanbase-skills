@@ -1,9 +1,9 @@
 ---
 name: tenant-management
-description: Manage OceanBase tenant lifecycle, workload optimization, backup and restore, and physical primary/standby relationships through obd. Use for tenant creation, deletion, inspection, optimization, backup, restore, switchover, failover, or related disaster-recovery requests. Do not use for SeekDB HA or cluster deployment lifecycle.
+description: Manage OceanBase tenant lifecycle, workload optimization, backup and restore, and physical primary/standby relationships through obd. Use for tenant creation, deletion, inspection, optimization, backup, restore, switchover, failover, or related disaster-recovery requests. Do not use for cluster deployment lifecycle.
 metadata:
   author: oceanbase
-  version: "2.0.2"
+  version: "2.0.3"
 ---
 
 <!-- Compatibility anchors retained for published 2.x deep links. -->
@@ -61,6 +61,6 @@ Read the shared references required by the current stage:
 - Treat tenant drop, tenant restore, backup-task cancellation, restore-task cancellation, failover, and decouple as separate high-impact operations. Authorization for inspection, ordinary tenant creation, backup, restore, or switchover does not authorize cancellation. The V4.6.0/current reviewed restore path creates a new target tenant and refuses an existing target; do not invent overwrite semantics or turn restore authorization into permission to drop an existing tenant.
 - Do not place tenant, `standbyro`, storage, decryption, KMS, or other credentials in reusable commands or reports.
 - A tenant row or successful OBD exit is not completion. Apply the domain checks in the selected reference and verify an authenticated data-plane outcome when applicable.
-- Do not translate physical standby requests into SeekDB HA commands or infer a tenant relationship from deployment names alone.
+- Do not infer a tenant relationship from deployment names alone.
 
 For cluster deployment, component lifecycle, or upgrades, use [cluster-management](../cluster-management/SKILL.md). For benchmarks and functional tests, use [testing-and-benchmark](../testing-and-benchmark/SKILL.md).

@@ -23,7 +23,7 @@ Inspect the selected community plugin's parameter definition and examples. Confi
 4. which values the plugin generates and which must be supplied;
 5. whether the selected package supports the target OS/runtime and intended topology.
 
-Do not mix artifact identities from `oceanbase`, `oceanbase-standalone`, SeekDB, or another release into this `oceanbase-ce` manifest. The shared `oceanbase`/`oceanbase-ce` distributed structure may be reused when the installed schema agrees; standalone, SeekDB, package names, and edition-specific features remain separate.
+Do not mix artifact identities from `oceanbase` or another release into this `oceanbase-ce` manifest. The shared `oceanbase`/`oceanbase-ce` distributed structure may be reused when the installed schema agrees, while package names and proved edition-specific features remain separate.
 
 The V4.6.0 guide shows both `el7` and `el8` OceanBase packages for x86 and ARM. Apply the shared package policy without changing component/version/release/architecture: prefer the suffix matching the target OS major version, then EL8 when that artifact is absent, then EL7 when both earlier candidates are absent. Inspect the exact RPM requirements and target runtime, including loader, GLIBC, and required libraries, before using either fallback; suffix order alone does not prove compatibility.
 

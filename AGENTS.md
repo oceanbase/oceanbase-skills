@@ -38,9 +38,6 @@ oceanbase-skills/
 │   │   ├── tenant-management/    # Tenant ops
 │   │   │   ├── SKILL.md
 │   │   │   └── references/
-│   │   ├── seekdb/               # skill name obd-seekdb; stable path
-│   │   │   ├── SKILL.md
-│   │   │   └── references/
 │   │   └── testing-and-benchmark/ # Benchmarks
 │   │       ├── SKILL.md
 │   │       └── references/
@@ -74,7 +71,6 @@ oceanbase-skills/
 | `skills/oceanbase-deploy/obd-administration` | `obd-administration` | OBD controller installation, update, repositories, tools, Web/API, and runtime |
 | `skills/oceanbase-deploy/obdiag-diagnostics` | `obdiag-diagnostics` | Diagnostic collection, checks, analysis, scenes, ASH, and RCA through OBD |
 | `skills/oceanbase-deploy/tenant-management` | `tenant-management` | Tenant CRUD, backup, restore |
-| `skills/oceanbase-deploy/seekdb` | `obd-seekdb` | OBD-managed SeekDB deployment, lifecycle, takeover, and primary-standby HA |
 | `skills/oceanbase-deploy/testing-and-benchmark` | `testing-and-benchmark` | Sysbench, TPC-H, TPC-C, mysqltest |
 | `skills/seekdb` | `seekdb` (product) | Standalone SeekDB product: overview and routing |
 | `skills/seekdb/install` | `seekdb-install` | Install SeekDB on Linux/macOS/Windows (Homebrew / Docker / yum / apt / MSI / pip) |

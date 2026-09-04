@@ -44,7 +44,7 @@ Verify:
 - no unexpected mixed version, plugin, or repository state;
 - process start times, listeners, OceanBase topology and upgrade status;
 - authenticated SQL and representative read/write behavior;
-- OBProxy, OCP, monitoring, Config Server, log service, and shared-storage integrations selected by the deployment;
+- OBProxy, OCP, monitoring, and Config Server integrations selected by the deployment;
 - configuration and tenant/data integrity, plus no unexplained residual task or artifact.
 
 ## Failure and Rollback

@@ -20,13 +20,12 @@ Read the installed `obd mirror` and `obd repo` help before constructing commands
 
 ## OBD Controller Package Is Edition-Neutral
 
-`ob-deploy` does not have separate community and commercial editions. Community, commercial distributed, and commercial standalone or centralized deployments all use the same public OBD controller package. Always classify `ob-deploy` as a public controller artifact and use `https://mirrors.oceanbase.com/community/` as its first and normal download location. If that source is exhausted, retain the public-package fallback order below; never switch `ob-deploy` to the commercial acquisition workflow or ask the user for a commercial OBD package merely because the target database is commercial.
+`ob-deploy` does not have separate community and commercial editions. Community and commercial distributed deployments use the same public OBD controller package. Always classify `ob-deploy` as a public controller artifact and use `https://mirrors.oceanbase.com/community/` as its first and normal download location. If that source is exhausted, retain the public-package fallback order below; never switch `ob-deploy` to the commercial acquisition workflow or ask the user for a commercial OBD package merely because the target database is commercial.
 
 ## Commercial Package Acquisition
 
 OceanBase community repositories do not provide commercial (Enterprise Edition) database or component artifacts. Do not query `mirrors.oceanbase.com`, `mirrors.aliyun.com/oceanbase`, or another community repository for such a commercial package, and do not run the public mirror retry matrix merely to prove that a known commercial artifact is absent. This boundary does not include the edition-neutral public `ob-deploy` controller package.
 
-- Obtain commercial standalone/centralized packages from the official [OceanBase Standalone Software Center](https://www.oceanbase.com/softwarecenter-standalone).
 - A contracted Enterprise Edition customer can obtain entitled packages from the authenticated [Enterprise Software Download](https://www.oceanbase.com/user/software-enterprise) portal or through their OceanBase support representative.
 
 Within the approved commercial channel, use the same RPM platform-candidate order as other OBD-managed packages: exact target-system suffix, then EL8, then EL7, while preserving component/version/release/architecture and proving runtime compatibility. Suffix fallback never authorizes a switch to a community repository or package.

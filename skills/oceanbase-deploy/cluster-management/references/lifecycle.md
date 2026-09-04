@@ -4,7 +4,7 @@ Use this workflow for display, start, stop, restart, destroy, redeploy, prune, `
 
 ## Existing-Deployment Fast Path
 
-After routing an existing deployment's display/start/stop/restart/redeploy or automatic-start request here, do not load configuration-deployment, installation, mirror, tenant, testing, diagnostic, or sibling-skill references merely because they exist. Use the shared operation contract and completion criteria, add automation execution only for unattended or measured work, and add cleanup boundaries only for destroy/redeploy/prune or another actual removal. Read configuration-deployment only for a first start, failed-initial-start recovery, or a requested configuration/path change; read package acquisition only when the requested operation actually needs a new artifact. A concrete dependency such as OCP, shared storage, standby tenants, or monitoring still routes to its owning reference.
+After routing an existing deployment's display/start/stop/restart/redeploy or automatic-start request here, do not load configuration-deployment, installation, mirror, tenant, testing, diagnostic, or sibling-skill references merely because they exist. Use the shared operation contract and completion criteria, add automation execution only for unattended or measured work, and add cleanup boundaries only for destroy/redeploy/prune or another actual removal. Read configuration-deployment only for a first start, failed-initial-start recovery, or a requested configuration/path change; read package acquisition only when the requested operation actually needs a new artifact. A concrete dependency such as OCP, standby tenants, or monitoring still routes to its owning reference.
 
 For a healthy, already registered deployment with no package or configuration change, the compact sequence is: resolve the exact target and installed command form; capture OBD plus real process/listener/data-plane state; execute the one requested transition; verify the intended state at all applicable layers; then stop. Do not turn this fast path into a broad health audit or an excuse to skip destructive authorization.
 
@@ -79,7 +79,7 @@ Read [cleanup and ownership boundaries](../../references/cleanup-boundaries.md) 
 `destroy` can stop services and delete deployment-owned data. Before requesting confirmation, show:
 
 - exact deployment/component/server identity;
-- all canonical home, data, log, shared-storage, and external paths and their ownership;
+- all canonical home, data, log, and external paths and their ownership;
 - tenants, backup state, replication/OCP/monitoring/client dependencies;
 - what the installed destroy workflow removes and retains;
 - recovery boundary and separately owned data that must remain.
@@ -117,7 +117,7 @@ Ordinary test cleanup does not prune controller metadata by default. If the user
 
 Redeploy is a destructive rebuild, not a repair, reload, component-add, or monitoring-install shortcut. Require the normal destroy evidence plus the exact replacement artifacts/configuration, backups and recovery plan, outage, tenant outcome, and post-rebuild identity expectations.
 
-If OCP is present, read [ocp.md](ocp.md) and classify its MetaDB and takeover relationship before authorization. If shared storage or external data paths are present, read [shared-storage.md](shared-storage.md) and prove what redeploy will and will not erase.
+If OCP is present, read [ocp.md](ocp.md) and classify its MetaDB and takeover relationship before authorization. Prove separately what redeploy will and will not erase from every external data path.
 
 After the complete destructive-rebuild plan is authorized, use only the installed public form:
 

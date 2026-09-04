@@ -17,7 +17,6 @@ Each skill is a self-contained directory with a `SKILL.md` file (plus optional `
 | [`obd-administration`](./skills/oceanbase-deploy/obd-administration/) | OBD installation, update, repositories, credentials, tools, Web/API, runtime, and telemetry |
 | [`obdiag-diagnostics`](./skills/oceanbase-deploy/obdiag-diagnostics/) | Bounded diagnostic collection, checks, analysis, scenes, ASH, and RCA through `obd obdiag` |
 | [`tenant-management`](./skills/oceanbase-deploy/tenant-management/) | Tenant CRUD, backup, restore, workload optimization |
-| [`obd-seekdb`](./skills/oceanbase-deploy/seekdb/) | OBD-managed SeekDB deployment, lifecycle, takeover, and primary-standby HA; distinct from the product skill `seekdb` |
 | [`testing-and-benchmark`](./skills/oceanbase-deploy/testing-and-benchmark/) | Sysbench, TPC-H, TPC-C, mysqltest benchmarks |
 
 ### seekdb — SeekDB Full Lifecycle Skills (install / build / docs / CLI / import / query)
@@ -140,20 +139,6 @@ Create a tenant named mysql on test-cluster
 Configure the backup path for the mysql tenant on test-cluster and run a backup
 ```
 
-### obd-seekdb (OBD-managed lifecycle and HA)
-
-```text
-Deploy and start a SeekDB instance
-```
-
-```text
-Create a SeekDB primary-standby cluster and tell me how to deploy the primary and standby separately
-```
-
-```text
-Show the topology of seekdb-test — if the primary goes down, should I use switchover or failover
-```
-
 ### SeekDB (standalone install / build)
 
 ```text
@@ -230,9 +215,6 @@ oceanbase-skills/
     │   │   ├── SKILL.md
     │   │   └── references/
     │   ├── tenant-management/         # Tenant ops
-    │   │   ├── SKILL.md
-    │   │   └── references/
-    │   ├── seekdb/                    # Skill name: obd-seekdb; stable directory path
     │   │   ├── SKILL.md
     │   │   └── references/
     │   └── testing-and-benchmark/     # Benchmarks

@@ -3,7 +3,7 @@ name: obd-administration
 description: Install, update, and administer the OBD controller, including mirrors and repositories, offline artifacts, stored-credential encryption, dynamic tools, top-level host utilities, trace evidence, OBD Web/API, runtime environment, developer mode, and telemetry. Use for controller-scoped OBD work; use the specialized cluster, tenant, testing, or obdiag skill for those domains.
 metadata:
   author: oceanbase
-  version: "2.0.2"
+  version: "2.0.3"
 ---
 
 # OBD Administration

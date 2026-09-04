@@ -1,9 +1,9 @@
 ---
 name: oceanbase-deploy
-description: Route OceanBase deployment and operations through obd across community, commercial distributed, and commercial standalone or centralized product forms. Use for general or multi-domain OceanBase/obd requests, product-form discovery, or when the correct specialized skill is unclear. Route concrete work to cluster management, OBD administration, tenant management, testing, or diagnostics. Preserve the bundled SeekDB route for OBD-managed SeekDB lifecycle, HA, and monitoring work.
+description: Route tested community and commercial distributed OceanBase deployment and operations through obd. Use for general or multi-domain OceanBase/obd requests, product-form discovery, or when the correct specialized skill is unclear. Route concrete work to cluster management, OBD administration, tenant management, testing, or diagnostics.
 metadata:
   author: oceanbase
-  version: "2.0.2"
+  version: "2.0.3"
 ---
 
 <!-- Compatibility anchors retained for published 2.x deep links. -->
@@ -23,7 +23,7 @@ Use this entry point to identify the product form, execution mode, and owning sk
 
 Treat `oceanbase-ce` and `oceanbase` as different artifact identities in the same OBD-managed distributed operating family. Unless the installed public help/schema/plugin or version-matched official documentation explicitly proves a difference, apply the same distributed configuration structure, preflight, environment initialization, deployment, lifecycle, tenant, component, monitoring, upgrade, failure-recovery, and acceptance workflows to both. An example that happens to use `oceanbase-ce` is not evidence that the OBD capability is community-only.
 
-Keep only proved differences separate: exact component/package names and dependency closure, artifact distribution channels and entitlement, compatibility modes or licensed features actually exposed by the selected product, and exact source/target package compatibility. `oceanbase-standalone` remains a distinct standalone/centralized product form. Do not create an edition restriction from the product label alone.
+Keep only proved differences separate: exact component/package names and dependency closure, artifact distribution channels and entitlement, compatibility modes or licensed features actually exposed by the selected product, and exact source/target package compatibility. Do not create an edition restriction from the product label alone.
 
 ## Mandatory Package Acquisition Order
 
@@ -63,7 +63,7 @@ Before the first package lookup or acquisition for any deployment, component add
 
 ## Commercial Package Boundary and Platform Fallback
 
-The mandatory public-source order above applies only to artifacts published in OceanBase public/community repositories. Commercial database and component artifacts remain in their approved commercial channel; never probe public/community mirrors for them or substitute a community package. Obtain commercial standalone/centralized packages from the [OceanBase Standalone Software Center](https://www.oceanbase.com/softwarecenter-standalone). A contracted Enterprise Edition customer can use the authenticated [Enterprise Software Download](https://www.oceanbase.com/user/software-enterprise) portal or contact their OceanBase support representative. If the required entitlement or authenticated download is unavailable, ask the user for the exact commercial files or their existing path. Read the detailed [commercial package-acquisition workflow](obd-administration/references/mirror-and-repositories.md#commercial-package-acquisition).
+The mandatory public-source order above applies only to artifacts published in OceanBase public/community repositories. Commercial database and component artifacts remain in their approved commercial channel; never probe public/community mirrors for them or substitute a community package. A contracted Enterprise Edition customer can use the authenticated [Enterprise Software Download](https://www.oceanbase.com/user/software-enterprise) portal or contact their OceanBase support representative. If the required entitlement or authenticated download is unavailable, ask the user for the exact commercial files or their existing path. Read the detailed [commercial package-acquisition workflow](obd-administration/references/mirror-and-repositories.md#commercial-package-acquisition).
 
 Keep source channel and platform fallback independent. For every RPM-like OBD-managed artifact, public or commercial, try the exact target-OS suffix, then EL8, then EL7 while preserving component/version/release/architecture and proving runtime compatibility. A commercial EL8/EL7 fallback stays in the commercial acquisition channel. The edition-neutral `ob-deploy` package is the explicit exception: it always follows the public `community` path described above.
 ## Default Database Bootstrap Password
@@ -74,16 +74,13 @@ For a new OceanBase cluster deployment, do not ask the user to choose the initia
 
 | Skill | Use when |
 |---|---|
-| [cluster-management](cluster-management/SKILL.md) | Deploy or operate OceanBase clusters and OBD-managed components; manage configuration, upgrades, component changes, monitoring, OCP, Config Server, Binlog/CDC services, OMS, networking, or shared-storage deployments. |
+| [cluster-management](cluster-management/SKILL.md) | Deploy or operate community or commercial distributed OceanBase clusters and tested OBD-managed components; manage configuration, upgrades, lifecycle, monitoring, OCP, Config Server, and network access. |
 | [obd-administration](obd-administration/SKILL.md) | Install or update the OBD controller; manage mirrors/repositories, stored credentials, dynamic tools, OBD Web/API, top-level host commands, trace evidence, runtime environment, or telemetry. |
 | [tenant-management](tenant-management/SKILL.md) | Create, inspect, optimize, back up, restore, drop, or manage physical primary/standby tenants. |
 | [testing-and-benchmark](testing-and-benchmark/SKILL.md) | Run Sysbench, TPC-H, TPC-C, or mysqltest through `obd test`. |
 | [obdiag-diagnostics](obdiag-diagnostics/SKILL.md) | Install-gated diagnostic collection, analysis, checks, scenes, or RCA through `obd obdiag`. |
-| [obd-seekdb](seekdb/SKILL.md) | Install/deploy, lifecycle, takeover, HA, or OBD-managed monitoring for a SeekDB deployment. |
 
 Once the request resolves to one child skill, continue with that child and only the references selected by its routing table. Do not load sibling skills or reread the parent as an operational checklist unless the request actually spans multiple domains or new evidence makes the original route ambiguous. Shared package-source and safety summaries remain intentionally visible in directly invocable children; their linked shared references are the canonical detailed procedures.
-
-SeekDB is a separate product family. Route an action to the bundled skill above only when the requested mechanism is `obd seekdb`, the action is OBD controller lifecycle/HA management of a registered SeekDB deployment, or OBD is managing that deployment's monitoring components. Route product installation that does not use OBD, builds, documentation, CLI/SQL, import, and query/export work to the top-level `seekdb` skill when installed—even when OBD originally deployed the target instance. Keep those routes distinct; do not translate `obd seekdb` into OceanBase cluster or tenant commands.
 
 ## Resolve Product and Capability First
 

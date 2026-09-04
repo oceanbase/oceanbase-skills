@@ -1,6 +1,6 @@
 # oceanbase-deploy
 
-OceanBase 的 OBD 部署与运维 Skill 集合。它使用同一套安全工作流支持社区版、商业版分布式形态和商业版单机/集中式形态，并以当前安装的 OBD、插件、仓库和制品能力为准。
+OceanBase 的 OBD 部署与运维 Skill 集合。它使用同一套安全工作流支持社区版和商业版分布式形态，并以当前安装的 OBD、插件、仓库和制品能力为准。
 
 源码位置：[`oceanbase/oceanbase-skills`](https://github.com/oceanbase/oceanbase-skills) 的 `skills/oceanbase-deploy/` 目录。
 
@@ -14,9 +14,6 @@ OceanBase 的 OBD 部署与运维 Skill 集合。它使用同一套安全工作�
 | [`tenant-management`](./tenant-management/) | 租户创建、删除、优化、备份恢复和物理主备 |
 | [`testing-and-benchmark`](./testing-and-benchmark/) | Sysbench、TPC-H、TPC-C 和 mysqltest |
 | [`obdiag-diagnostics`](./obdiag-diagnostics/) | 按实际安装能力使用 obdiag 做采集、分析、巡检和根因定位 |
-| [`obd-seekdb`（目录路径保留为 `seekdb/`）](./seekdb/) | OBD 管理的 SeekDB 部署、接管、生命周期、主备高可用和监控组件，并接入共享安全与恢复规则；与顶层产品 Skill `seekdb` 名称区分 |
-
-SeekDB 是独立产品：只有明确通过 `obd seekdb` 执行，要求 OBD 控制器管理已注册实例生命周期/高可用，或要求 OBD 管理该部署的监控组件时，才进入嵌套 skill。非 OBD 安装、构建、文档、CLI/SQL、导入和查询进入仓库中的顶层 [`seekdb`](../seekdb/) skill；即使目标最初由 OBD 部署，产品与数据面任务也仍走顶层 skill。
 
 > 更多 skill 持续开发中，计划覆盖：内核调优、SQL 诊断、数据迁移等。
 
@@ -94,10 +91,6 @@ npx skills add oceanbase/oceanbase-skills --skill oceanbase-deploy
 ```
 
 ```text
-审查这份商业版单机部署 YAML 与当前插件是否匹配，只报告问题。
-```
-
-```text
 为已有集群补充 Prometheus 和 Grafana，先检查拓扑、端口和变更影响。
 ```
 
@@ -113,26 +106,6 @@ npx skills add oceanbase/oceanbase-skills --skill oceanbase-deploy
 
 ```text
 用 obdiag 诊断最近一次启动失败；如果当前没有安装 obdiag，先停下来说明安装动作。
-```
-
-<a id="seekdb"></a>
-
-### obd-seekdb（OBD 管理）
-
-```text
-使用 obd seekdb 部署并启动一个 seekdb 实例
-```
-
-```text
-通过 OBD 创建一个 seekdb 主备集群，并告诉我主库和备库分别怎么部署
-```
-
-```text
-用 obd seekdb 查看 seekdb-test 的拓扑；如果主库挂了，该用 switchover 还是 failover
-```
-
-```text
-通过 OBD 为 seekdb-test 增加监控；先核验当前版本支持的 OBAgent、Prometheus 和可视化组件及变更影响
 ```
 
 ### 压测
