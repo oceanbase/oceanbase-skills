@@ -62,6 +62,8 @@ Prefer version-supported protected input. If a public OBD command only accepts a
 
 Resolve takeover host type and SSH credential identity before export. Inspected `export-to-ocp` workflows create a host type and credential when no matching values are supplied; they can upload an SSH password or read and upload the controller's SSH private key, falling back to the controller account's default private-key path. Prefer a reviewed existing OCP credential and a version-proved option that prevents secret upload and asset creation. If the installed workflow cannot prevent them, stop unless the exact secret egress, destination, new OCP assets, and rollback are separately authorized. Never run it merely to discover the default.
 
+<a id="export-an-obd-cluster-to-ocp"></a>
+
 ## Manual Export of an OBD Cluster to OCP
 
 Use this workflow for an existing OBD cluster that must be taken over by an independently deployed or external OCP, or for the same-deployment internal-MetaDB topology on OBD < 4.7.0. OBD cluster takeover and OCP takeover are different. For OCP export:
