@@ -56,6 +56,8 @@ The evidence priority is:
 
 If these layers disagree on a material behavior, report the conflict and prefer the installed public surface and observed state. Do not decompile or disassemble binaries, modify OBD/plugins, execute extracted code, or inspect a development checkout as routine capability discovery.
 
+When source inspection is the last necessary evidence layer, apply the [installed-plugin and frozen-controller boundary](source-baselines.md#installed-plugins-and-frozen-controller-code). A failed text search of a frozen executable is not negative evidence, and an online default branch is not a version match.
+
 ## Fixed Package Sources and Platform Fallback
 
 `ob-deploy` is edition-neutral and always remains a public controller artifact, even when it will manage a commercial OceanBase deployment. Resolve it first beneath `https://mirrors.oceanbase.com/community/`; do not infer a commercial OBD package from the target database edition.

@@ -1,6 +1,8 @@
 # OBD Runtime Environment
 
-Treat `obd env` values and developer mode as persistent controller-wide policy. They can change later commands for every deployment and user of the same OBD home.
+Use this reference only when the user explicitly asks to inspect or change `obd env`, developer mode, lock behavior, transfer behavior, or telemetry, or when concrete failure evidence identifies one of them as the cause. It is not a default preflight or test checklist for ordinary deployment and lifecycle work.
+
+Treat `obd env` values and developer mode as persistent controller-wide policy. They can change later commands for every deployment and user of the same OBD home. Read-only inspection should stay limited to the setting relevant to the request or diagnosis.
 
 ## Baseline and Concurrency Gate
 
@@ -12,6 +14,7 @@ If another task depends on a value or the baseline cannot be read, do not mutate
 
 ## Change One Policy at a Time
 
+- `obd env` subcommands can be hidden from ordinary help in some builds. Prove the exact command and value semantics from the installed build or version-matched documentation before invoking it; do not enable developer mode merely to discover or expose unrelated commands.
 - Use exact set or unset operations for the required key. Never use environment clear as cleanup.
 - Automatic confirmation can suppress destructive prompts for unrelated later commands. Do not enable it as a benchmark or automation prerequisite, and never treat it as user authorization. If temporarily approved, restore its exact prior state immediately after the scoped command.
 - Developer mode can expose hidden commands, accept undefined options, or weaken validation. Enable it only for an explicit development workflow with a reviewed reason and stop condition; restore it afterward.
@@ -20,6 +23,10 @@ If another task depends on a value or the baseline cannot be read, do not mutate
 - `OBD_HOME` is part of controller identity, not a convenience switch for finding state. Never change it to make a deployment or trace appear, and do not treat a new empty home as repair.
 
 Do not guess an environment key or value from another OBD version. Save whether the key was absent as well as its value so restoration can distinguish `unset` from a configured default.
+
+## Transfer-Mode Verification
+
+A transfer-related environment value and a log line selecting rsync or SFTP prove only control-path selection. When the user asks to validate transfer behavior, use a disposable, uniquely named file on authorized hosts, perform one real transfer through each requested mode, compare source and destination hashes, and remove only that test artifact. If no real transfer is performed, report the result as PARTIAL rather than PASS. Do not deploy or mutate a component merely to manufacture transfer evidence.
 
 ## Telemetry
 

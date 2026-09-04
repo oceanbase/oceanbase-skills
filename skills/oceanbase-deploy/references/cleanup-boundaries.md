@@ -39,4 +39,18 @@ For deployment destruction, report these result classes separately instead of co
 
 The first class can be complete while classes 2–5 remain by design. Metadata pruning, repository cleanup, and removal of empty parent directories are separate operations and are not implied by destroy.
 
+<a id="ocp-agent-residue"></a>
+
+## OCP Agent Residue After Cluster Destroy
+
+Destroying an OBD deployment that OCP previously managed does not prove that OCP removed its node-local agent. On every former managed node, inspect the exact OCP Agent process executable, PID, parent, UID, command line, listeners, service/unit state, package identity, installation/configuration directories, package-manager saved files, and the matching OCP task and host/cluster records. Observed installations can leave one or more root-owned agent processes, an `ocp-agent-ce` package, a path such as `/home/admin/ocp_agent`, and `.rpmsave` configuration, but discover the actual identities and paths instead of assuming those examples.
+
+Treat agent removal as a separately enumerated cleanup operation. Deployment destroy authorization does not cover it. After that exact removal set is authorized:
+
+1. prefer the installed OCP/agent stop or uninstall workflow when it owns the same process and files;
+2. if no supported stop exists, revalidate each PID through `/proc` immediately before signalling that exact process, use a bounded graceful stop first, and escalate only for a still-matching process; do not use broad `pkill -f` matching;
+3. remove an agent RPM only after proving that no other OCP instance, managed cluster, or host record still consumes it;
+4. remove only the canonical agent-owned directories and saved package-manager files that were displayed and authorized; and
+5. verify the selected processes, listeners, units, package, paths, and OCP records are absent or intentionally retained while unrelated services remain unchanged.
+
 Ordinary test cleanup preserves deployment registration and does not run `prune-config` by default. A later explicit request to completely remove this run's unique named deployment may authorize both the exact destroy set and that deployment's registration removal in one displayed staged plan. Still verify the post-destroy state is eligible before pruning and preserve every unrelated deployment. That authorization does not extend to repository packages, mirror definitions, the OBD installation, external paths, or objects of uncertain ownership.

@@ -43,13 +43,16 @@ Read only the references relevant to the request:
 | Prepare or validate an air-gapped component repository | [offline-repository.md](references/offline-repository.md) |
 | Enable/disable OBD credential encryption or manage its encryption passkey | [credential-storage.md](references/credential-storage.md) |
 | List, install, update, or uninstall a dynamic OBD tool | [tool-lifecycle.md](references/tool-lifecycle.md) |
-| Use `obd tool command`, `obd tool db_connect`, `obd tool dooba`, or another deployment-bound helper | [deployment-tools.md](references/deployment-tools.md) |
-| Use top-level `obd host` precheck, initialization, or user operations | [host-tools.md](references/host-tools.md) |
+| Explicitly connect through `obd tool db_connect`, inspect deployment PIDs/logs through `obd tool command`, or use another named deployment-bound helper | [deployment-tools.md](references/deployment-tools.md) |
+| Explicitly validate or prepare a bare host through top-level `obd host` precheck, initialization, or user operations | [host-tools.md](references/host-tools.md) |
 | Retrieve or interpret an OBD trace ID with `obd display-trace` | [trace-evidence.md](references/trace-evidence.md) |
-| Start OBD Web or invoke its version-specific API | [web-api.md](references/web-api.md) |
-| Change `obd env`, developer mode, lock behavior, automatic confirmation, transfer behavior, or telemetry | [runtime-environment.md](references/runtime-environment.md) |
+| Explicitly start or stop the human-facing OBD Web service and provide its URL | [web-api.md](references/web-api.md#human-facing-web) |
+| Explicitly invoke the version-specific OBD Web API | [web-api.md](references/web-api.md#explicit-web-api-work) |
+| Explicitly inspect or change `obd env`, developer mode, lock behavior, automatic confirmation, transfer behavior, or telemetry | [runtime-environment.md](references/runtime-environment.md) |
 
 For `obd obdiag`, diagnostic collection, checks, analysis, scenes, or RCA, use [obdiag-diagnostics](../obdiag-diagnostics/SKILL.md). Do not invoke a dynamic alias merely to find out whether its tool is installed.
+
+This table routes by requested outcome; it is not a checklist for ordinary deployment or lifecycle work. Do not start Web, invoke its API, run top-level host initialization, toggle controller environment values, or exercise optional deployment helpers merely because another OBD operation is in progress. Use one of these references only when the user requested that capability or when concrete failure evidence identifies it as the relevant diagnostic surface.
 
 ## Controller Boundary
 

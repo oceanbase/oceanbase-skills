@@ -1,14 +1,13 @@
 # OCP Deployment, Takeover, and Redeploy Integration
 
-Treat OCP Community Edition, commercial OCP, OCP Express, and obshell dashboard as different products. Resolve the requested product before selecting a package or component key.
+Treat OCP Community Edition, commercial OCP, and obshell dashboard as different products. Resolve the requested product before selecting a package or component key.
 
 ## Product Selection
 
 - In an explicitly community context, an unqualified new OCP request normally means OCP Community Edition; confirm the installed component key, commonly `ocp-server-ce`, then read the [OCP CE V4.6.0 baseline and topology gate](ocp-ce.md).
 - In a commercial context, resolve the commercial OCP artifact and component, commonly `ocp-server`; do not substitute CE.
 - If context is ambiguous or the user has an existing product, identify it from deployment/plugin/artifact evidence instead of silently migrating it.
-- For explicit OCP Express deployment or maintenance, inspect installed OBD support and repository artifacts. Continue when supported; if unavailable, state the exact missing package/plugin/operation. Do not reject it merely as “replaced.”
-- obshell dashboard can be offered for a new lightweight UI when it meets the goal, but only as a choice, not as proof OCP Express is unsupported.
+- obshell dashboard can be offered for a lightweight UI when it meets the goal, but only as an explicit product choice.
 
 Do not use the obsolete, unverified key `ocp-ce` merely because an old example contains it.
 
@@ -22,6 +21,15 @@ Classify MetaDB before rendering configuration:
 - **External MetaDB:** OCP uses a separately managed MetaDB endpoint or has no dependency on the local OceanBase component.
 
 Confirm this from the installed OCP/OceanBase plugins and rendered effective configuration. Component names alone are insufficient. For internal MetaDB, calculate tenant CPU/memory/log capacity and define backup/recovery of OCP metadata. For external MetaDB, verify database identity, schema, account privilege, TLS/network, backup ownership, and lifecycle independence.
+
+## Choose Automatic or Manual Takeover
+
+For a managed internal MetaDB in the same deployment, select the takeover path by OBD version before execution:
+
+- **OBD >= 4.7.0:** the owning deployment/start workflow completes takeover after the components start. Use `deploy -> start -> verify takeover` as the main path. Do not run `check4ocp` or `export-to-ocp` merely because those commands exist. After start, wait for the corresponding OCP task to reach a terminal state and verify that exactly one intended cluster record exists with `RUNNING` status and the expected zones, servers, and hosts.
+- **OBD < 4.7.0:** deployment/start brings up the database, proxy, MetaDB, and OCP services but does not complete takeover. After those services are healthy, use the manual `check4ocp -> export-to-ocp -> verify takeover` path below.
+
+This version boundary applies to the same-deployment internal-MetaDB topology. Exporting an existing OBD cluster to an independently deployed or external OCP remains a manual takeover workflow.
 
 ## Schema-Gated Configuration
 
@@ -54,13 +62,13 @@ Prefer version-supported protected input. If a public OBD command only accepts a
 
 Resolve takeover host type and SSH credential identity before export. Inspected `export-to-ocp` workflows create a host type and credential when no matching values are supplied; they can upload an SSH password or read and upload the controller's SSH private key, falling back to the controller account's default private-key path. Prefer a reviewed existing OCP credential and a version-proved option that prevents secret upload and asset creation. If the installed workflow cannot prevent them, stop unless the exact secret egress, destination, new OCP assets, and rollback are separately authorized. Never run it merely to discover the default.
 
-## Export an OBD Cluster to OCP
+## Manual Export of an OBD Cluster to OCP
 
-OBD cluster takeover and OCP takeover are different. For OCP export:
+Use this workflow for an existing OBD cluster that must be taken over by an independently deployed or external OCP, or for the same-deployment internal-MetaDB topology on OBD < 4.7.0. OBD cluster takeover and OCP takeover are different. For OCP export:
 
 1. verify source cluster identity/health, OCP product/version/health, account privilege, address format, network/TLS, existing OCP records/tasks, and compatibility;
 2. read installed `check4ocp` and `export-to-ocp` help and inspect their workflows before execution;
-3. classify `check4ocp` as a mutation when the selected version installs utilities on source servers. Inspected code resolves and installs `oceanbase-ce-utils` after the checks, and an installation failure may be only a warning. Before running it, lock the utility artifact/hash, servers, destination paths, privileges, and cleanup boundary and obtain host/package-mutation authorization; do not use it as a read-only probe;
+3. classify `check4ocp` as a mutation when the selected version installs utilities on source servers. Inspected code resolves and installs `oceanbase-ce-utils` after the checks, and an installation failure may be only a warning. Before running it, lock the utility artifact/hash, servers, destination paths, privileges, and cleanup boundary and obtain host/package-mutation authorization; do not use it as a read-only probe. Utilities installed below the deployment `home_path`, commonly under its `bin` tree, can disappear when that deployment is destroyed, so re-prove or reinstall them before a later check/export instead of relying on an earlier successful run;
 4. show the exact source cluster, destination OCP, utility installation, credential/SSH-secret exposure, OCP host-type and credential creation, duplicate/retry semantics, and recovery boundary before authorization;
 5. execute the public export command with protected credentials where supported;
 6. poll any task to a successful terminal state and verify utility installation separately from the OCP check, then verify exactly one correct managed-cluster record, the intended host type/credential reuse or creation, and an authenticated OCP management operation.
@@ -79,13 +87,13 @@ obd cluster export-to-ocp <deploy_name> \
 
 The V4.6.0 export interface places the OCP password in process arguments. The second block is therefore a redacted command shape, not a command for the agent to execute or paste with a real secret. If the installed build has no protected input path, require the approved private-terminal procedure described above.
 
-An accepted request or successful OBD exit is not takeover completion. On partial export, inspect both OBD and OCP state before retrying; never delete an OCP record merely to make a retry possible.
+An accepted request or successful OBD exit is not takeover completion. A timeout, interruption, or duplicate-object response such as `to be taken over already exists` is also not sufficient to classify the original request as failed or successful. Apply the shared [asynchronous-task reconciliation](../../references/failure-recovery-and-evidence.md#reconcile-caller-timeouts-and-asynchronous-tasks): correlate the original task and target, then verify the unique OCP cluster record, task terminal state, and runtime identity before deciding whether any retry is needed. Never delete an OCP record merely to manufacture a retryable state.
 
 ## OCP-Aware Redeploy
 
 When a deployment contains OceanBase and OCP, follow the normal destructive redeploy gate and re-resolve the effective MetaDB topology.
 
-For managed internal MetaDB, explain that redeploy can destroy the MetaDB and that the rebuilt OceanBase must be taken over by the rebuilt OCP. Verify the selected version's bootstrap and automatic takeover behavior before execution. Afterward require OceanBase SQL health, OCP authenticated API/UI and MetaDB health, exactly one management record, terminal takeover task, and usable management function.
+For managed internal MetaDB, explain that redeploy can destroy the MetaDB and that the rebuilt OceanBase must be taken over by the rebuilt OCP. Apply the same OBD version split above: OBD >= 4.7.0 must complete automatic takeover in the owning redeploy/start path, while OBD < 4.7.0 requires the reviewed manual takeover after the rebuilt services are healthy. Afterward require OceanBase SQL health, OCP authenticated API/UI and MetaDB health, exactly one management record, terminal takeover task, and usable management function.
 
 For external MetaDB, preserve the external ownership and existing relationship. Do not automatically export the local cluster merely because both components are present.
 

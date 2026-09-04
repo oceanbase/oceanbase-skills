@@ -24,11 +24,20 @@ Use the installed syntax, commonly:
 obd cluster init4env <deploy_name>
 ```
 
-The reviewed command has no public confirmation option, while its workflow can display a system-parameter change list and prompt before applying it. For unattended execution, use the command-specific real-PTY procedure in [non-interactive automation execution](../../references/automation-execution.md); do not pipe an answer. Match the displayed deployment and exact parameter list before sending one response.
+The reviewed command has no public confirmation option, while its workflow can display a system-parameter change list and prompt before applying it. When execution is unattended and the check can produce a non-empty change list, launch the **first and only invocation through a real PTY from process start**. Do not probe with redirected stdin or a non-TTY invocation first and retry only after it fails. Use the command-specific procedure in [non-interactive automation execution](../../references/automation-execution.md); pipes, here-documents, `yes`, and input written to a process without a controlling PTY are invalid.
+
+Before launch, record the installed build's exact no-change terminal message, change-list marker, and confirmation prompt. The PTY driver must:
+
+1. start only `obd cluster init4env <deploy_name>` for the already resolved deployment and capture its PID and redacted transcript;
+2. accept a terminal no-change result without sending input, or wait until the complete per-host change list and the exact expected confirmation prompt have both appeared;
+3. compare the displayed deployment identity and every displayed setting/value with the reviewed diff, then send exactly one affirmative response followed by Enter;
+4. send nothing on an unexpected, repeated, truncated, or differently scoped prompt, keep the PTY attached until the command reaches a terminal exit, and reconcile the trace and host state before any retry.
+
+A missing or incorrectly allocated PTY is an automation defect, not evidence that `init4env` is unsupported. Correct the driver only after proving the failed invocation is terminal and made no mutation; it does not authorize a manual sysctl/limits workaround.
 
 Prefer the supported `init4env` path. A manual equivalent is allowed only when all of the following are proved:
 
-1. the exact installed `init4env` workflow is version-supported but unusable because of a reproduced command/interaction defect, not merely inconvenient;
+1. the exact installed `init4env` workflow is version-supported but remains unusable after a correctly allocated, prompt-matched real-PTY invocation; absence or misconfiguration of that PTY does not satisfy this condition;
 2. the failed invocation is terminal and evidence proves whether it changed anything;
 3. the workflow's complete per-host change list, target values, persistent files, live effects, and rollback are known, and every item is necessary to clear the original deployment check;
 4. the manual plan applies exactly that bounded diff under the same target identity, without extra tuning, duplicate entries, broader limits/sysctl changes, or a reboot.

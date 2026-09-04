@@ -33,6 +33,8 @@ Use observed evidence to classify the target, for example:
 
 Do not choose a recovery command until the state and completed stage are known.
 
+<a id="reconcile-caller-timeouts-and-asynchronous-tasks"></a>
+
 ## Reconcile Caller Timeouts and Asynchronous Tasks
 
 A caller timeout, lost terminal, or interrupted SSH session does not cancel an OBD or server-side task. Before retrying, use the same controller identity and resolved `OBD_HOME` to identify the original local OBD process and children, correlate its trace/task ID and time window, and query the narrowest public control-plane and domain state available. Corroborate that state with runtime and data-plane evidence such as the exact deployment/component/tenant object, processes/listeners, authenticated SQL, task rows, or storage artifacts.
@@ -45,6 +47,8 @@ Define a bounded observation deadline and classify the original invocation as ex
 - **unknown:** evidence is unavailable, contradictory, or cannot distinguish a live task from a partial result.
 
 When the caller timed out but the exact task and target subsequently satisfy acceptance, continue from that successful state; do not report failure or submit a duplicate. When it is still running, continue bounded observation rather than launching another invocation. For failed or unknown states, freeze retries until idempotence, residual ownership, and the narrowest next action are proved. Trace text alone never supplies the terminal classification.
+
+Treat duplicate-object, conflict, `already exists`, or `already submitted` responses after an earlier mutation as the same kind of ambiguous completion signal. They can mean that the original request succeeded, is still running, partially created the target, or collided with a pre-existing object. Correlate object identity, task ID, timestamps, ownership, and requested values; then apply the same four-state classification above. If one matching object already satisfies the complete acceptance criteria, converge on that successful state instead of retrying. If the object is stale, conflicting, or only partially complete, preserve it and define a separate recovery action; never delete or overwrite it merely to make the original command retryable.
 
 ## Choose the Narrowest Recovery
 

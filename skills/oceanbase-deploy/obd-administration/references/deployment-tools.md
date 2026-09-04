@@ -1,6 +1,12 @@
 # Deployment-Bound OBD Tools
 
-Use this workflow for `obd tool command`, database connection helpers, interactive monitors, and similar tools that operate against a registered deployment.
+Use this workflow only when the user explicitly requests a deployment-bound helper or asks for an outcome directly served by one: opening a database session, finding component PIDs, or locating/viewing remote logs. These helpers operate against a registered deployment; they are not a required phase of ordinary deployment or lifecycle work.
+
+Typical intent mapping is build-dependent:
+
+- `obd tool db_connect`: open an interactive database client on the resolved deployment endpoint;
+- `obd tool command ... pid`: retrieve component process IDs;
+- `obd tool command ... log` or a log-directory action: locate or interactively view component logs.
 
 ## Resolve the Helper and Target
 
@@ -11,13 +17,15 @@ Use this workflow for `obd tool command`, database connection helpers, interacti
 
 For unattended or multi-stage use, complete the [automation execution preflight](../../references/automation-execution.md) before invoking a helper. Validate every action name locally before remote execution, identify the exact SQL client or interpreter, and test required imports under that interpreter. Do not assume OBD's bundled Python provides `mysql.connector`, install a missing module as an implicit helper prerequisite, or modify the commands template to make a guessed action work.
 
-Commands such as PID lookup, a remote shell, log-directory access, a pager, or debugger attachment are build/plugin-dependent examples, not a universal command list. Treat a resulting shell as ordinary remote access: stay read-only unless a separate mutation is authorized. Treat debugger attachment as availability-impacting and bind it to the verified component PID immediately before use.
+Commands such as PID lookup, a remote shell, log-directory access, a pager, or debugger attachment are build/plugin-dependent examples, not a universal command list. A plugin/template entry proves only that OBD knows a wrapper; it does not prove the backing binary is installed or obtainable from the selected channel. If the installed help exposes no supported installation path and no verified binary exists, report that helper as UNSUPPORTED. Do not edit the commands template, guess a package, or use an unrelated dynamic-tool command to synthesize support.
 
-## Database Connection and Interactive Monitoring
+Treat a resulting shell as ordinary remote access: stay read-only unless a separate mutation is authorized. Invoke a debugger such as gdb only when the user explicitly requests debugger attachment; treat it as availability-impacting and bind it to the verified component PID immediately before use.
 
-For `obd tool db_connect`, `obd tool dooba`, or an equivalent helper under the installed `obd tool` command group:
+## Database Connection
 
-- verify the helper and required client binary are already available, or route installation through [tool-lifecycle.md](tool-lifecycle.md);
+For `obd tool db_connect` or an equivalent database-connection helper under the installed `obd tool` command group:
+
+- verify the helper and required client binary are already available; install only through a path explicitly supported for that exact helper and build, and do not assume [tool-lifecycle.md](tool-lifecycle.md) can supply a deployment-bound binary;
 - resolve deployment, component, server, endpoint, tenant, database user, database, and intended access mode;
 - prefer protected interactive credential input or an existing protected source; do not place a password in displayed arguments;
 - run read-only identity, endpoint, tenant, and version checks first;

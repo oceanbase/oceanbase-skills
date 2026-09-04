@@ -37,12 +37,26 @@ Resolve these forms against the installed help before launch; they are command-s
 |---|---|
 | `cluster destroy` | After the exact destructive target and removal set have already been authorized, reviewed V4.6.0 builds use `--confirm` to acknowledge that one destroy prompt. `-f`/`--force-kill` is process killing, not confirmation, and must never be substituted. |
 | `cluster prune-config` | After the exact metadata removal has been authorized, reviewed builds use `--confirm` for that one prompt. It does not authorize destroy or repository cleanup. |
-| `cluster init4env` | The reviewed public command has no confirmation option, while the workflow can prompt after displaying its system-parameter change list. Use a real PTY, match that exact prompt and target diff, and send one scoped answer; an ordinary pipe is not valid. |
+| `cluster init4env` | The reviewed public command has no confirmation option. For unattended execution, allocate a real controlling PTY before the first invocation; never try redirected stdin first. Accept the installed no-change terminal path without input, or wait for the complete per-host change list and exact confirmation prompt, compare both with the reviewed deployment/diff, send one affirmative response plus Enter, and remain attached through terminal exit. Pipes, here-documents, `yes`, and a process without a controlling PTY are invalid. |
 | `cluster upgrade` | The reviewed implementation can always display the selected package path and ask for confirmation about a non-official release, with no public bypass flag. Use a real PTY only after the exact hop/package table and upgrade scope pass the upgrade workflow. Do not pipe `yes`, use force, or ask the user for a duplicate confirmation when the explicit upgrade request already covers the proved package transition. |
-| `cluster edit-config` editor path | Follow the configuration-change workflow: use a real PTY and an editor that rewrites the generated file in place without changing its device/inode. Non-TTY stdin is a separate complete-YAML replacement path, not a way to drive the editor. |
+| `cluster edit-config` | Default to the real-PTY editor path in the [configuration-change workflow](../cluster-management/references/configuration-changes.md#auditable-editing). The editor must rewrite OBD's generated file in place without changing its device/inode; `sed -i`, `perl -pi`, rename, and temporary-file replacement are invalid. Non-TTY complete-YAML stdin is not a portable fallback: use it only when that exact installed build has already been runtime-proved to accept the complete protected document. Reviewed source that contains such a branch does not prove the installed frozen executable does. |
 | `mirror clean` and other prompting repository deletion | Use a PTY unless the exact installed command exposes a reviewed confirmation selector. Expand and authorize the exact hash/path set first. |
 
 A PTY driver must wait for and match the expected command-specific prompt before sending its single response, capture a redacted transcript and PID, and fail closed on an unexpected prompt or target. It must not become a generic automatic-answer wrapper.
+
+For an existing deployment whose complete replacement YAML and semantic diff have already been reviewed, prefer the bundled [`obd-edit-config-pty.py`](../cluster-management/scripts/obd-edit-config-pty.py) helper over inventing an `expect` expression. It allocates a controlling PTY, uses a same-inode editor, validates the reviewed replacement checksum, and sends no answers. Any OBD confirmation prompt is therefore a terminal stop for that invocation, not an invitation to broaden the helper.
+
+## Remote Result Envelope for Hanging SSH Sessions
+
+For a long non-interactive OBD command known to complete remotely while its original SSH channel can remain open, do not use that channel's closure as the only completion signal. Run only the already reviewed command inside a unique controller-local directory owned by the current controller user, with mode `0700`, and use a remote result envelope:
+
+1. record the exact command, start time, wrapper PID, expected target, and redacted input checksum;
+2. redirect the command's stdin from `/dev/null` only after proving it cannot prompt, and redirect stdout/stderr to permission-controlled files so no child inherits the SSH channel;
+3. after the OBD process exits, write its numeric exit code and end time to a temporary status file and atomically rename that file to the final completion marker;
+4. poll the marker, wrapper PID, OBD child PID, trace, and target state through fresh bounded SSH connections;
+5. accept completion only when the marker and the applicable control-plane, runtime, and data-plane evidence agree.
+
+Do not apply this pattern to `edit-config`, `init4env`, upgrade confirmation, or another command that requires a controlling PTY. A lost polling connection does not authorize a duplicate invocation. If the completion marker never appears, classify the original operation through the shared timeout-reconciliation workflow rather than manufacturing an exit code or deleting the run directory. Remove only this invocation's result-envelope directory after its evidence has been retained or the user-authorized cleanup boundary permits it.
 
 ## Record Structured Events
 

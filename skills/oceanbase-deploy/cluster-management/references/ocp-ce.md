@@ -5,9 +5,8 @@
 Use this reference only after product selection resolves OCP Community Edition. The official OBD V4.6.0 guide documents management of OCP CE 4.2.1 or later and uses the component key `ocp-server-ce`; verify the installed OBD/plugin and repository because another build can differ. Commercial OCP uses a separate artifact/component and follows [the common OCP workflow](ocp.md), not this template.
 
 <a id="terminology"></a>
-<a id="ocp-express-redirect"></a>
 
-For the preserved OCP CE/commercial OCP/OCP Express/obshell terminology and selection behavior, read [OCP product selection](ocp.md#product-selection). Do not substitute one product for another.
+For the OCP CE/commercial OCP/obshell terminology and selection behavior, read [OCP product selection](ocp.md#product-selection). Do not substitute one product for another.
 
 <a id="ocp-ce-deployment"></a>
 
@@ -21,6 +20,15 @@ Use the example shipped by the resolved OBD installation:
 For an RPM/direct installation, examples are normally under `/usr/obd/example/`; for All-in-One, use that installation's `~/.oceanbase-all-in-one/obd/usr/obd/example/`. Copy one example to a new reviewed path and record its checksum. Do not mix the two topologies or use an example from another OBD installation.
 
 ## Choose Exactly One MetaDB Topology
+
+For a MetaDB managed in the same deployment, resolve the OBD version before choosing the takeover sequence:
+
+| OBD version | Required path after deployment | OceanBase `mysql_port` compatibility |
+|---|---|---|
+| >= 4.7.0 | `start`, then verify the automatic takeover result | The effective value may originate from either the server section or `global` |
+| < 4.7.0 | Start all services, then run the reviewed `check4ocp` and `export-to-ocp` workflow | Put the effective value in `global` before the first deployment, even when server sections also contain it |
+
+Do not apply this table to an existing cluster being exported to an independently deployed OCP; that remains the manual takeover case.
 
 ### Existing or External MetaDB
 
@@ -90,6 +98,16 @@ ocp-server-ce:
 
 The associated `oceanbase-ce` stanza owns `ocp_meta_tenant`, `ocp_monitor_tenant`, their account/database settings, and the database resource budget in the V4.6.0 released example. Build those fields from the installed community schema and [community deployment blueprint](deployment-templates/community.md); do not duplicate them under `ocp-server-ce`. Add `obproxy-ce` only when the selected example/plugin requires it and the user accepted that component.
 
+For OBD < 4.7.0, render the same effective SQL port in the OceanBase component's `global` section before deployment. Older takeover plugins can read only that scope even when Observer itself correctly uses per-server values:
+
+```yaml
+oceanbase-ce:
+  global:
+    mysql_port: CHANGE_ME_EFFECTIVE_SQL_PORT
+```
+
+Keep any per-server value identical. An OCP takeover request containing a null `port`, commonly followed by an OCP HTTP 400 response, is evidence to check this legacy scope defect. Do not edit hidden OBD metadata to repair an already registered deployment. If a supported edit of a running production deployment is rejected as an immutable or redeploy-required port change, follow the [configuration-scope classification](configuration-changes.md#serialized-effective-and-runtime-values) rather than forcing a reload or redeploy. OBD >= 4.7.0 does not require this compatibility duplication.
+
 ## Preflight, Execute, and Accept
 
 In addition to the common deployment gate, verify `clockdiff`, Java/runtime requirements, OCP host resources, AVX/LSE rules for any bundled OceanBase nodes, exact artifact hashes, MetaDB capacity/backup, site URL/listener exposure, and every secret-bearing field. Render credentials only through the approved protected local procedure into a permission-controlled file.
@@ -102,6 +120,12 @@ obd cluster start <deploy_name> --strict-check
 ```
 
 Use `--strict-check` only if installed start help supports it. Verify exact OCP artifact/process/listener/path ownership, authenticated administrator login, MetaDB connectivity and expected objects, OCP background tasks, and the requested management function. For same-deployment MetaDB, also verify OceanBase/OBProxy health and that exactly one intended OCP management relationship exists.
+
+For same-deployment OBD >= 4.7.0, treat automatic takeover as part of start acceptance: wait for the associated OCP task to finish, then confirm exactly one intended `ob_cluster` record in `RUNNING` state and reconcile its zones, servers, and compute hosts with the deployed topology. Do not append a manual export after this acceptance succeeds. For OBD < 4.7.0, establish component health first and then follow the manual takeover workflow.
+
+When OCP login is unavailable or inconvenient, a protected read-only MetaDB check can provide independent takeover evidence. Inspect the installed OCP MetaDB schema before selecting columns, then reconcile the intended record across `ob_cluster`, `ob_zone`, `ob_server`, and `compute_host`. This proves registration and topology state; it does not replace authenticated OCP UI/API or a representative management operation.
+
+For UI delivery diagnosis, an HTTP 200 response for `/` plus successful retrieval of its referenced JavaScript and CSS proves only that static assets are being served. To conclude that the UI is not blank, render it in a browser and verify visible DOM content and the absence of fatal console or asset-loading errors.
 
 On partial failure, preserve the OBD trace, OCP task/logs, rendered configuration, MetaDB objects, account/grant state, processes/listeners, and current OCP records. Do not recreate tenants, switch MetaDB topology, load another package, delete an OCP record, or redeploy as generic recovery.
 

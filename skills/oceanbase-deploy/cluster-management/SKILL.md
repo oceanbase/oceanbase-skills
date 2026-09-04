@@ -24,7 +24,6 @@ metadata:
 <a id="quick-demo"></a>
 <a id="deploy-with-config-file"></a>
 <a id="interactive-deploy"></a>
-<a id="explicitly-requesting-ocp-express"></a>
 <a id="destroying-a-cluster-requires-confirmation"></a>
 <a id="related-skills"></a>
 
@@ -97,11 +96,13 @@ Treat `oceanbase-ce`, `oceanbase`, `oceanbase-standalone`, and `oceanbase.ai` as
 
 Read only the references needed for the request.
 
+Each row selects an owning workflow; the table is not a checklist. After selecting a row, load only that reference plus the shared gates or conditional references that the owning workflow explicitly calls for. Do not load unrelated cluster references or sibling skills merely because the target deployment already contains those components. For ordinary operations on an existing deployment, use the bounded fast path in `lifecycle.md` rather than replaying new-deployment discovery and package-acquisition material.
+
 | Request | Reference |
 |---|---|
 | Determine or validate every package needed by a deployment topology before acquisition | [deployment-package-sets.md](../references/deployment-package-sets.md) |
 | Default sizing for a new cluster with no user-specified resources, or an explicitly requested dedicated-host/capped maximum-utilization deployment | [maximum-utilization.md](references/maximum-utilization.md) |
-| Any new community, commercial distributed, or commercial standalone/centralized config-file, interactive, or autodeploy request | [config-deployment.md](references/config-deployment.md), which performs common preflight and then selects exactly one product blueprint |
+| Any new community, commercial distributed, or commercial standalone/centralized config-file or autodeploy request; or an explanation of the user-operated interactive deployment entry | [config-deployment.md](references/config-deployment.md), which performs common preflight and then selects exactly one product blueprint |
 | `edit-config`, `reload`, parameter classification, or `chst` | [configuration-changes.md](references/configuration-changes.md) |
 | Start, stop, restart, display, destroy, redeploy, prune, `demo`, or `perf` | [lifecycle.md](references/lifecycle.md) |
 | Add or delete a component | [component-changes.md](references/component-changes.md) |
@@ -111,7 +112,7 @@ Read only the references needed for the request.
 | Supported standalone management-IP change | [change-ip.md](references/change-ip.md) |
 | Adopt an already running cluster into OBD | [cluster-takeover.md](references/cluster-takeover.md) |
 | OBAgent, Prometheus, Grafana, or Alertmanager | [monitoring.md](references/monitoring.md) |
-| OCP CE, commercial OCP, OCP Express, takeover, or OCP-aware redeploy | [ocp.md](references/ocp.md) |
+| OCP CE, commercial OCP, takeover, or OCP-aware redeploy | [ocp.md](references/ocp.md) |
 | SQL/RPC/obshell access, OBProxy, `local_ip`, `devname`, VIP, or external load balancer boundaries | [network-access.md](references/network-access.md) |
 | OceanBase Config Server | [config-server.md](references/config-server.md) |
 | The commercial `oceanbase.ai` component | [oceanbase-ai.md](references/oceanbase-ai.md) |

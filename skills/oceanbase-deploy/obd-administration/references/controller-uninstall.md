@@ -35,7 +35,9 @@ Use the approved build/install manifest or release-owned uninstall procedure. If
 
 ## Preserve Controller Data by Default
 
-Keep `OBD_HOME`, registered deployment metadata, traces, repositories, cached artifacts, stored credentials, tool state, and managed hosts/components unless each exact object is separately requested, enumerated, and authorized. Warn that preserving encrypted credentials also preserves sensitive controller state; protect permissions and hand the retained path to its owner.
+Before uninstalling, explicitly ask whether the user wants to remove only the OBD executable or owning distribution, or also delete the resolved controller data directory. Resolve that directory for the actual controller user; it is commonly `~/.obd`, but do not treat the literal shorthand as a proved path. If the user does not explicitly choose deletion, preserve it.
+
+Keep `OBD_HOME`, registered deployment metadata, traces, repositories, cached artifacts, stored credentials, tool state, and managed hosts/components unless each exact object is separately requested, enumerated, and authorized. Deleting the resolved controller data directory requires showing its exact path and summarizing the deployments, traces, repositories, cached artifacts, credentials, and tool state it contains before obtaining authorization. Warn that preserving encrypted credentials also preserves sensitive controller state; protect permissions and hand the retained path to its owner.
 
 An uninstall that removes the executable while deployments continue running does not transfer their ownership or prove they are healthy. Record how they will be administered afterward before removing the last working controller.
 

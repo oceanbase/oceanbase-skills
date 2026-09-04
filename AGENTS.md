@@ -118,6 +118,6 @@ A high-quality `SKILL.md` should:
 - **Be safe**: destructive operations must have explicit safety warnings and require user confirmation.
 - **Be agent-friendly**: clear, imperative language an LLM can follow without ambiguity.
 - **Include examples**: realistic usage patterns for common and edge-case scenarios.
-- **Define terminology**: overlapping or confusing terms (e.g., OCP CE vs. OCP Express) must be defined clearly.
+- **Define terminology**: overlapping or confusing terms (e.g., OCP CE vs. commercial OCP) must be defined clearly.
 - **Stay focused**: only cover the domain of that specific skill; cross-skill concerns belong in separate skills.
 - **Cross-reference**: link to related skills for adjacent functionality.

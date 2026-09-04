@@ -158,7 +158,7 @@ npx skills add oceanbase/oceanbase-skills --skill oceanbase-deploy
 - 不因 OBD 开源而默认只支持社区版。
 - 不把源码中存在的能力当成当前已安装版本必然可用的能力。
 - 不凭空补写商业组件名、配置字段或版本范围；优先读取本机帮助、插件元数据、仓库元数据和用户提供的正式材料。
-- 不把 OCP CE、企业版 OCP、OCP Express 或 obshell Dashboard 相互替代。
+- 不把 OCP CE、企业版 OCP 或 obshell Dashboard 相互替代。
 - 命令成功不等于任务完成；还需验证拓扑、服务、控制面和数据面结果。
 
 ## License

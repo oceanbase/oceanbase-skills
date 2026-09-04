@@ -81,6 +81,8 @@ For a new OceanBase cluster deployment, do not ask the user to choose the initia
 | [obdiag-diagnostics](obdiag-diagnostics/SKILL.md) | Install-gated diagnostic collection, analysis, checks, scenes, or RCA through `obd obdiag`. |
 | [obd-seekdb](seekdb/SKILL.md) | Install/deploy, lifecycle, takeover, HA, or OBD-managed monitoring for a SeekDB deployment. |
 
+Once the request resolves to one child skill, continue with that child and only the references selected by its routing table. Do not load sibling skills or reread the parent as an operational checklist unless the request actually spans multiple domains or new evidence makes the original route ambiguous. Shared package-source and safety summaries remain intentionally visible in directly invocable children; their linked shared references are the canonical detailed procedures.
+
 SeekDB is a separate product family. Route an action to the bundled skill above only when the requested mechanism is `obd seekdb`, the action is OBD controller lifecycle/HA management of a registered SeekDB deployment, or OBD is managing that deployment's monitoring components. Route product installation that does not use OBD, builds, documentation, CLI/SQL, import, and query/export work to the top-level `seekdb` skill when installed—even when OBD originally deployed the target instance. Keep those routes distinct; do not translate `obd seekdb` into OceanBase cluster or tenant commands.
 
 ## Resolve Product and Capability First
@@ -91,7 +93,7 @@ Do not:
 
 - default to a community component or public mirror when the request or artifacts indicate a commercial deployment;
 - treat a source-tree feature as proof that the installed OBD package exposes it;
-- substitute OCP CE, enterprise OCP, OCP Express, or obshell Dashboard for one another;
+- substitute OCP CE, enterprise OCP, or obshell Dashboard for one another;
 - infer compatibility only because every requested package exists in a repository.
 
 ## Preserve the User's Execution Mode

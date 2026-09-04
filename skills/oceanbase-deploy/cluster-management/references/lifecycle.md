@@ -2,6 +2,12 @@
 
 Use this workflow for display, start, stop, restart, destroy, redeploy, prune, `demo`, and `perf`. Refresh deployment and real runtime state immediately before every mutation.
 
+## Existing-Deployment Fast Path
+
+After routing an existing deployment's display/start/stop/restart/redeploy or automatic-start request here, do not load configuration-deployment, installation, mirror, tenant, testing, diagnostic, or sibling-skill references merely because they exist. Use the shared operation contract and completion criteria, add automation execution only for unattended or measured work, and add cleanup boundaries only for destroy/redeploy/prune or another actual removal. Read configuration-deployment only for a first start, failed-initial-start recovery, or a requested configuration/path change; read package acquisition only when the requested operation actually needs a new artifact. A concrete dependency such as OCP, shared storage, standby tenants, or monitoring still routes to its owning reference.
+
+For a healthy, already registered deployment with no package or configuration change, the compact sequence is: resolve the exact target and installed command form; capture OBD plus real process/listener/data-plane state; execute the one requested transition; verify the intended state at all applicable layers; then stop. Do not turn this fast path into a broad health audit or an excuse to skip destructive authorization.
+
 ## Resolve the Target
 
 Record the controller, deployment, product form, component/plugin and artifact identities, registered servers, paths, ports, current OBD status, actual processes/listeners, SQL/API health, active tasks, tenants, backups, and external dependants.
@@ -51,6 +57,19 @@ Verified current OceanBase plugin code can copy an `auto_start.sh` helper, creat
 
 Enable or disable automatic startup only when the user requested that outcome. The request authorizes the exact reviewed per-host persistent diff; show and record its collision/privilege/security impact, but do not ask for a second confirmation merely because it persists. Verify the installed unit's checksum/content, owner/mode, enabled/active state, PID ownership, marker/helper paths, effective directory permissions, and agreement with OBD and SQL health. Do not reboot merely to test it unless reboot was also requested.
 
+Enabling a unit and placing an already running Observer under that unit are separate states. In the tested OceanBase plugin path, OBD creates and enables `obd_oceanbase_<appname>.service` but does not attach an Observer that OBD already started. The unit can therefore be `enabled` yet `inactive`; `systemctl stop` in that state can return success while stopping nothing. Do not report the service as operational merely because the unit exists, is enabled, or a no-op stop returned zero.
+
+When the user requested an operational systemd test but did not authorize a host reboot, use this bounded ownership transition after verifying the installed unit and acceptable outage:
+
+| Stage | Action and required evidence |
+|---|---|
+| Unit creation | Enable `enable_auto_start` through the supported configuration/reload path; verify the exact unit, marker/helper, `is-enabled`, content, owner/mode, and unchanged running Observer. An initially inactive unit is expected when OBD owns the current process. |
+| systemd start | Stop the deployment through OBD and prove the Observer/listener/SQL transition down; then start the exact unit with `systemctl` and prove `active`, `MainPID`/cgroup ownership, Observer listener recovery, and authenticated SQL. |
+| systemd stop | Stop the exact unit and prove its managed PID, listener, and SQL transition down. A zero exit without those changes is a no-op, not PASS. |
+| Restore | Start the deployment through OBD, verify OBD/runtime/SQL health, then disable automatic start through the supported configuration/reload path when the requested final state is disabled. |
+
+After a systemd-owned transition, OBD's cached label can lag the real process. Reconcile registration, process/cgroup, listener, obshell, and SQL evidence before issuing the next lifecycle command; do not repair a cache/runtime disagreement with force, manual PID deletion, or redeploy.
+
 Disabling the setting, reloading configuration, and destroying a deployment can remove different subsets of the marker, enabled state, helper, and unit. Inspect the selected version's cleanup path first. Disabling automatic startup alone must not stop a currently running database process; stop it only when a separately reviewed stop or destroy scope has been authorized. Afterward verify `systemctl` state, unit-file absence/presence as intended, daemon state, processes, and retained permission changes. Never remove a similarly named unit or recursively rewrite permissions as generic cleanup.
 
 ## Destroy and Prune
@@ -84,6 +103,8 @@ Do not use `-f` as confirmation. On this command it means `--force-kill` and cha
 
 After destroy, report independently whether deployment-owned processes/listeners/data paths were removed; empty deployment parent directories remain; OBD registration/configuration and traces remain; local mirror/package repositories remain; and any unexpected process, listener, data, unit, task, or reference remains. Expected controller evidence or an empty parent directory is not a failed data-destruction result, and destroy does not authorize `prune-config` or repository cleanup.
 
+If the cluster was managed or taken over by OCP, do not infer that deployment destroy removed the node-local OCP Agent. Inspect every former managed node for agent processes, listeners, service state, packages, directories, saved package-manager configuration, and OCP-side tasks/records. Classify any residue separately from the deployment runtime/data result and follow the [OCP Agent cleanup boundary](../../references/cleanup-boundaries.md#ocp-agent-residue); destroy authorization does not include that cleanup.
+
 Use `prune-config` only after proving the deployment is in a version-supported metadata-only state and inspecting what the installed command removes. Inspected implementations allow `destroyed` or `configured`; do not use it for a deployed or running state. Permission to destroy does not authorize metadata pruning. Verify absence of the exact authorized objects and preservation of unrelated deployments and paths.
 
 ```bash
@@ -113,6 +134,19 @@ After redeploy, verify the replacement artifact/configuration, process/listener 
 Before execution, read installed help/workflow; inspect the matching registered name, target paths, ports, processes, and component set; and explain every object that can be overwritten or removed. In the inspected current source, `demo` internally enables force, clean, force-delete, and force-kill, while `perf` enables force, clean, force-delete, and maximum-resource generation. These are implicit implementation behaviors even when the user does not type those flags. Reconfirm them for the installed build and bind authorization to the complete collision and deletion set. Prefer a uniquely named config deployment whenever ownership is unclear.
 
 `perf` is the official maximum-specification local quick-deploy command, not an alias for `autodeploy`. It defaults to a build-defined component set and a fixed `perf` namespace. Do not silently substitute `autodeploy`, use it as a general production or multi-node deployment path, or assume “maximum” consumes every byte safely. The reviewed build advertises community component keys for this shortcut, but that is a build-specific command surface rather than a rule that quick deployment is inherently community-only; use a commercial component only when the installed `perf` help explicitly lists it. Reserve OS and operational headroom and review the generated topology and resources before execution.
+
+Resolve the generated home path before the first shortcut invocation. In the tested command implementation, the base is the selected SSH username's home when one is supplied, otherwise the controller process's `HOME`, and OBD appends the component key. A root-local `oceanbase-ce` shortcut therefore defaults to `/root/oceanbase-ce`. This default can land on a small root filesystem even when a larger writable persistent filesystem is mounted elsewhere.
+
+Before either shortcut, check free bytes and ownership on the actual generated home/data/log mount rather than only the machine-wide disk inventory. Tested OceanBase CE shortcut generation can require roughly 24 GiB before deployment and reports an `OBD-2003` insufficient-disk error when the selected mount cannot satisfy its generated data/log minimum. Treat that result first as a path/capacity failure, not a package or network failure. The exact threshold remains component/plugin/version dependent.
+
+When the default path is unsuitable, select the current user's largest writable persistent deployment filesystem using the normal directory rule and pass only an installed-command-proved component-scoped override. The tested dynamic option shape is:
+
+```bash
+obd demo --components=oceanbase-ce --oceanbase-ce.home_path=<reviewed_writable_path>
+obd perf --components=oceanbase-ce --oceanbase-ce.home_path=<reviewed_writable_path>
+```
+
+Confirm the option against the installed shortcut parser or an already tested identical build; permissive unknown-option parsing is version behavior, not a universal CLI contract. Prove the fixed deployment name, generated path, component set, ports, and deletion/collision set again after generation. For `perf`, also require that the target is suitable for exclusive maximum-resource use and that the generated allocation preserves the required operating reserve.
 
 For multi-node maximum utilization, do not repeat `perf` per host. Follow the cluster-consistent workflow in [maximum-utilization.md](maximum-utilization.md).
 

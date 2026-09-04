@@ -74,7 +74,7 @@ Binlog's service MetaDB and the OceanBase tenant whose changes are captured are 
 
 The `oblogproxy` package carries its own packaged `obcdc` tree in the reviewed implementation. Do not guess and download a separate `obcdc` RPM unless the exact selected product artifact or installed plugin declares one.
 
-## OCP and OCP Express Sets
+## OCP Sets
 
 The official V4.6.0 workflow recommends the matching `ocp-all-in-one-*.tar.gz`. Its installer installs OBD, imports the bundle's RPMs into the controller-local repository, and disables remote repositories. Inventory the imported package identities and repository state after installation; the bundle name alone is not proof that the requested version, edition, architecture, or full catalog is present.
 
@@ -86,8 +86,6 @@ When individual artifacts are used, expand the runtime closure as follows:
 | Commercial OCP with an existing external MetaDB | `ocp-server` + the exact `openjdk-jre` selected by its installed requirement map |
 | OCP CE with a same-deployment MetaDB and ODP | OCP CE runtime closure + community database closure + `obproxy-ce` |
 | Commercial OCP with a same-deployment database and ODP | Commercial OCP runtime closure + the selected commercial database closure + `obproxy` |
-| OCP Express with an existing MetaDB | `ocp-express` + the exact plugin-selected `openjdk-jre` |
-| OCP Express with a same-deployment database | OCP Express runtime closure + the selected database closure and any explicitly configured ODP |
 
 The OCP server's own runtime closure is different from the software catalog OCP later uses to manage or deploy OceanBase. If that management capability is in scope, seed and verify the catalog separately:
 
@@ -178,4 +176,4 @@ On deployment output, reconcile OBD's displayed package table, subsequent compan
 
 The package topology and bundle behavior above were established first from the official **OceanBase Installation and Deployment Tool V4.6.0** documentation: controller/All-in-One installation, OceanBase deployment, OCP, OMS, MaaS, PowerRAG, SeekDB, Config Server, Alertmanager, Binlog, oblogproxy, and OceanBase AI sections. The official guide explicitly names the main component sets, `seekdb` + `seekdb-libs`, OMS image archive workflow, MaaS image and PowerRAG bundle forms, and All-in-One boundaries.
 
-Where those documents do not enumerate an internal companion package, the closure is filled only from the declaration-oriented requirement maps and released examples in the pinned `ob-deploy` checkout described by the [source-evidence boundary](source-baselines.md#source-evidence-boundary): database/SeekDB `*-libs`, OCP/OCP Express `openjdk-jre`, OBClient `libobclient`, and the optional OCP software-catalog candidates. Those source observations do not map the checkout to an OBD RPM release. The installed plugin, package metadata, public help/schema, and selected repository remain runtime authority.
+Where those documents do not enumerate an internal companion package, the closure is filled only from the declaration-oriented requirement maps and released examples in the pinned `ob-deploy` checkout described by the [source-evidence boundary](source-baselines.md#source-evidence-boundary): database/SeekDB `*-libs`, OCP `openjdk-jre`, OBClient `libobclient`, and the optional OCP software-catalog candidates. Those source observations do not map the checkout to an OBD RPM release. The installed plugin, package metadata, public help/schema, and selected repository remain runtime authority.
