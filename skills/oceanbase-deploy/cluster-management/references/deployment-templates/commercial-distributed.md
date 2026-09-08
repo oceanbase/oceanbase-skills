@@ -11,7 +11,7 @@ Commercial distributed and community distributed OceanBase use the same OBD depl
 - supported upgrade/deployment compatibility evidence for OBD, OS/runtime, and only the OBProxy, OBAgent, OCP, or Config Server actually selected;
 - cluster identity, target hosts, any explicit zone/failure-domain mapping, paths, ports, resources, non-database credential sources, and any explicitly supplied database bootstrap-password override; when no mapping is supplied for multiple Observer hosts, assign each distinct host to a distinct new zone in deterministic host order without asking, and do not request a password override when none was supplied;
 - keep persistent auto-start false or unset unless the user requested it; do not ask for an auto-start choice merely because the schema exposes one;
-- use the tested ordinary local/shared-nothing distributed layout.
+- use the ordinary local/shared-nothing distributed layout proved by the selected installed plugin and package set.
 
 If a required artifact, schema, dependency, or entitlement cannot be inspected, stop. Do not create a hybrid commercial/community deployment.
 

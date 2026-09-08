@@ -22,11 +22,13 @@ Treat a host precheck as read-only only after confirming the installed implement
 
 Host initialization can persistently change kernel parameters, limits, packages, services, directories, ownership, or permissions. Before execution:
 
-1. create byte-preserving backups of every existing configuration file the workflow can rewrite, then derive the exact per-host live and persistent diff from the installed workflow;
-2. detect duplicate or conflicting entries and identify file ownership;
-3. show reboot/reconnect and availability effects;
-4. define itemized rollback to captured original values;
-5. obtain authorization per unique physical host.
+1. do not use `host init` merely to fix an isolated `nofile`, `nproc`, `vm.max_map_count`, or similar precheck result when a narrower supported or documented remediation exists;
+2. treat changes to existing data-path ownership or mode as a separate mutation, never as an implicit side effect of host preparation;
+3. create byte-preserving backups of every existing configuration file the workflow can rewrite, then derive the exact per-host live and persistent diff from the installed workflow;
+4. detect duplicate or conflicting entries and identify file ownership;
+5. show reboot/reconnect and availability effects;
+6. define itemized rollback to captured original values;
+7. obtain authorization per unique physical host.
 
 If the exact changes cannot be established, stop. Do not run initialization first and inspect afterward. Do not use it to bypass port/path overlap, architecture or package mismatch, insufficient resources, network failure, or an unknown process.
 

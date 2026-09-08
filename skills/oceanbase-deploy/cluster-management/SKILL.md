@@ -1,6 +1,6 @@
 ---
 name: cluster-management
-description: Deploy and operate tested community or commercial distributed OceanBase clusters with obd, including multi-node maximum-utilization sizing, lifecycle and configuration changes, upgrades, monitoring, OCP, network access, and Config Server. Use for OceanBase cluster control-plane work; route tenant, benchmark, diagnostic, and controller-administration workflows elsewhere.
+description: Deploy and operate community or commercial distributed OceanBase clusters with obd, including multi-node maximum-utilization sizing, lifecycle and configuration changes, upgrades, monitoring, OCP, network access, and Config Server. Use for OceanBase cluster control-plane work; route tenant, benchmark, diagnostic, and controller-administration workflows elsewhere.
 metadata:
   author: oceanbase
   version: "2.0.3"
@@ -45,7 +45,7 @@ For other OBD-managed component RPMs, default online mode lets the installed OBD
 
 ## New-Deployment Host Initialization
 
-Before a configuration-file deployment or integrated maximum-utilization `autodeploy`, complete the public OBD [host-environment initialization](references/config-deployment.md#host-environment-initialization) for every target as the actual deployment user and verify persistent limits in a fresh login session. Do not use `autodeploy` as the first host-environment probe and then repair the state it leaves behind.
+Before a configuration-file deployment or integrated maximum-utilization `autodeploy`, run the public OBD precheck for every target as the actual deployment user, then apply the narrow [host-environment remediation](references/config-deployment.md#host-environment-initialization) that owns each reported failure and verify persistent limits in a fresh login session. Do not default to broad `obd host init`: inspected builds can also change existing data-path ownership or mode. Use it only when its complete per-host change set is proved and every affected path is newly task-owned or explicitly included in the authorized scope. Do not use `autodeploy` as the first host-environment probe and then repair the state it leaves behind.
 
 For Observer storage, reserve `<home_path>/store` as OBD's canonical data entry. Never place `data_dir` or `redo_dir` below that path. `data_dir` may equal the canonical entry when the installed plugin uses it as the direct data root; `redo_dir` may equal it only as the same plugin-supported single-root topology. When automatically deriving explicit custom values, use disjoint home, data, and redo siblings and keep a supported separately selected redo filesystem separate. Observer starting with `-d <home_path>/store` is not evidence that the installed plugin ignores `data_dir` or no longer supports `redo_dir`; OBD can realize the configured topology through canonical links. Apply the detailed [Observer storage-path invariant](references/config-deployment.md#observer-storage-path-invariant) before rendering YAML.
 

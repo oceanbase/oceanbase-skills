@@ -1,6 +1,6 @@
 # Network Identity and Client Access
 
-Use this workflow for tested Observer/OBProxy access, SQL/RPC/obshell listeners, `ip`/`local_ip`/`devname`, firewall, and TLS boundaries.
+Use this workflow for Observer/OBProxy access, SQL/RPC/obshell listeners, `ip`/`local_ip`/`devname`, firewall, and TLS boundaries.
 
 ## Resolve the Access Topology
 

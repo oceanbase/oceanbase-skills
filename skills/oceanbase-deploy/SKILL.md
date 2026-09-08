@@ -1,6 +1,6 @@
 ---
 name: oceanbase-deploy
-description: Route tested community and commercial distributed OceanBase deployment and operations through obd. Use for general or multi-domain OceanBase/obd requests, product-form discovery, or when the correct specialized skill is unclear. Route concrete work to cluster management, OBD administration, tenant management, testing, or diagnostics.
+description: Route community and commercial distributed OceanBase deployment and operations through obd. Use for general or multi-domain OceanBase/obd requests, product-form discovery, or when the correct specialized skill is unclear. Route concrete work to cluster management, OBD administration, tenant management, testing, or diagnostics.
 metadata:
   author: oceanbase
   version: "2.0.3"
@@ -74,7 +74,7 @@ For a new OceanBase cluster deployment, do not ask the user to choose the initia
 
 | Skill | Use when |
 |---|---|
-| [cluster-management](cluster-management/SKILL.md) | Deploy or operate community or commercial distributed OceanBase clusters and tested OBD-managed components; manage configuration, upgrades, lifecycle, monitoring, OCP, Config Server, and network access. |
+| [cluster-management](cluster-management/SKILL.md) | Deploy or operate community or commercial distributed OceanBase clusters and OBD-managed components; manage configuration, upgrades, lifecycle, monitoring, OCP, Config Server, and network access. |
 | [obd-administration](obd-administration/SKILL.md) | Install or update the OBD controller; manage mirrors/repositories, stored credentials, dynamic tools, OBD Web/API, top-level host commands, trace evidence, runtime environment, or telemetry. |
 | [tenant-management](tenant-management/SKILL.md) | Create, inspect, optimize, back up, restore, drop, or manage physical primary/standby tenants. |
 | [testing-and-benchmark](testing-and-benchmark/SKILL.md) | Run Sysbench, TPC-H, TPC-C, or mysqltest through `obd test`. |

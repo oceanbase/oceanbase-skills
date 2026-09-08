@@ -24,12 +24,17 @@ Confirm this from the installed OCP/OceanBase plugins and rendered effective con
 
 ## Choose Automatic or Manual Takeover
 
-For a managed internal MetaDB in the same deployment, select the takeover path by OBD version before execution:
+For a managed internal MetaDB in the same deployment, select the takeover path from the exact installed workflow, not from the OBD major/minor version alone. A version string, development source commit, or newer-looking example does not prove that a released package both triggers takeover after start and reads every required value from the intended configuration scope.
 
-- **OBD >= 4.7.0:** the owning deployment/start workflow completes takeover after the components start. Use `deploy -> start -> verify takeover` as the main path. Do not run `check4ocp` or `export-to-ocp` merely because those commands exist. After start, wait for the corresponding OCP task to reach a terminal state and verify that exactly one intended cluster record exists with `RUNNING` status and the expected zones, servers, and hosts.
-- **OBD < 4.7.0:** deployment/start brings up the database, proxy, MetaDB, and OCP services but does not complete takeover. After those services are healthy, use the manual `check4ocp -> export-to-ocp -> verify takeover` path below.
+Before execution, independently establish these capabilities from the selected installed package and plugin:
 
-This version boundary applies to the same-deployment internal-MetaDB topology. Exporting an existing OBD cluster to an independently deployed or external OCP remains a manual takeover workflow.
+1. whether the owning `start` or redeploy/start workflow schedules OCP takeover after all components become healthy;
+2. how that workflow obtains the effective Observer SQL port, including whether it can read a server-scoped value or requires the component `global` value;
+3. how to identify and wait for the exact takeover task and reconcile its terminal result.
+
+If automatic takeover is proved, use `deploy -> start -> verify takeover` as the main path. Do not append `check4ocp` or `export-to-ocp` merely because those commands exist. If automatic takeover is absent or cannot be proved for the installed build, establish component health and use the manual `check4ocp -> export-to-ocp -> verify takeover` path below. Treat SQL-port scope as a separate capability: when server-scope support is not proved before the first deployment, place the same effective `mysql_port` in the component `global` section and keep any server value identical.
+
+Exporting an existing OBD cluster to an independently deployed or external OCP remains a manual takeover workflow regardless of the OBD version.
 
 ## Schema-Gated Configuration
 
@@ -66,7 +71,7 @@ Resolve takeover host type and SSH credential identity before export. Inspected 
 
 ## Manual Export of an OBD Cluster to OCP
 
-Use this workflow for an existing OBD cluster that must be taken over by an independently deployed or external OCP, or for the same-deployment internal-MetaDB topology on OBD < 4.7.0. OBD cluster takeover and OCP takeover are different. For OCP export:
+Use this workflow for an existing OBD cluster that must be taken over by an independently deployed or external OCP, or for a same-deployment internal-MetaDB topology whose installed start workflow does not prove automatic takeover. OBD cluster takeover and OCP takeover are different. For OCP export:
 
 1. verify source cluster identity/health, OCP product/version/health, account privilege, address format, network/TLS, existing OCP records/tasks, and compatibility;
 2. read installed `check4ocp` and `export-to-ocp` help and inspect their workflows before execution;
@@ -95,7 +100,7 @@ An accepted request or successful OBD exit is not takeover completion. A timeout
 
 When a deployment contains OceanBase and OCP, follow the normal destructive redeploy gate and re-resolve the effective MetaDB topology.
 
-For managed internal MetaDB, explain that redeploy can destroy the MetaDB and that the rebuilt OceanBase must be taken over by the rebuilt OCP. Apply the same OBD version split above: OBD >= 4.7.0 must complete automatic takeover in the owning redeploy/start path, while OBD < 4.7.0 requires the reviewed manual takeover after the rebuilt services are healthy. Afterward require OceanBase SQL health, OCP authenticated API/UI and MetaDB health, exactly one management record, terminal takeover task, and usable management function.
+For managed internal MetaDB, explain that redeploy can destroy the MetaDB and that the rebuilt OceanBase must be taken over by the rebuilt OCP. Apply the same installed-capability gate above: a proved automatic-takeover workflow must complete takeover in the owning redeploy/start path; otherwise use the reviewed manual takeover after the rebuilt services are healthy. Afterward require OceanBase SQL health, OCP authenticated API/UI and MetaDB health, exactly one management record, terminal takeover task, and usable management function.
 
 For external MetaDB, preserve the external ownership and existing relationship. Do not automatically export the local cluster merely because both components are present.
 

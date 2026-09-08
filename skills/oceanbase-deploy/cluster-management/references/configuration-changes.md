@@ -62,17 +62,19 @@ For automation, first inspect how the installed OBD build selects and invokes it
 
 Do not use `sed -i`, temporary-file replacement, rename-based atomic writing, or an editor that swaps the generated file's inode in this path. In the tested build, such a replacement made OBD report `config unchange`; an in-place rewrite under a controlled editor and PTY was observed correctly. This is an editor-path compatibility requirement, not permission to edit hidden OBD metadata.
 
-For an existing deployment, the bundled [`obd-edit-config-pty.py`](../scripts/obd-edit-config-pty.py) implements this transport boundary. Run it on the selected OBD controller, under the established controller user, with an already reviewed complete replacement YAML stored in a task-owned `0600` file. If the Skill files are not present on that controller, copy only this helper into a task-owned `0700` directory, verify its checksum, and remove that copy under the normal task cleanup boundary. Use the shape:
+For an existing deployment, the bundled [`obd-edit-config-pty.py`](../scripts/obd-edit-config-pty.py) implements this transport boundary. Run it on the selected OBD controller, under the established controller user, with an already reviewed complete replacement YAML stored in a task-owned `0600` file. If the Skill files are not present on that controller, copy only this helper into a task-owned `0700` directory, verify its checksum, and remove that copy under the normal task cleanup boundary. Resolve and verify the absolute Python interpreter and canonical non-symlink OBD executable first; record the OBD SHA-256 and do not rely on `PATH` for either executable. Use the shape, replacing both `/absolute/...` placeholders with those verified paths:
 
 ```bash
-python3 obd-edit-config-pty.py \
+/absolute/path/to/verified-python3 /absolute/path/to/obd-edit-config-pty.py \
   --deployment <exact_existing_deploy_name> \
   --replacement <protected_complete_yaml> \
   --replacement-sha256 <reviewed_sha256> \
+  --obd /absolute/path/to/verified-obd \
+  --obd-sha256 <reviewed_obd_sha256> \
   --transcript <protected_unique_transcript>
 ```
 
-The helper sends no response to OBD. It fails closed on every confirmation prompt, validates the candidate checksum, rejects a symlink or broadly readable candidate, rewrites and truncates the OBD-generated temporary YAML through its existing file descriptor, and verifies that device/inode did not change. The protected transcript can still contain OBD-rendered configuration or errors; never print or attach it without redaction. After success, independently verify the registered configuration checksum, semantic diff, config status, effective values, and absence of unrelated changes. The helper is transport and editor plumbing, not authorization, semantic review, `reload`, or permission to accept a redeploy-required change.
+The helper sends no response to OBD. It rejects PATH lookup, relative paths, symlinked executables, untrusted writable executable paths, and an OBD hash mismatch before fork; it revalidates the executable identity immediately before execution. The OBD child receives the fixed system PATH `/usr/bin:/bin`, and Python, dynamic-loader, and shell startup injection variables are removed. This permits a reviewed OBD wrapper that uses a system interpreter without allowing the caller's PATH to select it; a wrapper that depends on a non-system interpreter is outside this helper's boundary and must not be used here. The helper fails closed on every confirmation prompt, validates the candidate checksum, rejects a symlink or broadly readable candidate, rewrites and truncates the OBD-generated temporary YAML through its existing file descriptor, and verifies that device/inode did not change. The protected transcript can still contain OBD-rendered configuration or errors; never print or attach it without redaction. After success, independently verify the registered configuration checksum, semantic diff, config status, effective values, and absence of unrelated changes. The helper is transport and editor plumbing, not authorization, semantic review, `reload`, or permission to accept a redeploy-required change.
 
 Do not invent a `--set` option, leave a persistent global editor override, or edit hidden `.obd` files directly. If no safe PTY/editor path or deliberate complete-YAML standard-input path is supported, stop.
 

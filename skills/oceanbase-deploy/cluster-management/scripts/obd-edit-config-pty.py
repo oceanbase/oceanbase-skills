@@ -30,6 +30,8 @@ SOURCE_SHA_ENV = "OBD_SKILL_EDIT_SOURCE_SHA256"
 BEFORE_SHA_ENV = "OBD_SKILL_EDIT_BEFORE_SHA256"
 RESULT_ENV = "OBD_SKILL_EDIT_RESULT"
 EDITOR_MODE_ENV = "OBD_SKILL_EDITOR_MODE"
+SAFE_CHILD_PATH = "/usr/bin:/bin"
+UNTRUSTED_CHILD_ENV = {"BASH_ENV", "CDPATH", "ENV", "GLOBIGNORE", "PERL5OPT", "RUBYOPT", "SHELLOPTS"}
 
 DEPLOYMENT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
 ANSI_RE = re.compile(rb"\x1b\[[0-?]*[ -/]*[@-~]")
@@ -62,6 +64,39 @@ def require_regular_file(path: Path, label: str) -> os.stat_result:
     return info
 
 
+def require_trusted_obd(path_value: str, expected_sha256: str) -> tuple[str, tuple[int, int, int, int, int]]:
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", expected_sha256):
+        raise EditError("--obd-sha256 must be a 64-character hexadecimal SHA-256")
+
+    path = Path(path_value)
+    if not path.is_absolute():
+        raise EditError("--obd must be an absolute path; PATH lookup and relative paths are not allowed")
+    if str(path) != os.path.normpath(str(path)):
+        raise EditError("--obd must be a canonical absolute path without dot segments")
+
+    info = require_regular_file(path, "OBD executable")
+    if info.st_uid not in {0, os.geteuid()}:
+        raise EditError("OBD executable must be owned by root or the current controller user")
+    if stat.S_IMODE(info.st_mode) & (stat.S_IWGRP | stat.S_IWOTH):
+        raise EditError("OBD executable must not be writable by group or other users")
+    if not os.access(path, os.X_OK):
+        raise EditError("OBD executable is not executable by the current controller user")
+
+    for parent in path.parents:
+        parent_info = parent.lstat()
+        if stat.S_ISLNK(parent_info.st_mode) or not stat.S_ISDIR(parent_info.st_mode):
+            raise EditError("OBD executable path must not traverse symlinks or non-directories")
+        if stat.S_IMODE(parent_info.st_mode) & (stat.S_IWGRP | stat.S_IWOTH):
+            raise EditError("OBD executable path must not traverse group- or other-writable directories")
+
+    actual_sha256 = file_sha256(path)
+    if actual_sha256.lower() != expected_sha256.lower():
+        raise EditError("OBD executable checksum does not match --obd-sha256")
+
+    identity = (info.st_dev, info.st_ino, info.st_uid, info.st_size, info.st_mtime_ns)
+    return str(path), identity
+
+
 def write_result(path: Path, payload: dict[str, object]) -> None:
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
     descriptor = os.open(path, flags, 0o600)
@@ -71,6 +106,41 @@ def write_result(path: Path, payload: dict[str, object]) -> None:
         os.fsync(descriptor)
     finally:
         os.close(descriptor)
+
+
+def create_editor_launcher(run_dir: Path) -> Path:
+    interpreter = Path(sys.executable).resolve(strict=True)
+    helper = Path(__file__).resolve(strict=True)
+    if not interpreter.is_absolute() or any(char.isspace() for char in str(interpreter)):
+        raise EditError("the active Python interpreter cannot be represented by a safe absolute shebang")
+
+    launcher = run_dir / "editor-launcher"
+    body = (
+        f"#!{interpreter}\n"
+        "import os\n"
+        "import sys\n"
+        f"os.execv({str(interpreter)!r}, [{str(interpreter)!r}, {str(helper)!r}, *sys.argv[1:]])\n"
+    ).encode("utf-8")
+    descriptor = os.open(launcher, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o700)
+    try:
+        os.write(descriptor, body)
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+    return launcher
+
+
+def create_child_env() -> dict[str, str]:
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if key not in UNTRUSTED_CHILD_ENV
+        and not key.startswith("PYTHON")
+        and not key.startswith("LD_")
+        and not key.startswith("DYLD_")
+    }
+    env["PATH"] = SAFE_CHILD_PATH
+    return env
 
 
 def editor_mode(target_arg: str) -> int:
@@ -190,10 +260,7 @@ def driver_mode(args: argparse.Namespace) -> int:
     if actual_sha != args.replacement_sha256:
         raise EditError("replacement YAML checksum does not match --replacement-sha256")
 
-    obd = shutil.which(args.obd) if os.sep not in args.obd else args.obd
-    if not obd or not os.path.isfile(obd) or not os.access(obd, os.X_OK):
-        raise EditError("the selected obd executable is unavailable or not executable")
-    obd = os.path.realpath(obd)
+    obd, obd_identity = require_trusted_obd(args.obd, args.obd_sha256)
 
     transcript_handle = None
     if args.transcript:
@@ -207,10 +274,11 @@ def driver_mode(args: argparse.Namespace) -> int:
     run_dir = Path(tempfile.mkdtemp(prefix="obd-edit-config-pty-"))
     os.chmod(run_dir, 0o700)
     result_path = run_dir / "editor-result.json"
-    env = os.environ.copy()
+    editor_launcher = create_editor_launcher(run_dir)
+    env = create_child_env()
     env.update(
         {
-            "EDITOR": str(Path(__file__).resolve()),
+            "EDITOR": str(editor_launcher),
             EDITOR_MODE_ENV: "1",
             SOURCE_ENV: str(replacement),
             SOURCE_SHA_ENV: actual_sha,
@@ -227,6 +295,9 @@ def driver_mode(args: argparse.Namespace) -> int:
     try:
         child_pid, master_fd = pty.fork()
         if child_pid == 0:
+            _, current_identity = require_trusted_obd(args.obd, args.obd_sha256)
+            if current_identity != obd_identity:
+                raise EditError("OBD executable identity changed after validation")
             os.execve(obd, [obd, "cluster", "edit-config", args.deployment], env)
 
         while True:
@@ -294,7 +365,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--replacement", required=True)
     parser.add_argument("--replacement-sha256", required=True)
     parser.add_argument("--expected-before-sha256")
-    parser.add_argument("--obd", default="obd")
+    parser.add_argument("--obd", required=True)
+    parser.add_argument("--obd-sha256", required=True)
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--transcript")
     args = parser.parse_args()

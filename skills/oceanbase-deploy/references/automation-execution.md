@@ -44,7 +44,7 @@ Resolve these forms against the installed help before launch; they are command-s
 
 A PTY driver must wait for and match the expected command-specific prompt before sending its single response, capture a redacted transcript and PID, and fail closed on an unexpected prompt or target. It must not become a generic automatic-answer wrapper.
 
-For an existing deployment whose complete replacement YAML and semantic diff have already been reviewed, prefer the bundled [`obd-edit-config-pty.py`](../cluster-management/scripts/obd-edit-config-pty.py) helper over inventing an `expect` expression. It allocates a controlling PTY, uses a same-inode editor, validates the reviewed replacement checksum, and sends no answers. Any OBD confirmation prompt is therefore a terminal stop for that invocation, not an invitation to broaden the helper.
+For an existing deployment whose complete replacement YAML and semantic diff have already been reviewed, prefer the bundled [`obd-edit-config-pty.py`](../cluster-management/scripts/obd-edit-config-pty.py) helper over inventing an `expect` expression. Supply the exact absolute Python interpreter and OBD executable established by the executable-identity preflight plus the reviewed OBD SHA-256; do not launch either through a PATH-resolved bare name. The helper allocates a controlling PTY, uses a same-inode editor, validates the reviewed replacement and OBD checksums, and sends no answers. Any OBD confirmation prompt is therefore a terminal stop for that invocation, not an invitation to broaden the helper.
 
 ## Remote Result Envelope for Hanging SSH Sessions
 
