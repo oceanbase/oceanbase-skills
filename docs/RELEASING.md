@@ -11,8 +11,11 @@ The root `package.json` is the release-version and npm-package authority. Nested
 
    ```bash
    npm run check:release
+   node scripts/validate-release-evidence.mjs
    git diff --check
    ```
+
+   The evidence validator selects `docs/release-evidence/v<package-version>.md` and compares its recorded release-input manifest digest with the current tracked Git index. Refresh the evidence only after the implementation and release inputs are final; any later tracked change invalidates that binding.
 
 5. Inspect the dry-run package inventory. It must contain the complete `oceanbase-deploy` and `seekdb` bundles and must not contain `.agents`, `.codefuse`, `skills-lock.json`, test results, or a legacy nested SeekDB copy.
 

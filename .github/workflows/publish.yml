@@ -12,14 +12,45 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           registry-url: https://registry.npmjs.org
 
-      - name: Verify release tag matches package version
-        run: node -e 'const version=require("./package.json").version; if (process.env.GITHUB_REF_NAME !== `v${version}`) { throw new Error(`release tag ${process.env.GITHUB_REF_NAME} does not match v${version}`) }'
+      - name: Verify release tag and accepted public source
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          node -e 'const version=require("./package.json").version; if (process.env.GITHUB_REF_NAME !== `v${version}`) { throw new Error(`release tag ${process.env.GITHUB_REF_NAME} does not match v${version}`) }'
+
+          tag_commit="$(git rev-parse "refs/tags/${GITHUB_REF_NAME}^{commit}")"
+          head_commit="$(git rev-parse HEAD)"
+          if [ "$tag_commit" != "$GITHUB_SHA" ] || [ "$tag_commit" != "$head_commit" ]; then
+            echo "Release event, tag, and checked-out commit do not match" >&2
+            exit 1
+          fi
+
+          git fetch --no-tags origin \
+            "+refs/heads/${DEFAULT_BRANCH}:refs/remotes/origin/${DEFAULT_BRANCH}"
+          if ! git merge-base --is-ancestor \
+            "$tag_commit" "refs/remotes/origin/${DEFAULT_BRANCH}"; then
+            echo "Release commit is not reachable from public ${DEFAULT_BRANCH}" >&2
+            exit 1
+          fi
+
+          node scripts/validate-release-evidence.mjs
+          release_input_digest="$(node scripts/validate-release-evidence.mjs --print-digest)"
+
+          {
+            echo "release_tag=${GITHUB_REF_NAME}"
+            echo "release_commit=${tag_commit}"
+            echo "release_input_sha256=${release_input_digest}"
+            echo "accepted_public_branch=${DEFAULT_BRANCH}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run release gates
         run: npm run check:release

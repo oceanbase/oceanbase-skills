@@ -24,3 +24,6 @@ jobs:
 
       - name: Run release gates
         run: npm run check:release
+
+      - name: Validate release evidence binding
+        run: node scripts/validate-release-evidence.mjs

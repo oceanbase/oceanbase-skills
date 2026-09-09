@@ -138,22 +138,26 @@ Confirm `max_syslog_type_file_count` from the selected plugin context; the revie
 
 Let `F` be available bytes on the shared data/clog filesystem. Let `H` equal `syslog_reserve` only when `home_path` is also on that filesystem; otherwise `H = 0`.
 
-Require:
+Calculate the capacity remaining after every fixed commitment on this filesystem, then reserve five percent of that remainder for operational growth:
 
 ```text
-F >= H + slog_reserve + 2 GiB + log_disk_size
-```
+shared_remaining = F - H - slog_reserve - log_disk_size
+require shared_remaining > 0
 
-Then calculate:
-
-```text
-disk_data_budget = floor((F - H - slog_reserve - log_disk_size) * 0.95)
+disk_data_budget = floor(shared_remaining * 0.95)
+operational_reserve = shared_remaining - disk_data_budget
 require disk_data_budget >= 2 GiB
 
 datafile_size = min(disk_data_budget, log_disk_size)
-datafile_maxsize = max(disk_data_budget, log_disk_size)
+datafile_maxsize = disk_data_budget
 datafile_next = max(2 GiB, floor(datafile_maxsize * 0.10))
+
+require 0 < datafile_next <= datafile_maxsize
+require H + slog_reserve + log_disk_size
+  + datafile_maxsize + operational_reserve <= F
 ```
+
+`datafile_next` is an increment within `datafile_maxsize`, not an additional filesystem commitment. Never raise `datafile_maxsize` to `log_disk_size` when the remaining data budget is smaller: doing so would promise future data growth that the shared filesystem cannot hold. Recheck both inequalities after capacity formatting and immediately before execution; stop rather than reducing the operational reserve or relying on initial allocation alone.
 
 ### Data and Clog on Different Filesystems
 
@@ -219,7 +223,7 @@ Render the complete YAML from exactly one matching distributed blueprint: [commu
 
 `Capacity(value, 0)` can round a byte result. Use the exact selected formatter and revalidate the rounded commitment, or emit exact integer-byte literals with the `B` suffix. Never round upward past a verified budget.
 
-Build a filesystem commitment ledger. Charge `max(datafile_size, datafile_maxsize)` plus the 4 GiB slog reserve to the data filesystem, `log_disk_size` to the clog filesystem, and retained syslog to the home filesystem. Combine charges once when paths share a filesystem; never sum unrelated free-space figures or use one filesystem's surplus for another filesystem's deficit.
+Build a filesystem commitment ledger. Charge `max(datafile_size, datafile_maxsize)` plus the 4 GiB slog reserve to the data filesystem, `log_disk_size` to the clog filesystem, and retained syslog to the home filesystem. `datafile_next` is already bounded by `datafile_maxsize` and is not a separate charge. Combine charges once when paths share a filesystem; never sum unrelated free-space figures or use one filesystem's surplus for another filesystem's deficit. After formatting every value, require each filesystem's combined commitments plus its explicit operational reserve to remain within that filesystem's current available blocks or quota; treat a violation as a pre-execution stop condition.
 
 Keep `auto_create_tenant` absent or false. Add no OBProxy, OBAgent, monitoring, OCP, or other component unless explicitly requested and budgeted separately; the verified generator's Observer memory calculation does not automatically reserve every colocated component.
 
