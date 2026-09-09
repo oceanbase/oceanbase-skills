@@ -41,7 +41,7 @@ function validateWorktree(entry) {
       bytes = readlinkSync(entry.path, { encoding: "buffer" });
     } else {
       if (!stat.isFile()) fail(`file type differs from HEAD: ${entry.path}`);
-      if (process.platform !== "win32" && Boolean(stat.mode & 0o111) !== (entry.mode === "100755")) {
+      if (process.platform !== "win32" && Boolean(stat.mode & 0o100) !== (entry.mode === "100755")) {
         fail(`executable mode differs from HEAD: ${entry.path}`);
       }
       bytes = readFileSync(entry.path);

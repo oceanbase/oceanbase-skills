@@ -13,13 +13,14 @@ from pathlib import Path
 
 
 SOURCE = Path(__file__).resolve().parents[1]
-EVIDENCE = "docs/release-evidence/v2.0.3.md"
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
     def setUp(self) -> None:
         self.scratch = tempfile.TemporaryDirectory(prefix="release-evidence-test-")
         self.root = Path(self.scratch.name)
+        self.version = json.loads((SOURCE / "package.json").read_text())["version"]
+        self.evidence = f"docs/release-evidence/v{self.version}.md"
         self.env = {
             "PATH": os.environ["PATH"], "LANG": "C", "LC_ALL": "C",
             "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
@@ -45,14 +46,14 @@ class ReleaseEvidenceTests(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SOURCE / name, target)
         (self.root / ".gitignore").write_text(".npm-cache/\n*.tgz\n", encoding="utf-8")
-        (self.root / EVIDENCE).parent.mkdir(parents=True)
-        (self.root / EVIDENCE).write_text("# Evidence\n", encoding="utf-8")
+        (self.root / self.evidence).parent.mkdir(parents=True)
+        (self.root / self.evidence).write_text("# Evidence\n", encoding="utf-8")
         self.run_cmd("git", "init", "-q")
         self.run_cmd("git", "config", "user.name", "Release Test")
         self.run_cmd("git", "config", "user.email", "release@example.invalid")
         self.commit()
         digest = self.validator("--print-digest").stdout.strip()
-        (self.root / EVIDENCE).write_text(
+        (self.root / self.evidence).write_text(
             f"# Evidence\n- Release-input manifest SHA-256: `{digest}`\n", encoding="utf-8",
         )
         self.commit()
@@ -126,9 +127,26 @@ class ReleaseEvidenceTests(unittest.TestCase):
         target.chmod(0o755)
         self.assertNotEqual(self.validator(success=False).returncode, 0)
 
+    @unittest.skipIf(os.name == "nt", "Windows does not expose POSIX executable modes")
+    def test_owner_execute_removal_is_rejected(self) -> None:
+        target = self.root / "skills/oceanbase-deploy/SKILL.md"
+        target.chmod(0o755)
+        self.commit()
+        digest = self.validator("--print-digest").stdout.strip()
+        (self.root / self.evidence).write_text(
+            f"# Evidence\n- Release-input manifest SHA-256: `{digest}`\n", encoding="utf-8")
+        self.commit()
+        self.validator()
+        for mode in (0o645, 0o655):
+            with self.subTest(mode=oct(mode)):
+                target.chmod(mode)
+                result = self.validator(success=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("executable mode differs", result.stderr)
+
     def test_evidence_preparation_is_not_release_validation(self) -> None:
         original = self.validator("--print-digest").stdout
-        with (self.root / EVIDENCE).open("a", encoding="utf-8") as file:
+        with (self.root / self.evidence).open("a", encoding="utf-8") as file:
             file.write("\nAdditional verified result.\n")
         self.assertEqual(self.validator("--print-digest").stdout, original)
         self.assertNotEqual(self.validator(success=False).returncode, 0)
@@ -141,13 +159,38 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.assertNotEqual(self.validator(success=False).returncode, 0)
 
     def test_future_version_requires_matching_evidence(self) -> None:
-        path = self.root / "package.json"
-        package = json.loads(path.read_text())
-        package["version"] = "2.0.4"
-        path.write_text(json.dumps(package), encoding="utf-8")
+        next_version = f"{self.version.split('.')[0]}.999.999"
+        self.assertNotEqual(next_version, self.version)
+        for name in ("package.json", "skills/oceanbase-deploy/package.json", ".qoder-plugin/plugin.json",
+                     ".claude-plugin/marketplace.json"):
+            path = self.root / name
+            package = json.loads(path.read_text())
+            (package["metadata"] if "marketplace" in name else package)["version"] = next_version
+            path.write_text(json.dumps(package), encoding="utf-8")
         self.commit()
         self.assertNotEqual(self.validator(success=False).returncode, 0)
-        self.validator("--print-digest")
+        digest = self.validator("--print-digest").stdout.strip()
+        (self.root / f"docs/release-evidence/v{next_version}.md").write_text(
+            f"# Evidence\n- Release-input manifest SHA-256: `{digest}`\n", encoding="utf-8")
+        self.commit()
+        self.validator()
+        self.package("--pack", "--json")
+
+    def test_untracked_ignore_cannot_omit_committed_bundle_files(self) -> None:
+        reference = self.root / "skills/oceanbase-deploy/cluster-management/references/upgrade.md"
+        reference.parent.mkdir()
+        reference.write_text("# Required upgrade contract\n", encoding="utf-8")
+        self.commit()
+        digest = self.validator("--print-digest").stdout.strip()
+        (self.root / self.evidence).write_text(
+            f"# Evidence\n- Release-input manifest SHA-256: `{digest}`\n", encoding="utf-8")
+        self.commit()
+        self.package()
+        (reference.parent.parent / ".npmignore").write_text("references/\n", encoding="utf-8")
+        self.validator()
+        result = self.package("--pack", success=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("committed bundle paths omitted", result.stderr)
 
     def test_untracked_packaged_content_is_rejected(self) -> None:
         path = self.root / "skills/oceanbase-deploy/cluster-management/private-note.md"

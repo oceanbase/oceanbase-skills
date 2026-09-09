@@ -51,6 +51,20 @@ if (tracked.status !== 0) fail("unable to read committed package inventory");
 const committedPaths = new Set(tracked.stdout.split("\0"));
 const uncommitted = paths.filter((path) => !committedPaths.has(path));
 if (uncommitted.length) fail(`uncommitted paths entered the package: ${uncommitted.slice(0, 20).join(", ")}`);
+// This documentation package uses literal files and directory prefixes, not globs.
+// Bind completeness as well as membership: an untracked nested .npmignore must
+// not silently remove committed reference files from an otherwise valid bundle.
+const sourcePackage = spawnSync("git", ["show", "HEAD:package.json"], { encoding: "utf8" });
+if (sourcePackage.status !== 0) fail("unable to read committed package manifest");
+const includes = JSON.parse(sourcePackage.stdout).files;
+if (!Array.isArray(includes) || includes.some((path) => typeof path !== "string"
+    || /[!*?\[\]{}\\]/.test(path) || path.startsWith("/") || path.split("/").includes(".."))) {
+  fail("package files must use literal relative files or trailing-slash directories");
+}
+const expectedPaths = [...committedPaths].filter((path) => includes.some((entry) =>
+  entry.endsWith("/") ? path.startsWith(entry) : path === entry));
+const omitted = expectedPaths.filter((path) => !paths.includes(path));
+if (omitted.length) fail(`committed bundle paths omitted from package: ${omitted.slice(0, 20).join(", ")}`);
 const denied = paths.filter((path) =>
   /(^|\/)(?:\.agents|\.codefuse|\.idea)(?:\/|$)/.test(path)
   || /(^|\/)skills-lock\.json$/.test(path)
