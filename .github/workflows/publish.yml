@@ -55,7 +55,22 @@ jobs:
       - name: Run release gates
         run: npm run check:release
 
+      - name: Prepare the verified release archive
+        run: |
+          node scripts/validate-package-contents.mjs --pack --json > "$RUNNER_TEMP/verified-package.json"
+
       - name: Publish root package (oceanbase-skills)
-        run: npm publish --access public --provenance
+        run: |
+          node --input-type=module - <<'NODE'
+          import { createHash } from 'node:crypto';
+          import { readFileSync } from 'node:fs';
+          import { spawnSync } from 'node:child_process';
+          const verified = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/verified-package.json`, 'utf8'));
+          const actual = createHash('sha256').update(readFileSync(verified.filename)).digest('hex');
+          if (actual !== verified.sha256) throw new Error('Verified release archive changed before publication');
+          const result = spawnSync('npm', ['publish', `./${verified.filename}`, '--ignore-scripts', '--access', 'public', '--provenance'], { stdio: 'inherit' });
+          if (result.error) throw result.error;
+          process.exit(result.status ?? 1);
+          NODE
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

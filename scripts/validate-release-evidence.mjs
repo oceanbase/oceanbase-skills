@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { lstatSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 
@@ -9,29 +9,67 @@ function fail(message) {
 }
 
 
-const rootPackage = JSON.parse(readFileSync("package.json", "utf8"));
+function git(args) {
+  const result = spawnSync("git", args, {
+    cwd: process.cwd(), encoding: "utf8", maxBuffer: 16 * 1024 * 1024,
+  });
+  if (result.status !== 0) fail(`git ${args[0]} failed: ${result.stderr || result.error || result.status}`);
+  return result.stdout;
+}
+
+if (realpathSync(process.cwd()) !== realpathSync(git(["rev-parse", "--show-toplevel"]).trim())) {
+  fail("run this command from the repository root");
+}
+const printDigest = process.argv.includes("--print-digest");
+if (process.argv.slice(2).some((arg) => arg !== "--print-digest")) fail("unknown argument");
+const rootPackage = JSON.parse(git(["show", "HEAD:package.json"]));
+if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(rootPackage.version)) {
+  fail("package version must be a release version");
+}
 const evidencePath = `docs/release-evidence/v${rootPackage.version}.md`;
-const listed = spawnSync(
-  "git",
-  ["ls-files", "--stage", "-z"],
-  { cwd: process.cwd(), encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
-);
-if (listed.status !== 0) {
-  process.stderr.write(listed.stderr || listed.stdout);
-  fail(`git ls-files exited with status ${listed.status}`);
+const staged = git(["diff-index", "--cached", "--name-only", "-z", "HEAD", "--"]);
+if (staged) fail("the index differs from HEAD; commit the candidate before validation");
+const objectFormat = git(["rev-parse", "--show-object-format"]).trim();
+if (!["sha1", "sha256"].includes(objectFormat)) fail("unsupported Git object format");
+
+function validateWorktree(entry) {
+  try {
+    const stat = lstatSync(entry.path);
+    let bytes;
+    if (entry.mode === "120000") {
+      if (!stat.isSymbolicLink()) fail(`file type differs from HEAD: ${entry.path}`);
+      bytes = readlinkSync(entry.path, { encoding: "buffer" });
+    } else {
+      if (!stat.isFile()) fail(`file type differs from HEAD: ${entry.path}`);
+      if (process.platform !== "win32" && Boolean(stat.mode & 0o111) !== (entry.mode === "100755")) {
+        fail(`executable mode differs from HEAD: ${entry.path}`);
+      }
+      bytes = readFileSync(entry.path);
+    }
+    const actual = createHash(objectFormat)
+      .update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+    if (actual !== entry.objectId) fail(`working-tree content differs from HEAD: ${entry.path}`);
+  } catch (error) {
+    fail(`unable to verify ${entry.path}: ${error.message}`);
+  }
 }
 
 const entries = [];
-for (const record of listed.stdout.split("\0")) {
+let evidenceTracked = false;
+for (const record of git(["ls-tree", "-r", "-z", "--full-tree", "HEAD"]).split("\0")) {
   if (!record) continue;
   const separator = record.indexOf("\t");
-  if (separator < 0) fail(`unable to parse Git index record ${JSON.stringify(record)}`);
-  const [mode, objectId, stage] = record.slice(0, separator).split(" ");
+  if (separator < 0) fail("unable to parse Git tree record");
+  const [mode, type, objectId] = record.slice(0, separator).split(" ");
   const path = record.slice(separator + 1);
-  if (!mode || !/^[0-9a-f]{40,64}$/.test(objectId || "") || stage !== "0") {
-    fail(`unsupported or conflicted Git index record for ${path}`);
+  if (!["100644", "100755", "120000"].includes(mode) || type !== "blob") {
+    fail(`unsupported Git tree entry: ${path}`);
   }
-  if (path !== evidencePath) entries.push({ mode, objectId, path });
+  const entry = { mode, objectId, path };
+  if (path === evidencePath) evidenceTracked = true;
+  // Only digest preparation may edit the excluded evidence record before its follow-up commit.
+  if (!(printDigest && path === evidencePath)) validateWorktree(entry);
+  if (path !== evidencePath) entries.push(entry);
 }
 entries.sort((left, right) => Buffer.compare(
   Buffer.from(left.path, "utf8"),
@@ -49,10 +87,11 @@ for (const entry of entries) {
 }
 const actual = digest.digest("hex");
 
-if (process.argv.includes("--print-digest")) {
+if (printDigest) {
   console.log(actual);
   process.exit(0);
 }
+if (!evidenceTracked) fail(`${evidencePath} must be committed before validation`);
 
 let evidence;
 try {

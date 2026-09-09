@@ -6,7 +6,7 @@ The root `package.json` is the release-version and npm-package authority. Nested
 
 1. Start from a clean checkout of the intended GitLab candidate and fetch both GitLab and public GitHub remotes.
 2. Verify the root package, `skills/oceanbase-deploy/package.json`, Qoder manifest, and Claude marketplace metadata carry the same release version.
-3. Update the matching file under `docs/release-evidence/` with only sanitized, reproducible results. Do not publish target IP addresses, credentials, protected transcripts, or unredacted configuration.
+3. Commit the final implementation and release inputs first. Run `node scripts/validate-release-evidence.mjs --print-digest`, then record that digest and only sanitized, reproducible results in the matching file under `docs/release-evidence/`. Commit the evidence-only follow-up before validation. Do not publish target IP addresses, credentials, protected transcripts, or unredacted configuration.
 4. Run:
 
    ```bash
@@ -15,9 +15,9 @@ The root `package.json` is the release-version and npm-package authority. Nested
    git diff --check
    ```
 
-   The evidence validator selects `docs/release-evidence/v<package-version>.md` and compares its recorded release-input manifest digest with the current tracked Git index. Refresh the evidence only after the implementation and release inputs are final; any later tracked change invalidates that binding.
+   The evidence validator selects `docs/release-evidence/v<package-version>.md` from committed package metadata and hashes the fixed `HEAD` tree. It requires the index to match `HEAD` and directly verifies tracked file bytes, types, and POSIX executable modes, even for `assume-unchanged` or `skip-worktree` entries. Normal validation also requires committed, unchanged evidence. Only `--print-digest` permits editing the current evidence record in the working tree while preparing its follow-up commit; it does not validate evidence or permit other dirty inputs. Use a checkout without CRLF or smudge transformations for release checks. Windows checks file bytes/types while Git supplies the committed executable mode.
 
-5. Inspect the dry-run package inventory. It must contain the complete `oceanbase-deploy` and `seekdb` bundles and must not contain `.agents`, `.codefuse`, `skills-lock.json`, test results, or a legacy nested SeekDB copy.
+5. Inspect the dry-run package inventory. Every packaged path must exist in `HEAD`, including paths ignored by Git. It must contain the complete `oceanbase-deploy` and `seekdb` bundles and must not contain `.agents`, `.codefuse`, `skills-lock.json`, test results, or a legacy nested SeekDB copy. This documentation package must not define pack/publish lifecycle scripts; some npm versions still execute `prepare` with `--ignore-scripts`.
 
 ## Merge and synchronize
 
@@ -31,7 +31,7 @@ The root `package.json` is the release-version and npm-package authority. Nested
    npx skills add oceanbase/oceanbase-skills
    ```
 
-4. Create and publish the GitHub release tag `v<package-version>` only on the accepted public commit. The release workflow rejects a tag that does not match `package.json`, reruns `npm run check:release`, and publishes only the root `oceanbase-skills` npm package.
+4. Create and publish the GitHub release tag `v<package-version>` only on the accepted public commit. After the source checks and `npm run check:release`, the workflow runs `node scripts/validate-package-contents.mjs --pack --json` to revalidate evidence, create one archive without lifecycle scripts, validate its inventory, recheck the source, and record its SHA-256. The publish step verifies that hash and publishes that same `.tgz` with `--ignore-scripts`; it never repacks the working directory. Local release preparation must use the same archive-producing command from a clean committed checkout. Only publish the resulting verified archive.
 
 ## Verify distribution
 

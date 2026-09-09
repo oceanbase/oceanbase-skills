@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 
@@ -8,9 +9,27 @@ function fail(message) {
 }
 
 
+const makeArchive = process.argv.includes("--pack");
+const jsonOutput = process.argv.includes("--json");
+if (process.argv.slice(2).some((arg) => !["--pack", "--json"].includes(arg))) fail("unknown argument");
+const rootPackage = JSON.parse(readFileSync("package.json", "utf8"));
+const lifecycle = ["prepublish", "prepublishOnly", "prepack", "prepare", "postpack", "publish", "postpublish"];
+const presentHooks = lifecycle.filter((name) => Object.hasOwn(rootPackage.scripts || {}, name));
+if (presentHooks.length) fail(`release lifecycle scripts are not allowed in this documentation package: ${presentHooks.join(", ")}`);
+
+function validateEvidence() {
+  const checked = spawnSync(process.execPath, ["scripts/validate-release-evidence.mjs"], { encoding: "utf8" });
+  if (checked.status !== 0) fail(checked.stderr || checked.stdout || "release evidence check failed");
+}
+
+const expectedFilename = `${rootPackage.name.replace(/^@/, "").replaceAll("/", "-")}-${rootPackage.version}.tgz`;
+if (makeArchive) {
+  validateEvidence();
+  if (existsSync(expectedFilename)) fail(`refusing to overwrite existing archive: ${expectedFilename}`);
+}
 const packed = spawnSync(
   process.platform === "win32" ? "npm.cmd" : "npm",
-  ["pack", "--dry-run", "--json", "--ignore-scripts"],
+  ["pack", ...(makeArchive ? [] : ["--dry-run"]), "--json", "--ignore-scripts"],
   { cwd: process.cwd(), encoding: "utf8" },
 );
 
@@ -27,6 +46,11 @@ try {
 }
 
 const paths = metadata.files.map((entry) => entry.path);
+const tracked = spawnSync("git", ["ls-tree", "-r", "--name-only", "-z", "HEAD"], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+if (tracked.status !== 0) fail("unable to read committed package inventory");
+const committedPaths = new Set(tracked.stdout.split("\0"));
+const uncommitted = paths.filter((path) => !committedPaths.has(path));
+if (uncommitted.length) fail(`uncommitted paths entered the package: ${uncommitted.slice(0, 20).join(", ")}`);
 const denied = paths.filter((path) =>
   /(^|\/)(?:\.agents|\.codefuse|\.idea)(?:\/|$)/.test(path)
   || /(^|\/)skills-lock\.json$/.test(path)
@@ -62,7 +86,6 @@ if (missing.length > 0) {
   fail(`required bundle paths are missing: ${missing.join(", ")}`);
 }
 
-const rootPackage = JSON.parse(readFileSync("package.json", "utf8"));
 const obdPackage = JSON.parse(readFileSync("skills/oceanbase-deploy/package.json", "utf8"));
 const qoder = JSON.parse(readFileSync(".qoder-plugin/plugin.json", "utf8"));
 const claude = JSON.parse(readFileSync(".claude-plugin/marketplace.json", "utf8"));
@@ -76,6 +99,11 @@ for (const [label, version] of [
   }
 }
 
-console.log(
-  `package validation passed: ${metadata.filename}, ${paths.length} files, ${metadata.unpackedSize} unpacked bytes`,
-);
+const result = { filename: metadata.filename, files: paths.length, unpackedSize: metadata.unpackedSize };
+if (makeArchive) {
+  if (metadata.filename !== expectedFilename) fail("npm archive filename differs from the reviewed package");
+  validateEvidence();
+  result.sha256 = createHash("sha256").update(readFileSync(metadata.filename)).digest("hex");
+}
+console.log(jsonOutput ? JSON.stringify(result) :
+  `package validation passed: ${result.filename}, ${result.files} files, ${result.unpackedSize} unpacked bytes${result.sha256 ? `, SHA-256 ${result.sha256}` : ""}`);
