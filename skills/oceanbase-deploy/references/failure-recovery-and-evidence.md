@@ -33,6 +33,8 @@ Use observed evidence to classify the target, for example:
 
 Do not choose a recovery command until the state and completed stage are known.
 
+<a id="reconcile-caller-timeouts-and-asynchronous-tasks"></a>
+
 ## Reconcile Caller Timeouts and Asynchronous Tasks
 
 A caller timeout, lost terminal, or interrupted SSH session does not cancel an OBD or server-side task. Before retrying, use the same controller identity and resolved `OBD_HOME` to identify the original local OBD process and children, correlate its trace/task ID and time window, and query the narrowest public control-plane and domain state available. Corroborate that state with runtime and data-plane evidence such as the exact deployment/component/tenant object, processes/listeners, authenticated SQL, task rows, or storage artifacts.
@@ -46,16 +48,19 @@ Define a bounded observation deadline and classify the original invocation as ex
 
 When the caller timed out but the exact task and target subsequently satisfy acceptance, continue from that successful state; do not report failure or submit a duplicate. When it is still running, continue bounded observation rather than launching another invocation. For failed or unknown states, freeze retries until idempotence, residual ownership, and the narrowest next action are proved. Trace text alone never supplies the terminal classification.
 
+Treat duplicate-object, conflict, `already exists`, or `already submitted` responses after an earlier mutation as the same kind of ambiguous completion signal. They can mean that the original request succeeded, is still running, partially created the target, or collided with a pre-existing object. Correlate object identity, task ID, timestamps, ownership, and requested values; then apply the same four-state classification above. If one matching object already satisfies the complete acceptance criteria, converge on that successful state instead of retrying. If the object is stale, conflicting, or only partially complete, preserve it and define a separate recovery action; never delete or overwrite it merely to make the original command retryable.
+
 ## Choose the Narrowest Recovery
 
 For the classified state, decide whether the safe action is to continue the original task, repair one failed target, use a documented recover operation, restore a saved configuration/artifact, roll back, or stop for operator input.
 
 The following are never generic recovery steps:
 
-- a second deploy;
+- `redeploy` or a second deploy;
 - `destroy`, tenant drop, or metadata deletion;
 - `--force` or ignore-safety options;
 - mirror/repository clean or broad cache deletion;
+- clearing OBD environment state, locks, or stored credentials;
 - editing hidden `.obd` metadata or installed plugins;
 - changing unrelated network, path, resource, or kernel parameters.
 
@@ -88,6 +93,8 @@ One unexplained repeated failure is enough to stop automated retries when anothe
 ### Network and Artifact-Acquisition Failures
 
 A DNS, connection, proxy, TLS, HTTP, metadata, or download failure establishes only one failed package-source attempt and observation window; it does not by itself prove that the controller has no usable network path. For every OceanBase public package, keep the selected controller and follow the [fixed artifact-source order](../obd-administration/references/mirror-and-repositories.md#fixed-online-package-source-order): three meaningful acquisition attempts on source 1 before source 2, then three on source 2 before advancing to another compatible suffix. Select the effective package source before varying applicable controller-local OBD/tool, `curl`, `wget`, or package-manager mechanisms. A `.repo`-definition download, operating-system repository change, or generic connectivity probe neither counts as an OceanBase package attempt nor permits a source to be skipped.
+
+For a commercial (Enterprise Edition) database/component or standalone/centralized artifact, do not treat a community-mirror miss as an acquisition failure and do not run the public-source retry matrix. Return to the [commercial package-acquisition workflow](../obd-administration/references/mirror-and-repositories.md#commercial-package-acquisition), inspect the controller's OBD local repository, and ask the user for every exact missing file or its existing path. Do not retry through a portal, software center, support channel, relay, or other automatic download route.
 
 After all applicable controller-local mechanisms, required source attempts, and compatible suffixes are exhausted, use another reachable host only as a bounded artifact relay for the same exact package from the same ordered sources. Verify it on the relay and again on the controller before local import/install. Do not install or run OBD on the relay, introduce a third source, or select another controller as recovery. Ask the user only when the relay also fails, an unlisted source is needed, or the exact artifact remains ambiguous.
 

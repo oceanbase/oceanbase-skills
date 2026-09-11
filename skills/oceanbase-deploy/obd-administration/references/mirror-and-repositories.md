@@ -2,7 +2,7 @@
 
 Use this workflow to inspect or change OBD mirror sections, local repository artifacts, remote repository definitions, and package candidates.
 
-When acquisition serves any retained workflow, first build the full [deployment package closure](../../references/deployment-package-sets.md). Apply mirror and operating-system candidate resolution to every required closure entry; do not begin with one obvious component and discover its companion libraries, test runtime, diagnostic tool, or rollback artifact only after execution has started.
+When acquisition serves a deployment, component addition, upgrade, or reinstall, first build the full [deployment package closure](../../references/deployment-package-sets.md). Apply mirror and operating-system candidate resolution to every required closure entry; do not begin with one obvious component and discover its companion libraries, JRE, client library, or node-local image only after deployment has started.
 
 ## Keep the Layers Distinct
 
@@ -18,12 +18,28 @@ Always choose and prove the effective artifact source before choosing the acquis
 
 Read the installed `obd mirror` and `obd repo` help before constructing commands; available subcommands and argument forms vary by OBD build.
 
+## OBD Controller Package Is Edition-Neutral
+
+`ob-deploy` does not have separate community and commercial editions. Community and commercial distributed deployments use the same public OBD controller package. Always classify `ob-deploy` as a public controller artifact and use `https://mirrors.oceanbase.com/community/` as its first and normal download location. If that source is exhausted, retain the public-package fallback order below; never switch `ob-deploy` to the commercial acquisition workflow or ask the user for a commercial OBD package merely because the target database is commercial.
+
+## Commercial Package Acquisition
+
+OceanBase community repositories do not provide commercial (Enterprise Edition) database or component artifacts. The Skill must not automatically download commercial distributed or standalone/centralized artifacts from a portal, software center, support channel, private repository, community mirror, or another network source. This boundary does not include the edition-neutral public `ob-deploy` controller package.
+
+First inspect the selected controller's OBD local repository for the exact complete commercial package closure. Use it only when every required component, companion package, version, release, operating-system suffix, architecture, and reviewed hash is present and compatible. If any entry is missing, stop before a package-selecting or deployment command and ask the user to provide the exact missing files or an existing accessible path. Do not sign in to a portal, contact support, search another host, or download on the user's behalf.
+
+Use the same RPM platform-candidate order to identify what the user must provide: exact target-system suffix, then EL8, then EL7, while preserving component/version/release/architecture and proving runtime compatibility. Suffix fallback never authorizes automatic acquisition, a switch to a community repository, or a different product form. After the user supplies the files, verify provenance, access/license boundary, product form, version, release, architecture, operating-system compatibility, checksum, and dependency closure; transfer them to the selected controller when necessary, verify them again there, and import/register them through the version-supported local path.
+
+The same no-automatic-download boundary applies when reviewing a standalone/centralized request. It does not make an otherwise unsupported product workflow executable.
+
 ## Fixed Online Package Source Order
 
-For every package carried by the OceanBase public repositories, use these mirror sources in exactly this order:
+For every public/community package carried by the OceanBase public repositories, use these mirror sources in exactly this order:
 
 1. `https://mirrors.oceanbase.com`
 2. the direct package directories under `https://mirrors.aliyun.com/oceanbase`
+
+For `ob-deploy`, source 1 resolves under `https://mirrors.oceanbase.com/community/` regardless of whether the database deployment is community or commercial. Preserve its exact version, release, architecture, and operating-system suffix while resolving the package beneath that tree.
 
 The second source means its actual `community/stable`, `development-kit`, or other proved package directory. Merely downloading or registering `https://mirrors.aliyun.com/oceanbase/OceanBase.repo` is not a package acquisition attempt and does not prove use of source 2. Inspect the definition and the package manager's resolved candidate location: if its effective `baseurl` or final package URL points to `mirrors.oceanbase.com`, the package still comes from source 1. Record the effective artifact URL, not the repository-definition download host.
 

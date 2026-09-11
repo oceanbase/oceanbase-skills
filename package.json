@@ -1,13 +1,35 @@
 {
   "name": "oceanbase-skills",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "OceanBase and SeekDB AI Agent Skills for OBD administration, deployment, tenant operations, diagnostics, testing, and standalone SeekDB workflows",
   "main": "skills/oceanbase-deploy/SKILL.md",
   "workspaces": [
     "skills/*"
   ],
+  "scripts": {
+    "test": "python3 -B -m unittest discover -s tests -p 'test_*.py'",
+    "check:package": "node scripts/validate-package-contents.mjs",
+    "check:release": "npm test && npm run check:package"
+  },
   "files": [
-    "skills/",
+    "skills/oceanbase-deploy/SKILL.md",
+    "skills/oceanbase-deploy/README.md",
+    "skills/oceanbase-deploy/LICENSE",
+    "skills/oceanbase-deploy/package.json",
+    "skills/oceanbase-deploy/references/",
+    "skills/oceanbase-deploy/cluster-management/",
+    "skills/oceanbase-deploy/obd-administration/",
+    "skills/oceanbase-deploy/obdiag-diagnostics/",
+    "skills/oceanbase-deploy/tenant-management/",
+    "skills/oceanbase-deploy/testing-and-benchmark/",
+    "skills/seekdb/SKILL.md",
+    "skills/seekdb/package.json",
+    "skills/seekdb/build/",
+    "skills/seekdb/cli/",
+    "skills/seekdb/docs/",
+    "skills/seekdb/importing/",
+    "skills/seekdb/install/",
+    "skills/seekdb/querying/",
     "README.md",
     "AGENTS.md",
     "LICENSE"

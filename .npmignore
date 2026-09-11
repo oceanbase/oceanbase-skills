@@ -1,0 +1,10 @@
+**/.agents/
+**/.agents/**
+**/.codefuse/
+**/.codefuse/**
+skills/oceanbase-deploy/.codefuse/
+skills/oceanbase-deploy/.codefuse/**
+**/skills-lock.json
+**/.DS_Store
+test-results/
+test-results/**

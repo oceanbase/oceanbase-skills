@@ -13,8 +13,8 @@ Each skill is a self-contained directory with a `SKILL.md` file (plus optional `
 | Skill | Description |
 |-------|-------------|
 | [`oceanbase-deploy`](./skills/oceanbase-deploy/) | Overview & routing — start here if unsure which skill to use |
-| [`cluster-management`](./skills/oceanbase-deploy/cluster-management/) | Community Edition deployment, multi-node maximum-utilization sizing, lifecycle, configuration, upgrade, component changes, Config Server, and monitoring |
-| [`obd-administration`](./skills/oceanbase-deploy/obd-administration/) | Tested OBD installation, update/rollback, repositories, dynamic-tool, Trace, and runtime-state workflows |
+| [`cluster-management`](./skills/oceanbase-deploy/cluster-management/) | Cluster lifecycle: deploy, multi-node maximum-utilization sizing, start, stop, upgrade, component changes, OCP CE takeover, monitoring |
+| [`obd-administration`](./skills/oceanbase-deploy/obd-administration/) | OBD installation, update, repositories, credentials, tools, Web/API, runtime, and telemetry |
 | [`obdiag-diagnostics`](./skills/oceanbase-deploy/obdiag-diagnostics/) | Bounded diagnostic collection, checks, analysis, scenes, ASH, and RCA through `obd obdiag` |
 | [`tenant-management`](./skills/oceanbase-deploy/tenant-management/) | Tenant CRUD, backup, restore, workload optimization |
 | [`testing-and-benchmark`](./skills/oceanbase-deploy/testing-and-benchmark/) | Sysbench, TPC-H, TPC-C, mysqltest benchmarks |
@@ -110,11 +110,15 @@ After loading the skills, ask your agent for concrete tasks. Below are examples 
 ### Cluster Management
 
 ```text
-Deploy a three-node OceanBase Community Edition cluster with maximum safe resource utilization
+Deploy a local OceanBase community edition — just get it running quickly
 ```
 
 ```text
 Use config.yaml to deploy an OceanBase community edition cluster named test-cluster
+```
+
+```text
+Help me deploy OCP
 ```
 
 ```text
@@ -248,6 +252,15 @@ Each skill follows the **Agent Skills Specification**:
 |------|---------|
 | `SKILL.md` | Main skill content with YAML frontmatter — consumed by AI agents |
 | `references/*.md` | Supplemental documentation, loaded on demand to save context |
+
+---
+
+## Release Quality
+
+- [v2.0.3 release-candidate evidence](./docs/release-evidence/v2.0.3.md)
+- [Maintainer release process](./docs/RELEASING.md)
+
+The evidence document lists both tested and explicitly unverified scenarios. Do not infer whole-product runtime coverage from a package version or a Skill description.
 
 ---
 

@@ -1,21 +1,29 @@
 ---
 name: oceanbase-deploy
-description: Route tested OceanBase Community Edition deployment and operations through obd. Use for general or multi-domain OceanBase/obd requests or when the correct specialized skill is unclear. Route concrete work to cluster management, OBD administration, tenant management, testing, or diagnostics.
+description: Route community and commercial distributed OceanBase deployment and operations through obd. Use for general or multi-domain OceanBase/obd requests, product-form discovery, or when the correct specialized skill is unclear. Route concrete work to cluster management, OBD administration, tenant management, testing, or diagnostics.
 metadata:
   author: oceanbase
-  version: "2.0.2"
+  version: "2.0.3"
 ---
 
 <!-- Compatibility anchors retained for published 2.x deep links. -->
 <a id="oceanbase-deploy-operations-obd"></a>
 <a id="oceanbase-deploy--operations-obd"></a>
 <a id="skill-index"></a>
+<a id="quick-start"></a>
 <a id="installation"></a>
+<a id="ocp-terminology-convention"></a>
 <a id="critical-safety-rules"></a>
 
 # OceanBase Deployment and Operations with obd
 
-Use this entry point to identify the target, execution mode, and owning skill. Do not turn an explanation, configuration review, or diagnostic request into a deployment.
+Use this entry point to identify the product form, execution mode, and owning skill. Do not turn an explanation, configuration review, or diagnostic request into a deployment.
+
+## Community and Commercial Distributed Parity
+
+Treat `oceanbase-ce` and `oceanbase` as different artifact identities in the same OBD-managed distributed operating family. Unless the installed public help/schema/plugin or version-matched official documentation explicitly proves a difference, apply the same distributed configuration structure, preflight, environment initialization, deployment, lifecycle, tenant, component, monitoring, upgrade, failure-recovery, and acceptance workflows to both. An example that happens to use `oceanbase-ce` is not evidence that the OBD capability is community-only.
+
+Keep only proved differences separate: exact component/package names and dependency closure, artifact distribution channels and entitlement, compatibility modes or licensed features actually exposed by the selected product, and exact source/target package compatibility. Do not create an edition restriction from the product label alone.
 
 ## Mandatory Package Acquisition Order
 
@@ -33,7 +41,7 @@ Within the current source, use applicable controller-local mechanisms such as a 
 
 ## Default Controller, SSH, and Existing-State Discovery
 
-For every configuration-file or maximum-utilization `autodeploy` cluster deployment, keep the controller on a cluster deployment host unless the user explicitly selected a separate controller. Probe the user-supplied target hosts in their original order before choosing or installing OBD. Reuse the target host that owns the intended registered deployment, or an otherwise unambiguous existing target-host controller. Only after every target host is reachable and confirmed to have no OBD executable, package ownership, or controller metadata, install OBD on the first target host with non-interactive package-manager acceptance and without asking the user to choose or approve the install command. Never default to installing or running OBD on the automation runner.
+For every OBD-based cluster deployment mode, including configuration-file, interactive, autodeploy, demo, and perf paths, keep the controller on a cluster deployment host unless the user explicitly selected a separate controller. Probe the user-supplied target hosts in their original order before choosing or installing OBD. Reuse the target host that owns the intended registered deployment, or an otherwise unambiguous existing target-host controller. Only after every target host is reachable and confirmed to have no OBD executable, package ownership, or controller metadata, install OBD on the first target host with non-interactive package-manager acceptance and without asking the user to choose or approve the install command. Never default to installing or running OBD on the automation runner.
 
 Use the user's supplied SSH login user for every deployment machine; if no login user is specified, use `root`. If no authentication material is supplied, use passwordless SSH. After login, keep that login-session user as the identity for all subsequent work: inspect and prepare hosts, install and run OBD, own controller metadata and files, and connect from the controller to the same login user on every other node. Do not derive or switch to a second OBD execution user. If controller-to-node passwordless authentication fails but the runner already has verified access to the exact target, directly append the controller login user's public key to that same login user's `authorized_keys`, preserve existing entries and permissions, and verify `BatchMode` access without another prompt. Use narrowly scoped privilege escalation only for commands that require it; it must not change the OBD/controller owner. Never copy a private key, replace `authorized_keys`, alter passwords or `sshd_config`, bypass a host-key mismatch, or use a tunnel. Ask for access only when no already-approved path can modify the exact target or its identity remains ambiguous.
 
@@ -45,14 +53,19 @@ For a new deployment, when the user does not specify deployment or storage paths
 
 ## Default New-Cluster Sizing
 
-For a new OceanBase cluster deployment, when the user does not specify resource values, a resource cap, or a non-maximum sizing profile, default to the [maximum-utilization workflow](cluster-management/references/maximum-utilization.md) without asking the user to choose a size. Explicit user values or caps take precedence. This default maximizes only the resolved target hosts; it does not add hosts, components, tenants, or topology that the user did not request.
+For a new OceanBase cluster deployment, when the user does not specify resource values, a resource cap, or a non-maximum sizing profile, default to the [maximum-utilization workflow](cluster-management/references/maximum-utilization.md) without asking the user to choose a size. For a distributed maximum deployment, `obd cluster autodeploy` is the default execution path; do not require the user to name that command and do not replace it with separate `deploy` and `start` merely because those stages are easier to inspect. Explicit user values or caps take precedence. This default maximizes only the resolved target hosts; it does not add hosts, components, tenants, or topology that the user did not request.
 
 For a new distributed deployment with multiple user-supplied Observer hosts and no explicit zone mapping, assign each distinct host to a distinct new zone in deterministic host order. Do not ask the user to choose the default placement. Preserve an explicit zone mapping, do not infer extra hosts or replicas, and do not claim that logical zones sharing one physical failure domain provide high availability.
 
 ## Deployment Package Closure
 
-Before the first package lookup or acquisition for any retained workflow, read the shared [deployment package closure](references/deployment-package-sets.md). This includes controller installation or maintenance, deployment, component changes, upgrade, reinstall, `obd test`, and obdiag tool provisioning. Build the complete package set from the final requested workflow, including selected `*-libs`, client-library, test-tool, diagnostic-tool, and rollback dependencies; do not stop after downloading the obvious primary artifact. In online mode prove every closure entry is resolvable; in local-package/offline mode place and verify the complete closure on the selected remote controller before package selection. Child Skills can be invoked directly and therefore repeat this link at their own acquisition entry points.
+Before the first package lookup or acquisition for any deployment, component addition, upgrade, or reinstall, read the shared [deployment package closure](references/deployment-package-sets.md). Build the complete package set from the final requested component graph, including selected `*-libs`, JRE, client-library, image, and conditional utility dependencies; do not stop after downloading the obvious primary component RPM. Before a cluster deployment, also prove a compatible controller-side SQL client and add `obclient` + matching `libobclient` to the pre-deployment closure when none exists. In online mode prove every closure entry is resolvable; in local-package/offline mode place and verify the complete closure on the selected remote controller, plus every required node-local image, before package selection.
 
+## Commercial Package Boundary and Platform Fallback
+
+The mandatory public-source order above applies only to artifacts published in OceanBase public/community repositories. For commercial database/component and standalone/centralized artifacts, first inspect the selected controller's OBD local repository for the exact complete closure. If any required package is absent, stop and ask the user to provide the exact files or an existing accessible path. Never probe community mirrors, sign in to a portal, contact support, or automatically download those artifacts. Read the detailed [commercial package-acquisition workflow](obd-administration/references/mirror-and-repositories.md#commercial-package-acquisition).
+
+Keep source channel and platform fallback independent. For every RPM-like OBD-managed artifact, public or commercial, try the exact target-OS suffix, then EL8, then EL7 while preserving component/version/release/architecture and proving runtime compatibility. For a commercial or standalone/centralized artifact, this order identifies the exact files to request from the user; it does not authorize downloading them. The edition-neutral `ob-deploy` package is the explicit exception: it always follows the public `community` path described above.
 ## Default Database Bootstrap Password
 
 For a new OceanBase cluster deployment, do not ask the user to choose the initial database `root`/`sys` password unless the user has already specified one. When no override was supplied, leave the bootstrap-password field absent and use the installed OBD workflow's proved random-password generation path; do not generate the value in the agent or substitute an empty value. Keep the generated value protected and verify authentication without printing it. Read the cluster workflow's [database bootstrap-password default](cluster-management/references/config-deployment.md#database-bootstrap-password-default) before rendering deployment YAML.
@@ -61,23 +74,23 @@ For a new OceanBase cluster deployment, do not ask the user to choose the initia
 
 | Skill | Use when |
 |---|---|
-| [cluster-management](cluster-management/SKILL.md) | Deploy or operate OceanBase Community Edition clusters; manage configuration, lifecycle, upgrades, component changes, monitoring, Config Server, and network access. |
-| [obd-administration](obd-administration/SKILL.md) | Install or update the OBD controller; manage mirrors/repositories, provision the exact dynamic tool required by a retained workflow, inspect trace evidence, and handle the tested runtime settings. |
+| [cluster-management](cluster-management/SKILL.md) | Deploy or operate community or commercial distributed OceanBase clusters and OBD-managed components; manage configuration, upgrades, lifecycle, monitoring, OCP, Config Server, and network access. |
+| [obd-administration](obd-administration/SKILL.md) | Install or update the OBD controller; manage mirrors/repositories, stored credentials, dynamic tools, OBD Web/API, top-level host commands, trace evidence, runtime environment, or telemetry. |
 | [tenant-management](tenant-management/SKILL.md) | Create, inspect, optimize, back up, restore, drop, or manage physical primary/standby tenants. |
 | [testing-and-benchmark](testing-and-benchmark/SKILL.md) | Run Sysbench, TPC-H, TPC-C, or mysqltest through `obd test`. |
 | [obdiag-diagnostics](obdiag-diagnostics/SKILL.md) | Install-gated diagnostic collection, analysis, checks, scenes, or RCA through `obd obdiag`. |
 
-## Current Skill-Version Boundary
-
-Before routing any request, check whether its operation appears in [current Skill-version unsupported capabilities](references/current-version-unsupported.md). For a listed capability, report `UNSUPPORTED — the current Skill version does not support this workflow` before proposing or executing commands. This is a Skill-coverage verdict, not a claim that the installed OBD product can never support the capability. Do not recover a deleted workflow from repository history or route it through a generic component or tool command.
+Once the request resolves to one child skill, continue with that child and only the references selected by its routing table. Do not load sibling skills or reread the parent as an operational checklist unless the request actually spans multiple domains or new evidence makes the original route ambiguous. Shared package-source and safety summaries remain intentionally visible in directly invocable children; their linked shared references are the canonical detailed procedures.
 
 ## Resolve Product and Capability First
 
-Before proposing an executable command or configuration, read [product and capability resolution](references/product-and-capability-resolution.md). Resolve the installed Community Edition component keys, plugins, repositories, and artifact set before selecting syntax or rendering a configuration.
+Before proposing an executable command or configuration, read [product and capability resolution](references/product-and-capability-resolution.md). Support community and commercial distributed deployments through the common operating model above, while resolving the actual component keys, packages, repositories, artifacts, and any proved feature difference before rendering a configuration.
 
 Do not:
 
+- default to a community component or public mirror when the request or artifacts indicate a commercial deployment;
 - treat a source-tree feature as proof that the installed OBD package exposes it;
+- substitute OCP CE, enterprise OCP, or obshell Dashboard for one another;
 - infer compatibility only because every requested package exists in a repository.
 
 ## Preserve the User's Execution Mode
@@ -94,9 +107,13 @@ Command exit, task acceptance, process state, control-plane state, and data-plan
 
 - Read [completion criteria](references/completion-criteria.md) before declaring an operation complete.
 - On failure, timeout, interruption, or a mixed state, read [failure recovery and evidence](references/failure-recovery-and-evidence.md) before retrying or cleaning anything.
-- Before any cleanup, removal, reset, prune, drop, or deletion, read [cleanup and ownership boundaries](references/cleanup-boundaries.md) and enumerate the exact removed and retained objects.
+- Before any cleanup, removal, reset, prune, drop, uninstall, or deletion, read [cleanup and ownership boundaries](references/cleanup-boundaries.md) and enumerate the exact removed and retained objects.
 
-Never use `destroy`, `--force`, metadata deletion, repository cleanup, tenant drop, or another broad mutation as a generic repair.
+Never use `redeploy`, `destroy`, `--force`, metadata deletion, repository cleanup, tenant drop, or another broad mutation as a generic repair.
+
+## Quick Start Boundary
+
+Do not expose an unconditional `obd demo` or `obd perf` command as the default quick start. For a quick local deployment, route to the cluster skill and use its reviewed configuration workflow. If the user explicitly selects either shortcut, inspect its fixed deployment name, generated components, paths, ports, existing processes, implicit force/cleanup behavior, and recovery boundary first.
 
 ## Sensitive Values
 

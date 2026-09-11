@@ -10,16 +10,17 @@ Do not use a mutating command as discovery or treat a confirmation prompt as the
 
 ## Cleanup Matrix
 
-| Object class | What a deployment destroy may do | Default disposition | Separate owner action and acceptance |
+| Object class | What a deployment destroy or redeploy may do | Default disposition | Separate owner action and acceptance |
 |---|---|---|---|
 | Managed processes, listeners, PID files, helpers, and service units | May stop processes and remove some plugin-owned runtime files; version-specific systemd or helper residue can remain | Remove only objects proved to be owned by the selected deployment and covered by the reviewed workflow | Inspect actual process/unit ownership and installed cleanup code; verify selected objects are absent and unrelated services are unchanged |
 | Component home, data, redo, log, temporary, and generated configuration paths | May delete some deployment-owned paths, including database data; path behavior differs by component and version | Retain unless the exact canonical path and its contents are displayed and included in destructive authorization | Treat unowned, shared, non-empty, mounted, symlinked, or colliding paths as a stop condition; verify both removals and retained paths |
 | OBD deployment registration, configuration, metadata, and traces | Destroy can leave a destroyed registration and evidence; it does not imply metadata pruning | Preserve registration and traces needed for recovery or audit | `prune-config` or metadata removal is a separate controller mutation; verify only the named registration was removed |
-| Tenants, schemas, tables, resource pools, Unit Configs, backup sets, and archive logs | Cluster destroy or a benchmark cleanup has workflow-specific data effects | Preserve unless the exact database objects and recovery boundary are separately authorized | Tenant drop, benchmark dataset cleanup, backup deletion, and archive deletion are distinct operations; verify unrelated tenants and recoverability artifacts remain |
+| Tenants, schemas, tables, resource pools, Unit Configs, backup sets, and archive logs | Cluster destroy/redeploy or a benchmark cleanup has product- and workflow-specific data effects | Preserve unless the exact database objects and recovery boundary are separately authorized | Tenant drop, benchmark dataset cleanup, backup deletion, and archive deletion are distinct operations; verify unrelated tenants and recoverability artifacts remain |
 | Mirror definitions, local repositories, cached or downloaded packages, and artifact tags | Not implied by deployment, tenant, component, or test cleanup | Preserve | Repository cleaning requires an independently enumerated hash/path set and repository authorization; verify retained candidates and tags |
-| OBD installation, plugins, profiles, environment values, stored credentials, and controller tools | Not implied by managed-object cleanup | Preserve | Verify that managed-object cleanup left the controller installation and unrelated controller state unchanged |
+| OBD installation, plugins, profiles, environment values, stored credentials, and controller tools | Not implied by managed-object cleanup | Preserve | Controller uninstall, tool removal, profile edits, environment restoration, and credential deletion each follow their owning administration workflow |
 | Benchmark/test schemas, datasets, generated properties, binaries, raw results, and logs | Test workflows can create both database and controller artifacts; ordinary completion does not define their disposition | Follow the recorded per-run retain/remove decision | Enumerate run-owned objects; remove only approved items, preserve audit results, and verify reusable datasets, shared tools, and prior runs remain |
-| Monitoring, Config Server, external registrations, routes, credentials, and consumers | A component or cluster operation may leave external records or break dependants | Preserve until consumers and ownership are resolved | Migrate or remove references first; verify each remaining management and data plane independently |
+| Monitoring, OCP, Config Server, external registrations, routes, credentials, and consumers | A component or cluster operation may leave external records or break dependants | Preserve until consumers and ownership are resolved | Migrate or remove references first; verify each remaining management and data plane independently |
+| External mounts, volumes, snapshots, backup media, and paths | A deployment workflow can detach from or alter references without owning the underlying storage | Never infer deletion, unmount, formatting, or snapshot removal | Require storage-owner authorization and a storage-specific recovery plan; verify mount identity, retained data, and all other consumers |
 
 ## Execute and Verify
 
@@ -37,5 +38,19 @@ For deployment destruction, report these result classes separately instead of co
 6. unexpected residual processes, listeners, data, units, tasks, or references.
 
 The first class can be complete while classes 2–5 remain by design. Metadata pruning, repository cleanup, and removal of empty parent directories are separate operations and are not implied by destroy.
+
+<a id="ocp-agent-residue"></a>
+
+## OCP Agent Residue After Cluster Destroy
+
+Destroying an OBD deployment that OCP previously managed does not prove that OCP removed its node-local agent. On every former managed node, inspect the exact OCP Agent process executable, PID, parent, UID, command line, listeners, service/unit state, package identity, installation/configuration directories, package-manager saved files, and the matching OCP task and host/cluster records. Observed installations can leave one or more root-owned agent processes, an `ocp-agent-ce` package, a path such as `/home/admin/ocp_agent`, and `.rpmsave` configuration, but discover the actual identities and paths instead of assuming those examples.
+
+Treat agent removal as a separately enumerated cleanup operation. Deployment destroy authorization does not cover it. After that exact removal set is authorized:
+
+1. prefer the installed OCP/agent stop or uninstall workflow when it owns the same process and files;
+2. if no supported stop exists, revalidate each PID through `/proc` immediately before signalling that exact process, use a bounded graceful stop first, and escalate only for a still-matching process; do not use broad `pkill -f` matching;
+3. remove an agent RPM only after proving that no other OCP instance, managed cluster, or host record still consumes it;
+4. remove only the canonical agent-owned directories and saved package-manager files that were displayed and authorized; and
+5. verify the selected processes, listeners, units, package, paths, and OCP records are absent or intentionally retained while unrelated services remain unchanged.
 
 Ordinary test cleanup preserves deployment registration and does not run `prune-config` by default. A later explicit request to completely remove this run's unique named deployment may authorize both the exact destroy set and that deployment's registration removal in one displayed staged plan. Still verify the post-destroy state is eligible before pruning and preserve every unrelated deployment. That authorization does not extend to repository packages, mirror definitions, the OBD installation, external paths, or objects of uncertain ownership.

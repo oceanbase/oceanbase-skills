@@ -30,6 +30,12 @@ blog-*.md
 .env.local
 .claude/settings.local.json
 .claude/skills/
+.agents/
+**/.agents/
+**/.codefuse/
+skills-lock.json
+**/skills-lock.json
+test-results/
 
 # Hook output
 git-pre-push-hook-warn.log

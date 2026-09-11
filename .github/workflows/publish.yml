@@ -1,0 +1,76 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+
+      - name: Verify release tag and accepted public source
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          node -e 'const version=require("./package.json").version; if (process.env.GITHUB_REF_NAME !== `v${version}`) { throw new Error(`release tag ${process.env.GITHUB_REF_NAME} does not match v${version}`) }'
+
+          tag_commit="$(git rev-parse "refs/tags/${GITHUB_REF_NAME}^{commit}")"
+          head_commit="$(git rev-parse HEAD)"
+          if [ "$tag_commit" != "$GITHUB_SHA" ] || [ "$tag_commit" != "$head_commit" ]; then
+            echo "Release event, tag, and checked-out commit do not match" >&2
+            exit 1
+          fi
+
+          git fetch --no-tags origin \
+            "+refs/heads/${DEFAULT_BRANCH}:refs/remotes/origin/${DEFAULT_BRANCH}"
+          if ! git merge-base --is-ancestor \
+            "$tag_commit" "refs/remotes/origin/${DEFAULT_BRANCH}"; then
+            echo "Release commit is not reachable from public ${DEFAULT_BRANCH}" >&2
+            exit 1
+          fi
+
+          node scripts/validate-release-evidence.mjs
+          release_input_digest="$(node scripts/validate-release-evidence.mjs --print-digest)"
+
+          {
+            echo "release_tag=${GITHUB_REF_NAME}"
+            echo "release_commit=${tag_commit}"
+            echo "release_input_sha256=${release_input_digest}"
+            echo "accepted_public_branch=${DEFAULT_BRANCH}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run release gates
+        run: npm run check:release
+
+      - name: Prepare the verified release archive
+        run: |
+          node scripts/validate-package-contents.mjs --pack --json > "$RUNNER_TEMP/verified-package.json"
+
+      - name: Publish root package (oceanbase-skills)
+        run: |
+          node --input-type=module - <<'NODE'
+          import { createHash } from 'node:crypto';
+          import { readFileSync } from 'node:fs';
+          import { spawnSync } from 'node:child_process';
+          const verified = JSON.parse(readFileSync(`${process.env.RUNNER_TEMP}/verified-package.json`, 'utf8'));
+          const actual = createHash('sha256').update(readFileSync(verified.filename)).digest('hex');
+          if (actual !== verified.sha256) throw new Error('Verified release archive changed before publication');
+          const result = spawnSync('npm', ['publish', `./${verified.filename}`, '--ignore-scripts', '--access', 'public', '--provenance'], { stdio: 'inherit' });
+          if (result.error) throw result.error;
+          process.exit(result.status ?? 1);
+          NODE
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -6,12 +6,12 @@
   },
   "metadata": {
     "description": "OceanBase AI Agent Skills — cluster management, tenant management, SeekDB, testing and benchmarks via obd",
-    "version": "2.0.2"
+    "version": "2.0.3"
   },
   "plugins": [
     {
       "name": "oceanbase-deploy",
-      "description": "OceanBase deployment and operations skills via obd — cluster lifecycle, tenant management, SeekDB HA, and benchmarking",
+      "description": "OceanBase deployment and operations skills via obd — cluster lifecycle, tenant management, diagnostics, administration, and benchmarking",
       "source": "./",
       "strict": false,
       "skills": [

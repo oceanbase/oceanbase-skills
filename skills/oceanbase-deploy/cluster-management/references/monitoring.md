@@ -11,7 +11,7 @@ Use this workflow for OBAgent collection, Prometheus storage/query, and Grafana 
 1. Record OBD build, deployment/product form, selected component plugins, registered components, and current monitoring integrations.
 2. Confirm exact component keys, versions, releases, architectures, hashes, dependency graph, and incremental add/delete/upgrade support from installed plugins and repositories.
 3. Establish compatibility among OceanBase, OBAgent metric schema/authentication, Prometheus scrape/auth, Grafana datasource/dashboards, OBD, OS, and architecture.
-4. Record per-component hosts, ports, canonical home/data/log paths, retention, disk/inode growth budget, CPU/memory, credentials, TLS, datasource, network access, and co-location impact.
+4. Record per-component hosts, ports, canonical home/data/log paths, retention, disk/inode growth budget, CPU/memory, credentials, TLS, datasource, network ingress/egress, and co-location impact.
 5. Identify existing OBAgent endpoints and configuration ownership. Derive endpoint, path, authentication, and labels from the installed plugin and effective configuration; do not guess a universal scrape URL.
 
 Repository availability does not establish compatibility. Do not copy a monitoring YAML from another product form/version or expose generated credentials in a report.
@@ -28,7 +28,7 @@ Do not treat placeholders as deployable YAML. Validate the complete rendered con
 
 ## Official V4.6.0 Example Baselines
 
-Prefer the examples shipped by the retained RPM OBD installation under `/usr/obd/example/`:
+Prefer the examples shipped by the resolved OBD installation, normally under `/usr/obd/example/` for RPM/direct installs or the selected All-in-One installation's `obd/usr/obd/example/` directory:
 
 - `prometheus/distributed-with-obagent-and-prometheus-example.yaml`;
 - `grafana/all-components-with-prometheus-and-grafana.yaml`;
@@ -90,7 +90,7 @@ The official V4.6.0 existing-cluster paths above create a separate monitoring de
 obd cluster component add <deploy_name> --config=<monitoring_increment.yaml>
 ```
 
-If the installed build lacks a safe incremental path, stop; do not edit `.obd` metadata or replace the full deployment configuration.
+Never use redeploy as the default way to add monitoring: it destroys and rebuilds deployment-owned state. If the installed build lacks a safe incremental path, stop and present that limitation; do not edit `.obd` metadata or replace the full deployment configuration.
 
 For an existing OBAgent, add only the requested downstream components and configure them against the observed endpoints. Do not deploy a duplicate agent merely to match an example.
 
@@ -104,7 +104,7 @@ Verify each requested layer independently:
 2. OBAgent exposes current OceanBase metrics for the intended cluster/tenant scope;
 3. every intended Prometheus target is healthy and an expected OceanBase series returns current samples;
 4. Grafana uses the intended datasource and a compatible dashboard returns current data;
-5. existing OceanBase, OBProxy, and client paths remain healthy.
+5. existing OceanBase, OBProxy, OCP, and client paths remain healthy.
 
 Prometheus `/-/ready` or a Grafana login page proves only that local service layer. Neither proves collection, query, or visualization end to end.
 
@@ -121,7 +121,7 @@ Keep the direct Prometheus target/query check as separate evidence: the proxy qu
 
 ## Upgrade and Removal
 
-Derive upgrade order and rollback from the selected versions and dependency graph. Preserve dashboards, datasource configuration, silences, retention data, and receiver state when required.
+Derive upgrade order and rollback from the selected versions and dependency graph. Preserve dashboards, datasource configuration, and retention data when required.
 
 Before deletion, list every dependant and consumer and show retained data. Migrate or remove references first, then use the installed component-delete workflow in the derived order. Do not assume one fixed Grafana/Prometheus/OBAgent order across releases. Verify processes, listeners, registered configuration, references, and explicitly retained data afterward.
 
@@ -136,4 +136,4 @@ Do not apply this order blindly to a different version, a deployment with other 
 
 ## Failure Recovery
 
-Preserve trace, before/after configuration, artifact identities, processes/listeners, OBAgent endpoint evidence, Prometheus target/query state, and Grafana datasource state. Do not delete components, directories, or monitoring data as generic cleanup; choose recovery from the observed failed layer.
+Preserve trace, before/after configuration, artifact identities, processes/listeners, OBAgent endpoint evidence, Prometheus target/query state, and Grafana datasource state. Do not delete components, directories, monitoring data, or redeploy as generic cleanup; choose recovery from the observed failed layer.

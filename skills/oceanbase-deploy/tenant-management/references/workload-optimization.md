@@ -22,10 +22,10 @@ obd cluster tenant optimize <deploy_name> <tenant_name> \
   --tenant-root-password=<value_supplied_only_through_the_approved_local_procedure>
 ```
 
-Do not treat permission only to benchmark or create a tenant as permission to optimize it. When the user explicitly requested optimization of the identified tenant, that request authorizes the reviewed scenario's ordinary persistent parameter changes; do not ask again solely because they persist. Ask again only when the resolved target, parameter diff, restart/outage, or other impact expands beyond the requested optimization.
+Do not treat permission to benchmark or create a tenant as permission to optimize it. Obtain configuration-change authorization for the observed tenant and diff.
 
 ## Accept and Restore
 
 Reconnect to the exact tenant using the same credential source and verify the task, authenticated tenant identity, effective database-side parameter values, tenant status, SQL availability, application routing, and representative workload health. Report any parameter whose effective value differs from the requested scenario. Revoke or rotate a short-lived credential according to the predeclared plan after both the OBD operation and postflight SQL verification are complete.
 
-Restore the previous values only when the user requested temporary tuning or recovery from a failed change. Restore only values changed by this operation and verify them independently.
+Restore the previous values only when the user requested temporary tuning or recovery from a failed change. Restore only values changed by this operation and verify them independently; do not restart or redeploy the cluster as generic cleanup.
