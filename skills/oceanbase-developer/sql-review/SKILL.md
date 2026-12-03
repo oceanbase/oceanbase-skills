@@ -3,7 +3,7 @@ name: oceanbase-sql-review
 description: Review SQL changes in a local Git diff or PR, including reachable MyBatis dynamic SQL branches. Check OceanBase application SQL for compatibility, correctness, safety, maintainability, and likely performance risks. Use for pre-merge SQL review, migration review, unsafe UPDATE or DELETE checks, implicit conversions, function compatibility, and query-quality findings.
 metadata:
   author: oceanbase
-  version: "0.2.0"
+  version: "2.0.4"
 ---
 
 # Review OceanBase SQL

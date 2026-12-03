@@ -3,7 +3,7 @@ name: oceanbase-developer
 description: Write OceanBase SQL in an application repository, review SQL changes in a PR, design schemas and indexes, and diagnose slow application requests. Use when building an application on OceanBase, writing or checking SQL, designing tables or indexes, interpreting EXPLAIN output, or improving query performance. Do not use for cluster deployment or OBD operations.
 metadata:
   author: oceanbase
-  version: "0.2.0"
+  version: "2.0.4"
 ---
 
 # OceanBase Application Development
@@ -21,7 +21,7 @@ Before producing nontrivial SQL or a compatibility claim, determine:
 
 Use read-only inspection when the user has already authorized access to a database. Otherwise ask only for the missing context that materially changes the answer. If version or mode remains unknown, state the assumption beside the output. Never silently combine MySQL-mode and Oracle-mode syntax.
 
-Read [context and evidence](references/context-and-evidence.md) before making a syntax, compatibility, index-use, or performance claim. Search the bundled [offline catalog](references/offline-catalog.jsonl) first; load only the card or small set of cards matching the request. The offline set covers query construction, writes and transactions, data semantics, schemas and indexes, pagination and batching, application integration, SQL review, plan-led optimization, and change validation. Read [documentation sources](references/documentation-sources.md) when the catalog marks a topic as requiring exact-version evidence or the offline card is insufficient. Read [safety and execution](references/safety-and-execution.md) before any live database query or mutation.
+Read [context and evidence](references/context-and-evidence.md) before making a syntax, compatibility, index-use, or performance claim. Search the bundled [offline catalog](references/offline-catalog.jsonl) first; load only the card or small set of cards matching the request. The offline set covers query construction, writes and transactions, data semantics, schemas and indexes, pagination and batching, application integration, SQL review, plan-led optimization, and change validation. Read [documentation sources](references/documentation-sources.md) when the catalog marks a topic as requiring exact-version evidence or the offline card is insufficient. Read [safety and execution](references/safety-and-execution.md) before any live database query or mutation. For project changes, use [project SQL tracing](references/project-sql.md), [framework mapping](references/framework-mapping.md), [pagination patterns](references/pagination-patterns.md), and the [verification loop](references/verification-loop.md). For latency work, use [request triage](references/request-triage.md) before entering SQL Audit.
 
 ## Route the Request
 

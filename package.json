@@ -1,6 +1,6 @@
 {
   "name": "oceanbase-skills",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "OceanBase and SeekDB AI Agent Skills for deployment, operations, application SQL, schema design, optimization, and standalone SeekDB workflows",
   "main": "skills/oceanbase-deploy/SKILL.md",
   "workspaces": [

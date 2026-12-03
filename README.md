@@ -286,7 +286,7 @@ Each skill follows the **Agent Skills Specification**:
 
 ## Release Quality
 
-- [v2.0.3 release-candidate evidence](./docs/release-evidence/v2.0.3.md)
+- [v2.0.4 release-candidate evidence](./docs/release-evidence/v2.0.4.md)
 - [Maintainer release process](./docs/RELEASING.md)
 
 The evidence document lists both tested and explicitly unverified scenarios. Do not infer whole-product runtime coverage from a package version or a Skill description.

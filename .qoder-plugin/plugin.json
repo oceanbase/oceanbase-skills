@@ -1,13 +1,13 @@
 {
   "name": "oceanbase-skills",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "displayName": "OceanBase Skills",
-  "description": "OceanBase AI Agent Skills — cluster management, tenant management, SeekDB, testing and benchmarks via obd",
+  "description": "OceanBase AI Agent Skills — deployment and operations, application SQL, schema and index design, SQL review and optimization, plus standalone SeekDB workflows",
   "author": {
     "name": "OceanBase",
     "email": "opensource@oceanbase.com"
   },
-  "keywords": ["oceanbase", "obd", "seekdb", "database", "deployment"],
+  "keywords": ["oceanbase", "obd", "seekdb", "database", "deployment", "sql", "schema", "optimizer"],
   "homepage": "https://github.com/oceanbase/oceanbase-skills",
   "repository": "https://github.com/oceanbase/oceanbase-skills",
   "license": "Apache-2.0",

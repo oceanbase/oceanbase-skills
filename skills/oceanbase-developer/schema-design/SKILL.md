@@ -3,7 +3,7 @@ name: oceanbase-schema-design
 description: Design or review OceanBase application schemas and indexes. Use for data types, primary and unique keys, constraints, partitioning, local or global indexes, composite and covering indexes, and query-driven table design in MySQL or Oracle mode.
 metadata:
   author: oceanbase
-  version: "0.2.0"
+  version: "2.0.4"
 ---
 
 # Design OceanBase Schemas and Indexes

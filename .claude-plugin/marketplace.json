@@ -5,8 +5,8 @@
     "email": "opensource@oceanbase.com"
   },
   "metadata": {
-    "description": "OceanBase AI Agent Skills — cluster management, tenant management, SeekDB, testing and benchmarks via obd",
-    "version": "2.0.3"
+    "description": "OceanBase AI Agent Skills — deployment and operations, application SQL, schema and index design, SQL review and optimization, plus standalone SeekDB workflows",
+    "version": "2.0.4"
   },
   "plugins": [
     {

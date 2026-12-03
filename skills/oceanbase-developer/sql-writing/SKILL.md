@@ -3,7 +3,7 @@ name: oceanbase-sql-writing
 description: Implement project SQL in migrations, repositories and MyBatis mappers, or generate, translate, or explain application SQL for OceanBase in MySQL or Oracle compatibility mode. Use for DDL, DML, queries, joins, transactions, functions, pagination, upserts, and adapting application SQL to OceanBase. Do not use for deployment or unverified cross-mode syntax claims.
 metadata:
   author: oceanbase
-  version: "0.2.0"
+  version: "2.0.4"
 ---
 
 # Write OceanBase SQL

@@ -112,6 +112,43 @@ class OceanBaseDeveloperSkillTests(unittest.TestCase):
         plugin = next(item for item in marketplace["plugins"] if item["name"] == "oceanbase-developer")
         self.assertEqual(plugin["skills"], ["./skills/oceanbase-developer"])
 
+    def test_developer_evidence_and_version_stay_consistent(self) -> None:
+        root = json.loads((ROOT / "package.json").read_text(encoding="utf8"))
+        developer = json.loads((BUNDLE / "package.json").read_text(encoding="utf8"))
+        self.assertEqual(developer["version"], "2.0.4")
+        for path in [BUNDLE / "SKILL.md", *(BUNDLE / child / "SKILL.md" for child in CHILDREN)]:
+            metadata = re.search(r"^metadata:\n((?:  .+\n)+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+            self.assertIsNotNone(metadata, path)
+            version = re.search(r'^  version: "?([^"\n]+)"?$', metadata.group(1), re.MULTILINE)
+            self.assertIsNotNone(version, path)
+            self.assertEqual(version.group(1), root["version"])
+
+    def test_framework_mapping_covers_common_data_access_layers(self) -> None:
+        mapping = (BUNDLE / "references/framework-mapping.md").read_text(encoding="utf-8")
+        for framework in ("MyBatis", "MyBatis-Plus", "JPA/Hibernate", "Spring JDBC", "GORM", "SQLAlchemy"):
+            self.assertIn(framework, mapping)
+        for evidence in ("active entry point", "Generated SQL and binds", "Result boundary"):
+            self.assertIn(evidence, mapping)
+
+    def test_pagination_and_diagnosis_contracts_are_routed(self) -> None:
+        router = (BUNDLE / "SKILL.md").read_text(encoding="utf-8")
+        for reference in ("framework-mapping", "pagination-patterns", "verification-loop", "request-triage"):
+            self.assertIn(f"references/{reference}.md", router)
+        patterns = (BUNDLE / "references/pagination-patterns.md").read_text(encoding="utf-8")
+        self.assertIn("created_us < ? OR (created_us = ? AND id > ?)", patterns)
+        self.assertIn("Reverse traversal", patterns)
+        triage = (BUNDLE / "references/request-triage.md").read_text(encoding="utf-8")
+        self.assertIn("connection acquisition dominates", triage)
+        self.assertIn("stop before SQL optimization", triage)
+
+    def test_audit_lookup_and_plan_timing_rules_are_explicit(self) -> None:
+        lookup = (BUNDLE / "references/mysql-4.4.2-request.sql").read_text(encoding="utf-8")
+        self.assertEqual(lookup.count("FROM oceanbase.GV$OB_SQL_AUDIT"), 2)
+        self.assertIn("AND sql_id = ?", lookup)
+        diagnosis = (BUNDLE / "references/slow-requests.md").read_text(encoding="utf-8")
+        self.assertIn("FIRST_LOAD_TIME and LAST_ACTIVE_TIME", diagnosis)
+        self.assertIn("diagnostic account", diagnosis)
+
 
 if __name__ == "__main__":
     unittest.main()
