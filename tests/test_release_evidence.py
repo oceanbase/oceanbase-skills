@@ -41,6 +41,8 @@ class ReleaseEvidenceTests(unittest.TestCase):
         files += [f"skills/seekdb/{name}/SKILL.md" for name in (
             "build", "cli", "docs", "install", "importing", "querying",
         )]
+        developer = SOURCE / "skills/oceanbase-developer"
+        files += [str(path.relative_to(SOURCE)) for path in developer.rglob("*") if path.is_file()]
         for name in files:
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)

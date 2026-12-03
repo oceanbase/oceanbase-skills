@@ -36,3 +36,7 @@ Measure percentile latency and error rate by statement shape. A healthy average 
 ## Requires Version-matched Documentation
 
 Verify supported drivers and versions, URL/DSN properties, TLS, authentication, failover and load-balancing options, server error codes, session variables, cancellation behavior, and affected-row semantics against official documentation.
+
+## Reconcile a lost commit acknowledgement
+
+For an order-creation method, persist a caller-stable operation key and a unique constraint in the same transaction as the order. Persist or compare the canonical request identity so a reused key with a different payload yields a conflict. If the connection closes during commit, discard the connection and reconcile through an authoritative read using the same key. A missing row from one read can race the original commit or reflect read lag. A bounded retry must carry the original key and still rely on the unique constraint. Resolve duplicate-key results by reading the existing operation and checking its payload. Return the original order identity on a match. Coordinate external effects separately, for example through a transactional outbox and an idempotent consumer. Exercise a committed request whose reply is lost and a request that rolled back before retry. Both should converge on one durable order.

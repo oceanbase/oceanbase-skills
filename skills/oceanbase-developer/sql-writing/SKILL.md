@@ -1,9 +1,9 @@
 ---
 name: oceanbase-sql-writing
-description: Generate, translate, or explain application SQL for OceanBase in MySQL or Oracle compatibility mode. Use for DDL, DML, queries, joins, transactions, functions, pagination, upserts, and adapting application SQL to OceanBase. Do not use for deployment or unverified cross-mode syntax claims.
+description: Implement project SQL in migrations, repositories and MyBatis mappers, or generate, translate, or explain application SQL for OceanBase in MySQL or Oracle compatibility mode. Use for DDL, DML, queries, joins, transactions, functions, pagination, upserts, and adapting application SQL to OceanBase. Do not use for deployment or unverified cross-mode syntax claims.
 metadata:
   author: oceanbase
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Write OceanBase SQL
@@ -19,6 +19,8 @@ Generate application SQL that is explicit about its target OceanBase version and
 5. Produce parameterized SQL where application input is involved. Keep identifiers separate from values; bind variables cannot substitute for identifiers.
 6. Explain assumptions, transaction scope, expected cardinality, and any required index or constraint.
 7. Provide a small verification case. Do not execute unless separately authorized under [safety and execution](../references/safety-and-execution.md).
+
+For repository changes, use [project SQL and call paths](../references/project-sql.md) to locate the active schema and Mapper, preserve the application contract and exercise its normal entry point.
 
 ## Generation Rules
 

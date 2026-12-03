@@ -1,9 +1,9 @@
 ---
 name: oceanbase-sql-review
-description: Review OceanBase application SQL for compatibility, correctness, safety, maintainability, and likely performance risks. Use for pre-merge SQL review, migration review, unsafe UPDATE or DELETE checks, implicit conversions, function compatibility, and query-quality findings.
+description: Review SQL changes in a local Git diff or PR, including reachable MyBatis dynamic SQL branches. Check OceanBase application SQL for compatibility, correctness, safety, maintainability, and likely performance risks. Use for pre-merge SQL review, migration review, unsafe UPDATE or DELETE checks, implicit conversions, function compatibility, and query-quality findings.
 metadata:
   author: oceanbase
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Review OceanBase SQL
@@ -22,6 +22,8 @@ Review the supplied statement without executing it unless the user separately au
    - maintainability, parameterization, and observability.
 4. Verify mode- or version-sensitive findings with [official documentation sources](../references/documentation-sources.md).
 5. Rank findings by impact and confidence. Do not present style preferences as correctness failures.
+
+For a change review, use [reviewing project diffs](../references/project-sql.md#review-a-change) to compare base and head, trace callers, and locate each introduced finding on the diff.
 
 ## Finding Format
 

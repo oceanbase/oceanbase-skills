@@ -1,9 +1,9 @@
 ---
 name: oceanbase-developer
-description: Route application-development work for OceanBase SQL, schema and index design, SQL review, and execution-plan optimization. Use when building an application on OceanBase, writing or checking SQL, designing tables or indexes, interpreting EXPLAIN output, or improving query performance. Do not use for cluster deployment or OBD operations.
+description: Write OceanBase SQL in an application repository, review SQL changes in a PR, design schemas and indexes, and diagnose slow application requests. Use when building an application on OceanBase, writing or checking SQL, designing tables or indexes, interpreting EXPLAIN output, or improving query performance. Do not use for cluster deployment or OBD operations.
 metadata:
   author: oceanbase
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # OceanBase Application Development
@@ -27,10 +27,10 @@ Read [context and evidence](references/context-and-evidence.md) before making a 
 
 | Skill | Use when |
 |---|---|
-| [sql-writing](sql-writing/SKILL.md) | Generate or adapt OceanBase DDL, DML, queries, transactions, expressions, functions, pagination, or application SQL. |
+| [sql-writing](sql-writing/SKILL.md) | Trace project SQL and MyBatis Mapper calls, or generate or adapt OceanBase DDL, DML, queries, transactions, expressions, functions, pagination, or application SQL. |
 | [schema-design](schema-design/SKILL.md) | Design or review tables, keys, constraints, partitions, and indexes for an application workload. |
-| [sql-review](sql-review/SKILL.md) | Check SQL for syntax, compatibility, correctness, unsafe mutations, maintainability, and likely performance risks. |
-| [sql-optimization](sql-optimization/SKILL.md) | Analyze EXPLAIN or runtime evidence, diagnose access paths, and propose measurable query or index improvements. |
+| [sql-review](sql-review/SKILL.md) | Review a diff and its reachable call paths, or check SQL for syntax, compatibility, correctness, unsafe mutations, maintainability, and likely performance risks. |
+| [sql-optimization](sql-optimization/SKILL.md) | Correlate a slow application request with tenant SQL Audit and cached plans, or analyze EXPLAIN or runtime evidence, diagnose access paths, and propose measurable query or index improvements. |
 
 When a request spans multiple areas, use this order unless the user specifies another: understand the workload, design or inspect the schema, write or review the SQL, then optimize with an actual plan.
 

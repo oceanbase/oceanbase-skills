@@ -14,6 +14,7 @@
   "logo": "./assets/logo.png",
   "skills": [
     "./skills/oceanbase-deploy",
+    "./skills/oceanbase-developer",
     "./skills/seekdb"
   ]
 }

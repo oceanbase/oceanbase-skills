@@ -57,3 +57,7 @@ Return a compact record containing target identity, change identity, verified se
 ## Requires Version-matched Documentation
 
 Verify online DDL guarantees, lock behavior, optimizer/statistics commands, plan-management features, monitoring views, replication implications, and rollback limitations for the exact release and mode.
+
+## Enforce a new non-null field during a rolling deployment
+
+Check the exact version, mode, table and requested ALTER against the documented DDL support matrix. Inventory every writer, including older instances, imports and background jobs. Establish write compatibility for omitted values and explicit NULL before enforcing the constraint. A default alone may cover only omitted values. Backfill in committed, resumable batches with a stable key. Exercise an old writer inserting or updating a row behind an already committed checkpoint. An empty final scan alone leaves a race with the next write. Confirm all writers enforce the invariant or use a verified database-side guard or controlled write pause; then recheck, apply the constraint and verify old/new call paths. With outstanding incompatible writers, stop before the constraint change and report what must change for rollout to continue.

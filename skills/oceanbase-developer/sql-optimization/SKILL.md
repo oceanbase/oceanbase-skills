@@ -1,14 +1,16 @@
 ---
 name: oceanbase-sql-optimization
-description: Diagnose and improve OceanBase SQL using EXPLAIN, schema, indexes, statistics, bind shapes, and runtime evidence. Use for slow queries, full scans, poor joins, missing partition pruning, index selection, query rewrites, and before-and-after performance validation.
+description: Trace slow application requests through SQL Audit and the plan cache, and improve OceanBase SQL using EXPLAIN, schema, indexes, statistics, bind shapes, and runtime evidence. Use for slow queries, full scans, poor joins, missing partition pruning, index selection, query rewrites, and before-and-after performance validation.
 metadata:
   author: oceanbase
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Optimize OceanBase SQL
 
 Treat optimization as an evidence-driven comparison. A rewritten query or proposed index is a candidate until correctness and performance are measured.
+
+For request latency, a trace, SQL ID, or audit export, start with [slow request diagnosis](../references/slow-requests.md). Use the workflow below once the expensive database work has been identified.
 
 ## Evidence Order
 

@@ -19,6 +19,15 @@
       ]
     },
     {
+      "name": "oceanbase-developer",
+      "description": "OceanBase application SQL, MyBatis development, SQL review and slow request diagnosis",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/oceanbase-developer"
+      ]
+    },
+    {
       "name": "seekdb",
       "description": "SeekDB skill bundle — install/deploy, build-from-source, documentation lookup, seekdb-cli, data import (CSV/Excel), and query/export (scalar + hybrid search)",
       "source": "./",

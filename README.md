@@ -36,10 +36,10 @@ Each skill is a self-contained directory with a `SKILL.md` file (plus optional `
 | Skill | Description |
 |-------|-------------|
 | [`oceanbase-developer`](./skills/oceanbase-developer/) | Overview and routing for application-development work on OceanBase |
-| [`sql-writing`](./skills/oceanbase-developer/sql-writing/) | Generate version- and compatibility-mode-aware application SQL |
+| [`sql-writing`](./skills/oceanbase-developer/sql-writing/) | Write application SQL against the active project schema and MyBatis mappings |
 | [`schema-design`](./skills/oceanbase-developer/schema-design/) | Design tables, partitions, keys, and indexes from workload evidence |
-| [`sql-review`](./skills/oceanbase-developer/sql-review/) | Review SQL compatibility, correctness, safety, and likely performance risks |
-| [`sql-optimization`](./skills/oceanbase-developer/sql-optimization/) | Analyze plans and propose measurable SQL or index improvements |
+| [`sql-review`](./skills/oceanbase-developer/sql-review/) | Review SQL changes in a diff, including caller guards and dynamic branches |
+| [`sql-optimization`](./skills/oceanbase-developer/sql-optimization/) | Trace slow requests using tenant audit records and cached plans |
 
 The developer bundle is offline-first: it includes original core cards for common SQL, schema/index decisions, and plan analysis. Version-specific syntax is resolved from an immutable public documentation revision; an authorized private documentation source can be used internally without becoming a dependency for external users.
 
