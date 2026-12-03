@@ -12,6 +12,8 @@ Work from a redacted export or an authorized read in the business tenant. Check 
 
 Distinguish the client execution from internal, retried or distributed subrequests using the fields available on that release. Keep plausible candidates when the evidence matches several rows. State what would disambiguate them. If audit history expired or the account cannot read it, use the measured application spans and ask the DBA for the missing fields from that tenant/window. A missing row does not establish that no query ran.
 
+The [bounded MySQL-mode lookups](mysql-4.4.2-request.sql) use JDBC positional binds. Execute only the applicable SELECT with the approved account. If only the SQL ID is known, use it in place of the trace predicate in the first lookup and report every plausible candidate within the window. Reaching the row cap means the search may be incomplete.
+
 ## Link to the observed plan
 
 Take tenant, observer address and port, SQL_ID and PLAN_ID from the selected audit row. Check that exact combination and timing against GV$OB_PLAN_CACHE_PLAN_STAT. Inspect the matching operators in GV$OB_PLAN_CACHE_PLAN_EXPLAIN on the same tenant and server using the columns supported on that version. A plan ID from a different node or an arbitrary latest plan for the SQL ID can describe another execution. Cache eviction or server restart can remove the matching plan. When unavailable, preserve the historical timings and mark the plan missing. Label a fresh EXPLAIN as a current estimate and report its own schema, session and bind context.
