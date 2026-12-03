@@ -35,7 +35,9 @@ final class OrderService {
 }
 """)
     mapper = path / "Writer.xml"
-    mapper.write_text("""<mapper namespace="shop.Writer">
+    mapper.write_text("""<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="shop.Writer">
   <update id="close">
     UPDATE orders SET state = 'closed' WHERE account_id = #{account}
       AND order_id = #{ids[0]}
