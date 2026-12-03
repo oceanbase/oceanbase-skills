@@ -1,0 +1,44 @@
+---
+name: oceanbase-sql-optimization
+description: Diagnose and improve OceanBase SQL using EXPLAIN, schema, indexes, statistics, bind shapes, and runtime evidence. Use for slow queries, full scans, poor joins, missing partition pruning, index selection, query rewrites, and before-and-after performance validation.
+metadata:
+  author: oceanbase
+  version: "0.1.0"
+---
+
+# Optimize OceanBase SQL
+
+Treat optimization as an evidence-driven comparison. A rewritten query or proposed index is a candidate until correctness and performance are measured.
+
+## Evidence Order
+
+1. exact SQL and representative bind-value shapes;
+2. OceanBase version and compatibility mode;
+3. table DDL, indexes, constraints, row counts, data distribution, and statistics state;
+4. actual `EXPLAIN` output from the target context;
+5. bounded runtime metrics captured under comparable conditions.
+
+If an actual plan is unavailable, provide hypotheses and the next plan command; do not assert the chosen access path.
+
+## Workflow
+
+1. Read [context and evidence](../references/context-and-evidence.md), the offline [EXPLAIN and optimization card](../references/offline/explain-and-optimization.md), and [safety and execution](../references/safety-and-execution.md).
+2. Confirm semantic correctness and the result contract before changing the query.
+3. Interpret access paths, join order and methods, estimated cardinality, filters, sorts, aggregation, partition pruning, and index use only to the extent exposed and documented by the target version.
+4. Form the smallest candidate change: query rewrite, predicate/type correction, index adjustment, statistics action, or schema change.
+5. Explain tradeoffs for reads, writes, storage, concurrency, and operational rollout.
+6. Verify plan terminology or hints through [official documentation sources](../references/documentation-sources.md); never invent a hint or plan field.
+7. Compare baseline and candidate with the same correctness checks, bind shapes, data, cache assumptions, concurrency, and measurement method.
+
+## Guardrails
+
+- Do not recommend an index from SQL text alone when schema and workload evidence can be obtained.
+- Do not force an index or hint as the first response to a bad plan.
+- Do not run an expensive production query merely to measure it without explicit authorization.
+- Do not claim improvement from lower estimated cost alone.
+- Distinguish optimizer estimates, observed runtime metrics, and speculation.
+
+## Output
+
+Return the bottleneck evidence, candidate changes in priority order, compatibility evidence, risks, exact verification plan, and before/after results when available. State what remains unproved.
+

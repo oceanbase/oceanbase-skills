@@ -1,0 +1,24 @@
+{
+  "repository": "https://github.com/oceanbase/oceanbase-doc",
+  "content_policy": "Links and repository metadata only. Offline cards are original summaries and do not copy documentation text or examples.",
+  "license_observation": "No SPDX license was reported by the GitHub repository metadata when this snapshot was prepared; do not redistribute documentation bodies without separate authorization.",
+  "snapshot_date": "2026-10-23",
+  "versions": [
+    {
+      "branch": "V4.3.5",
+      "commit": "2a5ae3a23a51729d065cec716508eb26cb064106"
+    },
+    {
+      "branch": "V4.4.2",
+      "commit": "9129708630a855d7c449dfcaad84df19017c3997"
+    },
+    {
+      "branch": "V4.5.0",
+      "commit": "ff1ec3fc2fea20961036b3d23dc0e5eeecb7efa2"
+    },
+    {
+      "branch": "V5.0.1",
+      "commit": "8426968d260a3d41ef7c9c5c657a77a9014f5d9d"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "oceanbase-developer",
+  "version": "0.1.0",
+  "description": "OceanBase application-development skills for SQL writing, schema and index design, SQL review, and execution-plan optimization",
+  "keywords": [
+    "oceanbase",
+    "sql",
+    "schema",
+    "index",
+    "optimizer",
+    "agent",
+    "skill",
+    "instructions"
+  ],
+  "files": [
+    "SKILL.md",
+    "references/",
+    "sql-writing/",
+    "schema-design/",
+    "sql-review/",
+    "sql-optimization/"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oceanbase/oceanbase-skills.git",
+    "directory": "skills/oceanbase-developer"
+  },
+  "license": "Apache-2.0"
+}

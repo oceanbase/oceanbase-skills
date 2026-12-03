@@ -41,14 +41,20 @@ oceanbase-skills/
 │   │   └── testing-and-benchmark/ # Benchmarks
 │   │       ├── SKILL.md
 │   │       └── references/
-│   └── seekdb/                   # SeekDB product skill family (standalone)
+│   ├── seekdb/                   # SeekDB product skill family (standalone)
+│   │   ├── SKILL.md              # Overview & routing
+│   │   ├── install/              # Install on Linux/macOS/Windows
+│   │   ├── build/                # Build from source
+│   │   ├── docs/                 # Documentation lookup
+│   │   ├── cli/                  # seekdb-cli operations
+│   │   ├── importing/            # CSV/Excel import
+│   │   └── querying/             # Query and export
+│   └── oceanbase-developer/      # Application-development skill family
 │       ├── SKILL.md              # Overview & routing
-│       ├── install/              # Install on Linux/macOS/Windows
-│       ├── build/                # Build from source
-│       ├── docs/                 # Documentation lookup
-│       ├── cli/                  # seekdb-cli operations
-│       ├── importing/            # CSV/Excel import
-│       └── querying/             # Query and export
+│       ├── sql-writing/          # OceanBase application SQL generation
+│       ├── schema-design/        # Table, partition, and index design
+│       ├── sql-review/           # SQL correctness and compatibility review
+│       └── sql-optimization/     # Plan-driven SQL optimization
 ```
 
 ### Conventions
@@ -79,6 +85,11 @@ oceanbase-skills/
 | `skills/seekdb/cli` | `seekdb-cli` | SQL, schema, vector, and AI operations through seekdb-cli |
 | `skills/seekdb/importing` | `importing-to-seekdb` | CSV/Excel import and vectorization |
 | `skills/seekdb/querying` | `querying-from-seekdb` | Collection querying and export |
+| `skills/oceanbase-developer` | `oceanbase-developer` | Application SQL, schema, index, review, and optimization routing |
+| `skills/oceanbase-developer/sql-writing` | `oceanbase-sql-writing` | Version- and compatibility-mode-aware SQL generation |
+| `skills/oceanbase-developer/schema-design` | `oceanbase-schema-design` | Workload-driven table, partition, and index design |
+| `skills/oceanbase-developer/sql-review` | `oceanbase-sql-review` | SQL compatibility, correctness, safety, and quality review |
+| `skills/oceanbase-developer/sql-optimization` | `oceanbase-sql-optimization` | EXPLAIN- and evidence-driven SQL optimization |
 
 ---
 
@@ -86,14 +97,14 @@ oceanbase-skills/
 
 ### Adding a New Skill
 
-1. Create `skills/oceanbase-deploy/<new-skill-name>/`.
+1. Create `skills/<bundle-name>/` for a top-level bundle, or add a focused child under its owning bundle.
 2. Write `SKILL.md` with YAML frontmatter (`name`, `description`, `compatibility`, `metadata`) and clear instructions.
 3. Add `references/` for detailed content that should be loaded on demand.
 4. Keep `SKILL.md` under 500 lines — move details to `references/`.
 
 ### Editing an Existing Skill
 
-- The source of truth for skill content is `skills/oceanbase-deploy/<skill-name>/SKILL.md`.
+- The source of truth for skill content is the relevant `skills/<bundle-name>/.../SKILL.md`.
 - When updating commands, flags, or behaviors, verify against official OceanBase documentation.
 - Preserve safety rules — do not weaken or remove confirmation requirements for destructive operations.
 

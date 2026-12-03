@@ -2,7 +2,7 @@
 
 A collection of **AI Agent Skills** for OceanBase products — designed for use with Claude Code, Cursor, Windsurf, and any other agent that supports the **Agent Skills Specification**.
 
-Each skill is a self-contained directory with a `SKILL.md` file (plus optional `references/`) that gives AI agents the domain knowledge needed to help you operate OceanBase products correctly and safely.
+Each skill is a self-contained directory with a `SKILL.md` file (plus optional `references/`) that gives AI agents the domain knowledge needed to help you develop on and operate OceanBase products correctly and safely.
 
 ---
 
@@ -31,7 +31,19 @@ Each skill is a self-contained directory with a `SKILL.md` file (plus optional `
 | [`seekdb/importing`](./skills/seekdb/importing/) | Import CSV/Excel data into SeekDB, with per-column vectorization |
 | [`seekdb/querying`](./skills/seekdb/querying/) | Query/export — scalar filters, hybrid search (full-text + semantic), export results to CSV/Excel |
 
-> More skills are on the way. Planned areas include OceanBase kernel tuning, SQL diagnostics, migration, and more.
+### oceanbase-developer — Application SQL, Schema, and Optimization
+
+| Skill | Description |
+|-------|-------------|
+| [`oceanbase-developer`](./skills/oceanbase-developer/) | Overview and routing for application-development work on OceanBase |
+| [`sql-writing`](./skills/oceanbase-developer/sql-writing/) | Generate version- and compatibility-mode-aware application SQL |
+| [`schema-design`](./skills/oceanbase-developer/schema-design/) | Design tables, partitions, keys, and indexes from workload evidence |
+| [`sql-review`](./skills/oceanbase-developer/sql-review/) | Review SQL compatibility, correctness, safety, and likely performance risks |
+| [`sql-optimization`](./skills/oceanbase-developer/sql-optimization/) | Analyze plans and propose measurable SQL or index improvements |
+
+The developer bundle is offline-first: it includes original core cards for common SQL, schema/index decisions, and plan analysis. Version-specific syntax is resolved from an immutable public documentation revision; an authorized private documentation source can be used internally without becoming a dependency for external users.
+
+> More skills are on the way. Planned areas include OceanBase kernel tuning, migration, and more.
 
 ---
 
@@ -45,6 +57,9 @@ npx skills add oceanbase/oceanbase-skills --skill oceanbase-deploy
 
 # Install the seekdb standalone skill (install / build from source)
 npx skills add oceanbase/oceanbase-skills --skill seekdb
+
+# Install the OceanBase application-development skill
+npx skills add oceanbase/oceanbase-skills --skill oceanbase-developer
 
 # Or install all skills from this repo
 npx skills add oceanbase/oceanbase-skills
@@ -66,12 +81,15 @@ cp -R skills/oceanbase-deploy .claude/skills/
 
 # SeekDB standalone skill bundle (install + build + docs + cli + importing + querying)
 cp -R skills/seekdb .claude/skills/
+
+# OceanBase application-development bundle (SQL + schema + review + optimization)
+cp -R skills/oceanbase-developer .claude/skills/
 ```
 
 Cursor and Windsurf use the same layout under `.cursor/skills/` and
 `.windsurf/skills/` respectively.
 
-`oceanbase-deploy` is a routed bundle, not a standalone `SKILL.md`. Its root entrypoint, shared `references/`, and child skill directories must remain together. If any required child or reference is missing, agents must fail closed and provide only non-executable orientation.
+`oceanbase-deploy` and `oceanbase-developer` are routed bundles, not standalone root files. Each root entrypoint, shared `references/`, and child skill directories must remain together. If a required child or reference is missing, agents must fail closed and provide only non-executable orientation.
 
 ### Browse the skills on GitHub
 
@@ -181,6 +199,24 @@ Run a sysbench test against the mysql tenant on test-cluster
 Give me the full TPC-H command and parameters
 ```
 
+### Application Development
+
+```text
+Write a MySQL-mode OceanBase query for cursor-based pagination over the orders table
+```
+
+```text
+Design the tables and indexes for this order-search API, and explain each index tradeoff
+```
+
+```text
+Review this SQL for OceanBase 4.x MySQL mode. Do not execute it.
+```
+
+```text
+Analyze this EXPLAIN plan and propose the smallest measurable optimization
+```
+
 ### Tips
 
 - Want the agent to execute directly? Say **"go ahead and run it"**.
@@ -220,30 +256,23 @@ oceanbase-skills/
     │   └── testing-and-benchmark/     # Benchmarks
     │       ├── SKILL.md
     │       └── references/
-    └── seekdb/                        # Standalone SeekDB — full lifecycle
-        ├── SKILL.md                   # Overview & routing (6 sub-skills)
+    ├── seekdb/                        # Standalone SeekDB — full lifecycle
+    │   ├── SKILL.md                   # Overview & routing (6 sub-skills)
+    │   ├── package.json
+    │   ├── install/                   # Install via Homebrew/Docker/yum/apt/pip/MSI
+    │   ├── build/                     # Build from source (macOS/Linux/Android/Windows)
+    │   ├── docs/                      # Documentation catalog (~1000 entries)
+    │   ├── cli/                       # seekdb-cli usage guide
+    │   ├── importing/                 # CSV/Excel import + vectorization
+    │   └── querying/                  # Scalar + hybrid search, CSV/Excel export
+    └── oceanbase-developer/           # Application SQL, schema, and optimization
+        ├── SKILL.md                   # Overview & routing (4 sub-skills)
         ├── package.json
-        ├── install/                   # Install via Homebrew/Docker/yum/apt/pip/MSI
-        │   ├── SKILL.md
-        │   └── references/
-        ├── build/                     # Build from source (macOS/Linux/Android/Windows)
-        │   ├── SKILL.md
-        │   └── references/
-        ├── docs/                      # Documentation catalog (~1000 entries)
-        │   ├── SKILL.md
-        │   ├── references/            # seekdb-docs-catalog.jsonl + examples
-        │   ├── seekdb-docs/           # Mirrored doc tree (optional, refreshable)
-        │   └── scripts/               # Maintainer scripts (update_docs.sh, generate_catalog.py)
-        ├── cli/                       # seekdb-cli usage guide
-        │   ├── SKILL.md
-        │   └── references/
-        ├── importing/                 # CSV/Excel import + vectorization
-        │   ├── SKILL.md
-        │   ├── scripts/               # import_to_seekdb.py, read_excel.py
-        │   └── example-data/          # sample_products.csv / .xlsx
-        └── querying/                  # Scalar + hybrid search, CSV/Excel export
-            ├── SKILL.md
-            └── scripts/               # query_from_seekdb.py
+        ├── references/                # Shared source, evidence, and safety rules
+        ├── sql-writing/               # Version- and mode-aware SQL generation
+        ├── schema-design/             # Table, partition, and index design
+        ├── sql-review/                # Compatibility, correctness, and safety review
+        └── sql-optimization/          # EXPLAIN- and evidence-driven optimization
 ```
 
 Each skill follows the **Agent Skills Specification**:
