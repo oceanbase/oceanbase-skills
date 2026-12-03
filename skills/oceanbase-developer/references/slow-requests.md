@@ -12,7 +12,7 @@ Work from a redacted export or an authorized read in the business tenant. Check 
 
 Distinguish the client execution from internal, retried or distributed subrequests using the fields available on that release. Keep plausible candidates when the evidence matches several rows. State what would disambiguate them. If audit history expired or the account cannot read it, use the measured application spans and ask the DBA for the missing fields from that tenant/window. A missing row does not establish that no query ran.
 
-The [bounded MySQL-mode lookups](mysql-4.4.2-request.sql) use JDBC positional binds. Execute only the applicable SELECT with the approved account. If only the SQL ID is known, use the dedicated SQL-ID lookup and report every plausible candidate within the window. Reaching the row cap means the search may be incomplete.
+The [bounded MySQL-mode trace lookups](mysql-4.4.2-request.sql) use JDBC positional binds. If only the SQL ID is known, use the [bounded SQL-ID lookup](mysql-4.4.2-sql-id.sql) and report every plausible candidate within the window. Reaching the row cap means the search may be incomplete.
 
 Use an authorized diagnostic account for audit and plan views. A dedicated application account is sufficient to reproduce a request, but does not imply access to tenant-wide diagnostic tables. Keep diagnostic access separate from ordinary application traffic and identify the role used in the report.
 

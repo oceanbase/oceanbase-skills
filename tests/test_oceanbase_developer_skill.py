@@ -143,8 +143,9 @@ class OceanBaseDeveloperSkillTests(unittest.TestCase):
 
     def test_audit_lookup_and_plan_timing_rules_are_explicit(self) -> None:
         lookup = (BUNDLE / "references/mysql-4.4.2-request.sql").read_text(encoding="utf-8")
-        self.assertEqual(lookup.count("FROM oceanbase.GV$OB_SQL_AUDIT"), 2)
-        self.assertIn("AND sql_id = ?", lookup)
+        self.assertEqual(lookup.count("FROM oceanbase.GV$OB_SQL_AUDIT"), 1)
+        sql_id_lookup = (BUNDLE / "references/mysql-4.4.2-sql-id.sql").read_text(encoding="utf-8")
+        self.assertIn("AND sql_id = ?", sql_id_lookup)
         diagnosis = (BUNDLE / "references/slow-requests.md").read_text(encoding="utf-8")
         self.assertIn("FIRST_LOAD_TIME and LAST_ACTIVE_TIME", diagnosis)
         self.assertIn("diagnostic account", diagnosis)
