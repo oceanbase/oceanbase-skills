@@ -115,6 +115,10 @@ npx skills add oceanbase/oceanbase-skills --skill oceanbase-deploy
 
 Use the clone-and-copy steps in [Manual install](#manual-install--clone-and-copy) above. Copy the complete `skills/oceanbase-deploy/` directory into `.claude/skills/`; do not place only its root `SKILL.md`.
 
+### Qoder
+
+The repository includes `.qoder-plugin/plugin.json` for the Qoder plugin loader. It points Qoder at the complete `skills/oceanbase-developer`, `skills/oceanbase-deploy`, and `skills/seekdb` directories; there is no separate standalone CLI installation command. Install or enable the plugin from the Qoder IDE, then verify that the complete routed bundle directories were loaded.
+
 ### Other Agents
 
 Use an integration that preserves and resolves the complete `oceanbase-deploy/` directory tree. A platform that accepts only one pasted rules file cannot safely execute this routed bundle; the root file alone is suitable only for non-executable orientation.

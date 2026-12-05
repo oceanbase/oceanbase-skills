@@ -110,7 +110,7 @@ oceanbase-skills/
 
 ### What NOT to Do
 
-- Do not add application source code (this repo is documentation only).
+- Do not add production application source code. This repository is documentation plus release tooling; only add minimal, reproducible acceptance fixtures when they verify a documented Skill contract.
 - Do not remove or soften safety warnings (e.g., confirmation before `destroy`, `redeploy`, `failover`).
 - Do not invent undocumented commands or flags.
 - Do not commit secrets, credentials, or environment-specific configuration.

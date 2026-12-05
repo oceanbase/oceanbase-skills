@@ -24,6 +24,8 @@ Collect the target OceanBase version and compatibility mode, entity and consiste
 6. Verify every OceanBase-specific or version-sensitive choice through [official documentation sources](../references/documentation-sources.md).
 7. Return DDL as a proposal. Execute only under [safety and execution](../references/safety-and-execution.md).
 
+For reviewing an existing branch or patch, start from [reviewing project diffs](../references/project-sql.md#review-a-change).
+
 ## Index Rules
 
 - Order composite-index columns from actual equality, range, join, ordering, grouping, and selectivity evidence; do not use a single fixed recipe.

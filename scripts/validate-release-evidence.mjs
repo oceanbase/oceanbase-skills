@@ -32,8 +32,8 @@ if (staged) fail("the index differs from HEAD; commit the candidate before valid
 const objectFormat = spawnSync("git", ["rev-parse", "--show-object-format"], {
   cwd: process.cwd(), encoding: "utf8",
 });
-const digestName = objectFormat.status === 0 && ["sha1", "sha256"].includes(objectFormat.stdout.trim())
-  ? objectFormat.stdout.trim()
+const digestName = objectFormat.status === 0 && objectFormat.stdout.trim() === "sha256"
+  ? "sha256"
   : "sha1";
 
 function validateWorktree(entry) {

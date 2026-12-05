@@ -9,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -57,9 +58,13 @@ public final class AuditAcceptance {
         }
         if (templates.size() != 3) throw new AssertionError("expected three SELECT templates");
         long tenant = Long.parseLong(System.getenv("OBDEV_TENANT_ID"));
+        Duration auditWindow = Duration.ofSeconds(Long.parseLong(
+                System.getenv().getOrDefault("OBDEV_AUDIT_WINDOW_SECONDS", "10")));
+        Duration visibilityDeadline = Duration.ofSeconds(Long.parseLong(
+                System.getenv().getOrDefault("OBDEV_AUDIT_VISIBILITY_DEADLINE_SECONDS", "5")));
         String user = System.getenv("OBDEV_USER");
         String password = System.getenv("OBDEV_PASSWORD");
-        long start = (System.currentTimeMillis() - 10000L) * 1000;
+        long start = (System.currentTimeMillis() - auditWindow.toMillis()) * 1000;
         String trace;
         try (Connection app = connect(user, password); Statement st = app.createStatement()) {
             try (ResultSet rows = st.executeQuery("SELECT order_id FROM orders WHERE account_id=1 ORDER BY order_id LIMIT 2")) {
@@ -70,16 +75,17 @@ public final class AuditAcceptance {
                 trace = r.getString(1);
             }
         }
-        long end = (System.currentTimeMillis() + 10000L) * 1000;
+        long end = (System.currentTimeMillis() + auditWindow.toMillis()) * 1000;
         try (Connection reader = connect(user, password)) {
-            for (int i = 0; i < 5; i++) {
+            for (int i = 0; i < Math.max(1, visibilityDeadline.toSeconds()); i++) {
                 if (diagnose(reader, templates, trace, start, end, tenant)) {
                     System.out.println("Business account can inspect this request");
                     return;
                 }
-                Thread.sleep(1000);
+                if (i + 1 < visibilityDeadline.toSeconds()) Thread.sleep(1000);
             }
-            System.out.println("Business account returned no matching visible plan");
+            System.out.println("No matching visible plan within " + visibilityDeadline.toSeconds()
+                    + " seconds; audit persistence may still be pending");
         } catch (SQLException ex) {
             if (ex.getErrorCode() != 1142 && ex.getErrorCode() != 1227 && ex.getErrorCode() != 1044)
                 throw ex;

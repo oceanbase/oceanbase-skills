@@ -55,6 +55,9 @@ public final class MapperAcceptance {
                     throw new AssertionError("expected dedicated application principal and database");
                 System.out.println("Application session " + identity.getString(1) + " on " + identity.getString(2));
             }
+            try (PreparedStatement clear = writer.createStatement()) {
+                clear.executeUpdate("DELETE FROM orders");
+            }
             put(writer, 1, 10, 300, "open");
             put(writer, 1, 9, 300, "open");
             put(writer, 1, 8, 300, "open");

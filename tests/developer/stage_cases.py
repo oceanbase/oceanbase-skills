@@ -6,6 +6,11 @@ import sys
 from pathlib import Path
 
 
+def require_executable(name):
+    if shutil.which(name) is None:
+        raise SystemExit(f"staging requires {name}; install Git on the test host or stage the review fixture manually")
+
+
 def git(repo, *args):
     return subprocess.run(["git", "-C", str(repo), *args], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
@@ -77,6 +82,7 @@ def stage_diagnostics(path):
 
 
 def main():
+    require_executable("git")
     dest = Path(sys.argv[1])
     dest.mkdir(exist_ok=False)
     source = Path(__file__).resolve().parent / "orders"

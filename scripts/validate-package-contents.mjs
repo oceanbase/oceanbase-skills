@@ -106,6 +106,8 @@ if (omitted.length) fail(`committed bundle paths omitted from package: ${omitted
 const denied = paths.filter((path) =>
   /(^|\/)(?:\.agents|\.codefuse|\.idea)(?:\/|$)/.test(path)
   || /(^|\/)skills-lock\.json$/.test(path)
+  || /(^|\/)__pycache__(?:\/|$)/.test(path)
+  || /(^|\/)[^/]+\.pyc$/.test(path)
   || /(^|\/)\.DS_Store$/.test(path)
   || /^test-results(?:\/|$)/.test(path)
   || /^skills\/oceanbase-deploy\/(?:seekdb|obd-seekdb)(?:\/|$)/.test(path)
