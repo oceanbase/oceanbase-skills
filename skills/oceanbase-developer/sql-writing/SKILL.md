@@ -34,4 +34,3 @@ For repository changes, use [project SQL and call paths](../references/project-s
 ## Output
 
 Return the target context, the SQL, bind definitions or example parameter shapes, concise reasoning, official evidence for non-obvious syntax, and safe verification steps. Label unverified syntax rather than guessing.
-

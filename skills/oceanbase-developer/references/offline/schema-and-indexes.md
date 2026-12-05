@@ -60,4 +60,3 @@ For an existing table, include data-quality prechecks, concurrent writer compati
 ## Requires Version-matched Documentation
 
 Always consult exact-version documentation before producing executable DDL for partitioning, local or global indexes, functional or generated-column indexes, full-text/vector/spatial indexes, online DDL behavior, or mode-specific data types and constraints.
-

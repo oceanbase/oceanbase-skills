@@ -65,4 +65,3 @@ Do not answer from this card alone when the request depends on:
 - mode-specific quoting, date arithmetic, implicit conversion, or error behavior.
 
 For those topics, use the exact-version documentation workflow in [documentation sources](../documentation-sources.md). If it is unavailable, return a clearly labeled draft and the smallest verification step.
-

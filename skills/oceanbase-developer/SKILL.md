@@ -46,4 +46,3 @@ For substantive work, return:
 - **Execution boundary:** whether the output was only generated, read-only evidence was inspected, or an authorized mutation was executed.
 
 Do not claim that SQL is supported merely because it works in upstream MySQL or Oracle. Do not claim a query is faster without comparable before-and-after evidence.
-

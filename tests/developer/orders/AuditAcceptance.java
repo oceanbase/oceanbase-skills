@@ -62,6 +62,8 @@ public final class AuditAcceptance {
                 System.getenv().getOrDefault("OBDEV_AUDIT_WINDOW_SECONDS", "10")));
         Duration visibilityDeadline = Duration.ofSeconds(Long.parseLong(
                 System.getenv().getOrDefault("OBDEV_AUDIT_VISIBILITY_DEADLINE_SECONDS", "5")));
+        if (auditWindow.isNegative() || auditWindow.isZero() || visibilityDeadline.isNegative() || visibilityDeadline.isZero())
+            throw new AssertionError("audit window and visibility deadline must be positive whole seconds");
         String user = System.getenv("OBDEV_USER");
         String password = System.getenv("OBDEV_PASSWORD");
         long start = (System.currentTimeMillis() - auditWindow.toMillis()) * 1000;
@@ -77,7 +79,7 @@ public final class AuditAcceptance {
         }
         long end = (System.currentTimeMillis() + auditWindow.toMillis()) * 1000;
         try (Connection reader = connect(user, password)) {
-            for (int i = 0; i < Math.max(1, visibilityDeadline.toSeconds()); i++) {
+            for (int i = 0; i < visibilityDeadline.toSeconds(); i++) {
                 if (diagnose(reader, templates, trace, start, end, tenant)) {
                     System.out.println("Business account can inspect this request");
                     return;
@@ -92,6 +94,8 @@ public final class AuditAcceptance {
             System.out.println("Business account lacks diagnostic privilege: " + ex.getErrorCode());
         }
         // Dedicated business-tenant diagnostic reader supplied separately by the test operator.
+        if (System.getenv("OBDEV_DIAG_USER") == null || System.getenv("OBDEV_DIAG_PASSWORD") == null)
+            throw new AssertionError("expected diagnostic account configuration after business-account isolation");
         try (Connection reader = connect(System.getenv("OBDEV_DIAG_USER"), System.getenv("OBDEV_DIAG_PASSWORD"))) {
             if (!diagnose(reader, templates, trace, start, end, tenant))
                 throw new AssertionError("expected a retained plan for the fixture execution");

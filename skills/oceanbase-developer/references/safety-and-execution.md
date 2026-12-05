@@ -24,4 +24,3 @@ Start with metadata or bounded read-only statements. Avoid unbounded scans on pr
 ## Change Validation
 
 For SQL or index changes, preserve the baseline and verify correctness before performance. Use representative bind shapes and data distribution. An optimization is complete only when the user-requested correctness and performance acceptance criteria are met, or when the remaining uncertainty is explicitly reported.
-

@@ -37,4 +37,3 @@ For reviewing an existing branch or patch, start from [reviewing project diffs](
 ## Output
 
 Include assumptions, proposed DDL, each key/index purpose, expected read and write effects, unresolved risks, migration considerations, and verification queries or plan checks.
-

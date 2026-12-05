@@ -43,4 +43,3 @@ If an actual plan is unavailable, provide hypotheses and the next plan command; 
 ## Output
 
 Return the bottleneck evidence, candidate changes in priority order, compatibility evidence, risks, exact verification plan, and before/after results when available. State what remains unproved.
-

@@ -39,4 +39,3 @@ For each actionable finding, include:
 Call out unrestricted or unexpectedly broad mutations prominently. Do not execute a proposed correction under a review-only request; follow [safety and execution](../references/safety-and-execution.md).
 
 If no actionable issue is found, say so and list the evidence limits, such as a missing schema, bind distribution, or plan.
-

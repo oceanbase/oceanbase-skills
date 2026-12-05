@@ -38,4 +38,3 @@ An `EXPLAIN` estimate does not prove runtime latency, concurrency behavior, or r
 ## Reproducible Evidence
 
 Keep SQL, bind-value shape, schema/index definitions, plan output, data scale, compatibility mode, and version together. Redact business data and credentials. For an optimization comparison, keep the same workload conditions and report both the baseline and candidate measurements.
-

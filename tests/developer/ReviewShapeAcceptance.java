@@ -40,10 +40,10 @@ public final class ReviewShapeAcceptance implements Writer {
         }
         ReviewShapeAcceptance recorder = new ReviewShapeAcceptance(config.getMappedStatement("shop.Writer.close"));
         OrderService service = new OrderService(recorder);
-        if (service.close(8, null) != 0 || recorder.rendered != null) throw new AssertionError("null call");
-        int n = service.close(8, Collections.emptyList());
         if (!Arrays.asList("guarded", "unguarded").contains(args[1]))
             throw new AssertionError("expected mode 'guarded' or 'unguarded'");
+        if (service.close(8, null) != 0 || recorder.rendered != null) throw new AssertionError("null call");
+        int n = service.close(8, Collections.emptyList());
         if ("guarded".equals(args[1])) {
             if (n != 0 || recorder.rendered != null) throw new AssertionError("empty call reached mapper");
         } else if (n != 1 || recorder.binds != 1 ||

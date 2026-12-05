@@ -60,4 +60,3 @@ Use the offline [change validation](change-validation.md) card to compare correc
 ## Requires Version-matched Documentation
 
 Verify the exact `EXPLAIN` form, plan operators, optimizer hints, statistics commands, monitoring views, plan-cache behavior, and parallel-execution controls against the target release before recommending or executing them.
-
