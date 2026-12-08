@@ -59,10 +59,9 @@ public final class MapperAcceptance {
                     throw new AssertionError("expected dedicated application principal and database");
                 System.out.println("Application session " + identity.getString(1) + " on " + identity.getString(2));
             }
-            try (Statement clear = writer.createStatement()) {
-                try (ResultSet existing = clear.executeQuery("SELECT 1 FROM orders LIMIT 1")) {
-                    if (existing.next()) throw new AssertionError("expected an empty acceptance fixture");
-                }
+            try (Statement statement = writer.createStatement();
+                 ResultSet existing = statement.executeQuery("SELECT 1 FROM orders LIMIT 1")) {
+                if (existing.next()) throw new AssertionError("expected an empty acceptance fixture");
             }
             writer.setAutoCommit(false);
             put(writer, 1, 10, 300, "open");
@@ -89,7 +88,7 @@ public final class MapperAcceptance {
             ids(next, 8L, 7L);
             ids(feed.page(1, "open", new Orders.Cursor(1, "open", next.get(1)), 2));
             ids(feed.page(2, "open", null, 2), 20L, 10L);
-            ids(feed.page(1, "closed", null, 2), 11L);
+            ids(feed.page(1, "closed", null, 2), 11L, 5L);
             rejectScope(feed, 2, "open", cursor);
             rejectScope(feed, 1, "closed", cursor);
             System.out.println("PASS tied keys, result mapping, concurrent insert, terminal page, account and filter isolation");
