@@ -79,14 +79,14 @@ public final class AuditAcceptance {
         }
         long end = (System.currentTimeMillis() + auditWindow.toMillis()) * 1000;
         try (Connection reader = connect(user, password)) {
-            for (int i = 0; i < visibilityDeadline.toSeconds(); i++) {
+            for (int i = 0; i < visibilityDeadline.getSeconds(); i++) {
                 if (diagnose(reader, templates, trace, start, end, tenant)) {
                     System.out.println("Business account can inspect this request");
                     return;
                 }
-                if (i + 1 < visibilityDeadline.toSeconds()) Thread.sleep(1000);
+                if (i + 1 < visibilityDeadline.getSeconds()) Thread.sleep(1000);
             }
-            System.out.println("No matching visible plan within " + visibilityDeadline.toSeconds()
+            System.out.println("No matching visible plan within " + visibilityDeadline.getSeconds()
                     + " seconds; audit persistence may still be pending");
         } catch (SQLException ex) {
             if (ex.getErrorCode() != 1142 && ex.getErrorCode() != 1227 && ex.getErrorCode() != 1044)

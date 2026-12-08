@@ -1,7 +1,7 @@
 """Execute the documented transaction backfill and NOT NULL regression on a live database."""
 import argparse
-import re
 import os
+import re
 from pathlib import Path
 
 import mysql.connector
@@ -21,7 +21,8 @@ def connect(database=None):
 def fetch_one(connection, sql):
     with connection.cursor() as cursor:
         cursor.execute(sql)
-        return cursor.fetchone()
+        rows = cursor.fetchall()
+        return rows[0] if rows else None
 
 
 def identifier(value):
@@ -54,47 +55,71 @@ def main():
         with connection.cursor() as cursor:
             cursor.execute(
                 f"INSERT INTO {table} "
-                "(id, amount, status, updated_at) VALUES (1, 10, 'new', '2026-01-01 00:00:00')"
+                "(id, amount, status, updated_at) VALUES (1, NULL, 'new', '2026-01-01 00:00:00')"
             )
+        connection.commit()
         with independent_writer.cursor() as cursor:
             cursor.execute(
                 f"UPDATE {table} SET status = 'paid', "
                 "updated_at = '2026-01-02 00:00:00' WHERE id = 1"
             )
-            if independent_writer.in_transaction:
-                independent_writer.commit()
+        independent_writer.commit()
+        with connection.cursor() as cursor:
+            cursor.execute(f"UPDATE {table} SET status = 'retry' WHERE id = 1")
         connection.rollback()
-        fetch_one(connection, "SELECT SLEEP(1)")
-        visible = fetch_one(connection, f"SELECT status, updated_at FROM {table} WHERE id = 1")
+        visible = fetch_one(
+            connection,
+            f"SELECT CAST(status AS CHAR), CAST(updated_at AS CHAR) "
+            f"FROM {table} WHERE id = 1",
+        )
         if visible != ("paid", "2026-01-02 00:00:00"):
             raise AssertionError(f"lost expected committed writer reply: {visible}")
         print("PASS simulated lost reply after COMMIT and explicit rollback before retry, independent connections")
 
-        old_writer = connect(database)
-        try:
-            fetch_one(old_writer, "SELECT SLEEP(1)")
-            with old_writer.cursor() as cursor:
-                cursor.execute(f"UPDATE {table} SET amount = NULL WHERE id = 1")
-        finally:
-            old_writer.close()
-    except mysql.connector.Error as error:
-        connection.rollback()
+        checkpoint = 1
         with connection.cursor() as cursor:
-            cursor.execute(
-                f"SELECT COUNT(*) FROM {table} "
-                "WHERE id = 1 AND amount IS NULL"
-            )
-            if cursor.fetchone()[0]:
-                raise AssertionError("NOT NULL violation left a NULL amount")
-        if error.errno != 1048:
-            raise
+            cursor.execute(f"UPDATE {table} SET amount = 10 WHERE id <= %s AND amount IS NULL", (checkpoint,))
+            if cursor.rowcount != 1:
+                raise AssertionError("expected to backfill one row before committing the checkpoint")
+        connection.commit()
+        with independent_writer.cursor() as cursor:
+            cursor.execute(f"UPDATE {table} SET amount = NULL WHERE id = 1")
+        independent_writer.commit()
+        if fetch_one(connection, f"SELECT id FROM {table} WHERE amount IS NULL ORDER BY id") != (1,):
+            raise AssertionError("expected to detect the old writer behind the committed checkpoint")
+
+        independent_writer.close()
+        independent_writer = None
+        with connection.cursor() as cursor:
+            cursor.execute(f"UPDATE {table} SET amount = 10 WHERE amount IS NULL")
+        connection.commit()
+        if fetch_one(connection, f"SELECT COUNT(*) FROM {table} WHERE amount IS NULL") != (0,):
+            raise AssertionError("expected a clean scan after stopping the fixture writer")
+        with connection.cursor() as cursor:
+            cursor.execute(f"ALTER TABLE {table} MODIFY amount DECIMAL(18, 2) NOT NULL")
+        with connect(database) as old_writer:
+            try:
+                with old_writer.cursor() as cursor:
+                    cursor.execute(f"UPDATE {table} SET amount = NULL WHERE id = 1")
+            except mysql.connector.Error as error:
+                if error.errno != 1048:
+                    raise
+                old_writer.rollback()
+            else:
+                raise AssertionError("expected NULL update to fail with error 1048")
+        connection.rollback()
+        if fetch_one(connection, f"SELECT COUNT(*) FROM {table} WHERE amount IS NULL") != (0,):
+            raise AssertionError("NOT NULL violation left a NULL amount")
         print("PASS old writer behind checkpoint detected, final check and NOT NULL enforced after quiescing")
-    else:
-        raise AssertionError("expected NULL update to fail with error 1048")
     finally:
         if independent_writer is not None:
             independent_writer.close()
-        connection.close()
+        try:
+            connection.rollback()
+            with connection.cursor() as cursor:
+                cursor.execute(f"DROP TABLE IF EXISTS {table}")
+        finally:
+            connection.close()
 
 
 if __name__ == "__main__":

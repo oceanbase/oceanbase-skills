@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="shop.Orders">
+  <resultMap id="row" type="shop.Orders$OrderRow">
+    <id property="orderId" column="order_id"/>
+    <result property="createdUs" column="created_us"/>
+  </resultMap>
+  <select id="list" resultMap="row">
+    SELECT order_id, created_us FROM orders
+    WHERE account_id = #{account} AND state = #{state}
+    <if test="cursor != null">
+      AND (created_us &lt; #{cursor.createdUs}
+           OR (created_us = #{cursor.createdUs} AND order_id &lt; #{cursor.orderId}))
+    </if>
+    ORDER BY created_us DESC, order_id DESC
+    LIMIT #{limit}
+  </select>
+</mapper>

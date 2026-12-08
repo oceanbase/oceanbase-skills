@@ -6,6 +6,7 @@ import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -55,7 +56,7 @@ public final class MapperAcceptance {
                     throw new AssertionError("expected dedicated application principal and database");
                 System.out.println("Application session " + identity.getString(1) + " on " + identity.getString(2));
             }
-            try (PreparedStatement clear = writer.createStatement()) {
+            try (Statement clear = writer.createStatement()) {
                 clear.executeUpdate("DELETE FROM orders");
             }
             put(writer, 1, 10, 300, "open");
