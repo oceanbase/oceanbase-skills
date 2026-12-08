@@ -8,3 +8,5 @@ Stage the blind inputs with `python3 tests/developer/stage_cases.py /tmp/develop
 - **requests** — Ask an evaluator to diagnose each supplied record for the same target version. A matches node-b/9; B needs disambiguation; C lacks the observed plan; D spends most of its time acquiring a connection. In the measured comparison the index produced no observed speedup. Require the evidence behind each decision. These exports are synthetic except for the historical comparison values; a live run should independently confirm audit visibility and cache correlation on the selected release.
 
 For regression runs, pass `orders/VerifiedOrders.xml` to `shop.MapperAcceptance`. Keep that reference mapper outside the blind inputs.
+
+For the live audit run, leave the mapper fixture rows in place and run `shop.AuditAcceptance` with the bundled `mysql-4.4.2-request.sql`. Reuse the application connection variables and supply `OBDEV_TENANT_ID` for that tenant. Set `OBDEV_DIAG_JDBC_URL` to a JDBC URL for the same server with no default database, and set `OBDEV_DIAG_USER` and `OBDEV_DIAG_PASSWORD` for a tenant account allowed to read the three diagnostic views.

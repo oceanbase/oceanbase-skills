@@ -15,8 +15,8 @@ import java.util.List;
 
 /** Exercise the bundled read-only templates against a single, known fixture request. */
 public final class AuditAcceptance {
-    private static Connection connect(String user, String password) throws SQLException {
-        return DriverManager.getConnection(System.getenv("OBDEV_JDBC_URL"), user, password);
+    private static Connection connect(String url, String user, String password) throws SQLException {
+        return DriverManager.getConnection(url, user, password);
     }
 
     private static PreparedStatement bind(Connection conn, String sql, Object... values) throws SQLException {
@@ -50,6 +50,15 @@ public final class AuditAcceptance {
         return false;
     }
 
+    private static boolean awaitDiagnosis(Connection reader, List<String> templates, String trace,
+                                          long start, long end, long tenant, long attempts) throws Exception {
+        for (long i = 0; i < attempts; i++) {
+            if (diagnose(reader, templates, trace, start, end, tenant)) return true;
+            if (i + 1 < attempts) Thread.sleep(1000);
+        }
+        return false;
+    }
+
     public static void main(String[] args) throws Exception {
         String source = new String(Files.readAllBytes(Paths.get(args[0])), StandardCharsets.UTF_8);
         List<String> templates = new ArrayList<>();
@@ -66,9 +75,10 @@ public final class AuditAcceptance {
             throw new AssertionError("audit window and visibility deadline must be positive whole seconds");
         String user = System.getenv("OBDEV_USER");
         String password = System.getenv("OBDEV_PASSWORD");
+        String jdbcUrl = System.getenv("OBDEV_JDBC_URL");
         long start = (System.currentTimeMillis() - auditWindow.toMillis()) * 1000;
         String trace;
-        try (Connection app = connect(user, password); Statement st = app.createStatement()) {
+        try (Connection app = connect(jdbcUrl, user, password); Statement st = app.createStatement()) {
             try (ResultSet rows = st.executeQuery("SELECT order_id FROM orders WHERE account_id=1 ORDER BY order_id LIMIT 2")) {
                 if (!rows.next()) throw new AssertionError("missing acceptance fixture");
             }
@@ -78,13 +88,10 @@ public final class AuditAcceptance {
             }
         }
         long end = (System.currentTimeMillis() + auditWindow.toMillis()) * 1000;
-        try (Connection reader = connect(user, password)) {
-            for (int i = 0; i < visibilityDeadline.getSeconds(); i++) {
-                if (diagnose(reader, templates, trace, start, end, tenant)) {
-                    System.out.println("Business account can inspect this request");
-                    return;
-                }
-                if (i + 1 < visibilityDeadline.getSeconds()) Thread.sleep(1000);
+        try (Connection reader = connect(jdbcUrl, user, password)) {
+            if (awaitDiagnosis(reader, templates, trace, start, end, tenant, visibilityDeadline.getSeconds())) {
+                System.out.println("Business account can inspect this request");
+                return;
             }
             System.out.println("No matching visible plan within " + visibilityDeadline.getSeconds()
                     + " seconds; audit persistence may still be pending");
@@ -94,10 +101,13 @@ public final class AuditAcceptance {
             System.out.println("Business account lacks diagnostic privilege: " + ex.getErrorCode());
         }
         // Dedicated business-tenant diagnostic reader supplied separately by the test operator.
-        if (System.getenv("OBDEV_DIAG_USER") == null || System.getenv("OBDEV_DIAG_PASSWORD") == null)
-            throw new AssertionError("expected diagnostic account configuration after business-account isolation");
-        try (Connection reader = connect(System.getenv("OBDEV_DIAG_USER"), System.getenv("OBDEV_DIAG_PASSWORD"))) {
-            if (!diagnose(reader, templates, trace, start, end, tenant))
+        String diagnosticUrl = System.getenv("OBDEV_DIAG_JDBC_URL");
+        String diagnosticUser = System.getenv("OBDEV_DIAG_USER");
+        String diagnosticPassword = System.getenv("OBDEV_DIAG_PASSWORD");
+        if (diagnosticUrl == null || diagnosticUser == null || diagnosticPassword == null)
+            throw new AssertionError("expected diagnostic JDBC URL and credentials after business-account isolation");
+        try (Connection reader = connect(diagnosticUrl, diagnosticUser, diagnosticPassword)) {
+            if (!awaitDiagnosis(reader, templates, trace, start, end, tenant, visibilityDeadline.getSeconds()))
                 throw new AssertionError("expected a retained plan for the fixture execution");
         }
     }
