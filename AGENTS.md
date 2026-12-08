@@ -51,10 +51,7 @@ oceanbase-skills/
 │   │   └── querying/             # Query and export
 │   └── oceanbase-developer/      # Application-development skill family
 │       ├── SKILL.md              # Overview & routing
-│       ├── sql-writing/          # OceanBase application SQL generation
-│       ├── schema-design/        # Table, partition, and index design
-│       ├── sql-review/           # SQL correctness and compatibility review
-│       └── sql-optimization/     # Plan-driven SQL optimization
+│       └── references/           # Four Developer workflows and shared guidance
 ```
 
 ### Conventions
@@ -86,10 +83,6 @@ oceanbase-skills/
 | `skills/seekdb/importing` | `importing-to-seekdb` | CSV/Excel import and vectorization |
 | `skills/seekdb/querying` | `querying-from-seekdb` | Collection querying and export |
 | `skills/oceanbase-developer` | `oceanbase-developer` | Application SQL, schema, index, review, and optimization routing |
-| `skills/oceanbase-developer/sql-writing` | `oceanbase-sql-writing` | Version- and compatibility-mode-aware SQL generation |
-| `skills/oceanbase-developer/schema-design` | `oceanbase-schema-design` | Workload-driven table, partition, and index design |
-| `skills/oceanbase-developer/sql-review` | `oceanbase-sql-review` | SQL compatibility, correctness, safety, and quality review |
-| `skills/oceanbase-developer/sql-optimization` | `oceanbase-sql-optimization` | EXPLAIN- and evidence-driven SQL optimization |
 
 ---
 

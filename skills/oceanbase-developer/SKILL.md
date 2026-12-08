@@ -27,10 +27,10 @@ Read [context and evidence](references/context-and-evidence.md) before making a 
 
 | Skill | Use when |
 |---|---|
-| [sql-writing](sql-writing/SKILL.md) | Trace project SQL and MyBatis Mapper calls, or generate or adapt OceanBase DDL, DML, queries, transactions, expressions, functions, pagination, or application SQL. |
-| [schema-design](schema-design/SKILL.md) | Design or review tables, keys, constraints, partitions, and indexes for an application workload. |
-| [sql-review](sql-review/SKILL.md) | Review a diff and its reachable call paths, or check SQL for syntax, compatibility, correctness, unsafe mutations, maintainability, and likely performance risks. |
-| [sql-optimization](sql-optimization/SKILL.md) | Correlate a slow application request with tenant SQL Audit and cached plans, or analyze EXPLAIN or runtime evidence, diagnose access paths, and propose measurable query or index improvements. |
+| [sql-writing](references/sql-writing.md) | Trace project SQL and MyBatis Mapper calls, or generate or adapt OceanBase DDL, DML, queries, transactions, expressions, functions, pagination, or application SQL. |
+| [schema-design](references/schema-design.md) | Design or review tables, keys, constraints, partitions, and indexes for an application workload. |
+| [sql-review](references/sql-review.md) | Review a diff and its reachable call paths, or check SQL for syntax, compatibility, correctness, unsafe mutations, maintainability, and likely performance risks. |
+| [sql-optimization](references/sql-optimization.md) | Correlate a slow application request with tenant SQL Audit and cached plans, or analyze EXPLAIN or runtime evidence, diagnose access paths, and propose measurable query or index improvements. |
 
 When a request spans multiple areas, use this order unless the user specifies another: understand the workload, design or inspect the schema, write or review the SQL, then optimize with an actual plan.
 

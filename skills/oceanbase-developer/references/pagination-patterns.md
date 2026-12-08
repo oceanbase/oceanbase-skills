@@ -7,17 +7,19 @@ These patterns are SQL-shaped, not copy-paste DDL or a dialect claim. Verify com
 For `created_us DESC, id DESC`, continue with:
 
 ```sql
-WHERE created_us < ? OR (created_us = ? AND id < ?)
+WHERE account_id = ? AND state = ?
+  AND (created_us < ? OR (created_us = ? AND id < ?))
 ```
 
-Keep every comparison direction aligned with its sort direction. Carry both values in the cursor and bind both in predicate order. An index supporting `(created_us, id)` can serve the common scope filter plus this order, subject to the actual plan.
+Keep every comparison direction aligned with its sort direction. Bind in this order: authorized account, requested state, cursor timestamp, the same timestamp again, then cursor ID. Consider an index on `(account_id, state, created_us, id)` and verify its use with the actual plan. Keep the parentheses around the complete continuation predicate. The mixed-direction example below uses the same bind order.
 
 ## Mixed-direction composite key
 
 For `created_us DESC, id ASC`, continue with:
 
 ```sql
-WHERE created_us < ? OR (created_us = ? AND id > ?)
+WHERE account_id = ? AND state = ?
+  AND (created_us < ? OR (created_us = ? AND id > ?))
 ```
 
 Expand each tie manually. Do not apply a fixed tuple direction after reversing only one component. Encode direction in the cursor and reject a cursor built for another order.
@@ -32,8 +34,8 @@ Sign the cursor or wrap it with authenticated, versioned metadata. Include the s
 
 ## Reverse traversal
 
-For a bounded backward page, derive an inclusive window from the next cursor using the opposite strict comparison, then re-sort the fetched page for display. Reverse traversal needs its own contract, cursor, and tests. Arbitrary page N is an offset problem, not a cursor problem.
+Build the previous-page cursor from the first row on the current page. For display order `created_us DESC, id DESC` and non-null keys, keep the same account and state predicates and apply `(created_us > ? OR (created_us = ? AND id > ?))`. Query in `created_us ASC, id ASC`, apply the page limit in that order, then reverse the returned rows for display. For mixed directions, invert each comparison and sort direction. With nullable keys, also invert the explicit NULL placement and use NULL-aware predicates. Verify a round trip across at least three pages with tied keys.
 
 ## Concurrency
 
-State whether concurrent inserts, deletes, and sort-key updates are visible. A live feed may show a newly inserted row before the cursor when it belongs to the forward result. A stable report needs an explicit snapshot or as-of contract bound to its cursor. Test a concurrent insert between pages on every supported traversal direction.
+State whether concurrent inserts, deletes, and sort-key updates are visible. A live feed can return newly inserted rows that sort after the cursor. Rows that sort ahead of the cursor can appear on a fresh first page. A stable report needs an explicit snapshot or as-of contract bound to its cursor. Test a concurrent insert between pages on every supported traversal direction.

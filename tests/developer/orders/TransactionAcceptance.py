@@ -42,14 +42,16 @@ def main():
     if table != "receipt_test":
         raise SystemExit("transaction-schema.sql defines the fixed table receipt_test")
 
-    ddl = args.schema.read_text(encoding="utf8")
+    ddl = args.schema.read_text(encoding="utf8").strip()
+    if not re.fullmatch(r"CREATE TABLE receipt_test\s*\([^;]+\)\s*;?", ddl, re.IGNORECASE):
+        raise SystemExit("expected one CREATE TABLE receipt_test fixture statement")
     connection = connect(database)
     independent_writer = None
+    created = False
     try:
         with connection.cursor() as cursor:
-            cursor.execute(f"DROP TABLE IF EXISTS {table}")
-            for statement in filter(str.strip, ddl.split(";")):
-                cursor.execute(statement)
+            cursor.execute(ddl)
+            created = True
 
         independent_writer = connect(database)
         with connection.cursor() as cursor:
@@ -74,7 +76,7 @@ def main():
         )
         if visible != ("paid", "2026-01-02 00:00:00"):
             raise AssertionError(f"lost expected committed writer reply: {visible}")
-        print("PASS simulated lost reply after COMMIT and explicit rollback before retry, independent connections")
+        print("PASS committed update remains visible after a conflicting update is rolled back")
 
         checkpoint = 1
         with connection.cursor() as cursor:
@@ -116,8 +118,9 @@ def main():
             independent_writer.close()
         try:
             connection.rollback()
-            with connection.cursor() as cursor:
-                cursor.execute(f"DROP TABLE IF EXISTS {table}")
+            if created:
+                with connection.cursor() as cursor:
+                    cursor.execute(f"DROP TABLE {table}")
         finally:
             connection.close()
 

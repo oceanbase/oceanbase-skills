@@ -36,10 +36,10 @@ Each skill is a self-contained directory with a `SKILL.md` file (plus optional `
 | Skill | Description |
 |-------|-------------|
 | [`oceanbase-developer`](./skills/oceanbase-developer/) | Overview and routing for application-development work on OceanBase |
-| [`sql-writing`](./skills/oceanbase-developer/sql-writing/) | Write application SQL against the active project schema and MyBatis mappings |
-| [`schema-design`](./skills/oceanbase-developer/schema-design/) | Design tables, partitions, keys, and indexes from workload evidence |
-| [`sql-review`](./skills/oceanbase-developer/sql-review/) | Review SQL changes in a diff, including caller guards and dynamic branches |
-| [`sql-optimization`](./skills/oceanbase-developer/sql-optimization/) | Trace slow requests using tenant audit records and cached plans |
+| [`sql-writing`](./skills/oceanbase-developer/references/sql-writing.md) | Write application SQL against the active project schema and MyBatis mappings |
+| [`schema-design`](./skills/oceanbase-developer/references/schema-design.md) | Design tables, partitions, keys, and indexes from workload evidence |
+| [`sql-review`](./skills/oceanbase-developer/references/sql-review.md) | Review SQL changes in a diff, including caller guards and dynamic branches |
+| [`sql-optimization`](./skills/oceanbase-developer/references/sql-optimization.md) | Trace slow requests using tenant audit records and cached plans |
 
 The developer bundle is offline-first: it includes original core cards for common SQL, schema/index decisions, and plan analysis. Version-specific syntax is resolved from an immutable public documentation revision; an authorized private documentation source can be used internally without becoming a dependency for external users.
 
@@ -68,12 +68,14 @@ npx skills add oceanbase/oceanbase-skills
 ### Manual install — clone and copy
 
 Clone the repository, then copy the skill directories into your agent's skills
-folder. Cloning gives you a verifiable, version-pinned copy of the skill files
-instead of fetching agent instructions over the network at runtime.
+folder. A plain clone follows the default branch. For a repeatable installation,
+set `SKILLS_COMMIT` to the full SHA of the reviewed public commit and verify the checkout before copying.
 
 ```bash
 git clone https://github.com/oceanbase/oceanbase-skills.git
 cd oceanbase-skills
+: "${SKILLS_COMMIT:?Set SKILLS_COMMIT to the reviewed public commit SHA}"
+git checkout --detach "$SKILLS_COMMIT" && test "$(git rev-parse HEAD)" = "$SKILLS_COMMIT" || exit 1
 
 # oceanbase-deploy (copy the complete routed bundle)
 mkdir -p .claude/skills
@@ -89,7 +91,7 @@ cp -R skills/oceanbase-developer .claude/skills/
 Cursor and Windsurf use the same layout under `.cursor/skills/` and
 `.windsurf/skills/` respectively.
 
-`oceanbase-deploy` and `oceanbase-developer` are routed bundles, not standalone root files. Each root entrypoint, shared `references/`, and child skill directories must remain together. If a required child or reference is missing, agents must fail closed and provide only non-executable orientation.
+Install `oceanbase-developer` as one directory containing its root entry point and four workflow references. Keep the root entry point, shared references and child directories together when installing `oceanbase-deploy`. If a required file is missing, provide only non-executable orientation.
 
 ### Browse the skills on GitHub
 
@@ -270,13 +272,9 @@ oceanbase-skills/
     │   ├── importing/                 # CSV/Excel import + vectorization
     │   └── querying/                  # Scalar + hybrid search, CSV/Excel export
     └── oceanbase-developer/           # Application SQL, schema, and optimization
-        ├── SKILL.md                   # Overview & routing (4 sub-skills)
+        ├── SKILL.md                   # Overview & routing
         ├── package.json
-        ├── references/                # Shared source, evidence, and safety rules
-        ├── sql-writing/               # Version- and mode-aware SQL generation
-        ├── schema-design/             # Table, partition, and index design
-        ├── sql-review/                # Compatibility, correctness, and safety review
-        └── sql-optimization/          # EXPLAIN- and evidence-driven optimization
+        └── references/                # Four workflows and shared guidance
 ```
 
 Each skill follows the **Agent Skills Specification**:

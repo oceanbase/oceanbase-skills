@@ -14,11 +14,7 @@
   ],
   "files": [
     "SKILL.md",
-    "references/",
-    "sql-writing/",
-    "schema-design/",
-    "sql-review/",
-    "sql-optimization/"
+    "references/"
   ],
   "repository": {
     "type": "git",

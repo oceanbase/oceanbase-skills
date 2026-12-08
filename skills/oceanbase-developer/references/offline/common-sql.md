@@ -13,11 +13,13 @@ WHERE key_column = :key_value;
 
 SELECT p.parent_id, p.display_name, c.status
 FROM parent_table p
-JOIN child_table c ON c.parent_id = p.parent_id
+JOIN child_table c ON c.tenant_key = p.tenant_key AND c.parent_id = p.parent_id
 WHERE p.tenant_key = :tenant_key
   AND c.status = :status
 ORDER BY p.parent_id, c.child_id;
 ```
+
+The join assumes parent identifiers are unique within each tenant. Use the full relationship key in the join and derive the tenant bind from the authorized application scope.
 
 The `:name` tokens are schematic bind placeholders. Adapt them to the application's driver; do not assume that a specific placeholder style is valid for both compatibility modes or every client library.
 

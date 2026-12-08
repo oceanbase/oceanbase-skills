@@ -128,10 +128,10 @@ const required = [
   "skills/oceanbase-deploy/tenant-management/SKILL.md",
   "skills/oceanbase-deploy/testing-and-benchmark/SKILL.md",
   "skills/oceanbase-developer/SKILL.md",
-  "skills/oceanbase-developer/sql-writing/SKILL.md",
-  "skills/oceanbase-developer/schema-design/SKILL.md",
-  "skills/oceanbase-developer/sql-review/SKILL.md",
-  "skills/oceanbase-developer/sql-optimization/SKILL.md",
+  "skills/oceanbase-developer/references/sql-writing.md",
+  "skills/oceanbase-developer/references/schema-design.md",
+  "skills/oceanbase-developer/references/sql-review.md",
+  "skills/oceanbase-developer/references/sql-optimization.md",
   "skills/oceanbase-developer/references/project-sql.md",
   "skills/oceanbase-developer/references/slow-requests.md",
   "skills/seekdb/SKILL.md",
@@ -151,15 +151,9 @@ const obdPackage = JSON.parse(readFileSync("skills/oceanbase-deploy/package.json
 const developerPackage = JSON.parse(readFileSync("skills/oceanbase-developer/package.json", "utf8"));
 const qoder = JSON.parse(readFileSync(".qoder-plugin/plugin.json", "utf8"));
 const claude = JSON.parse(readFileSync(".claude-plugin/marketplace.json", "utf8"));
-const developerEntrypoints = [
-  "skills/oceanbase-developer/SKILL.md",
-  ...["sql-writing", "schema-design", "sql-review", "sql-optimization"].map(
-    (child) => `skills/oceanbase-developer/${child}/SKILL.md`,
-  ),
-];
 for (const [label, version] of [
   ["oceanbase-developer package", developerPackage.version],
-  ...developerEntrypoints.map((path) => [path, skillMetadataVersion(path)]),
+  ["oceanbase-developer Skill", skillMetadataVersion("skills/oceanbase-developer/SKILL.md")],
 ]) {
   if (version !== rootPackage.version) {
     fail(`${label} version ${version ?? "<missing>"} does not match root ${rootPackage.version}`);

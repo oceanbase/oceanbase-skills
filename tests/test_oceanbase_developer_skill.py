@@ -9,24 +9,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = ROOT / "skills/oceanbase-developer"
-CHILDREN = ("sql-writing", "schema-design", "sql-review", "sql-optimization")
+ROUTES = ("sql-writing", "schema-design", "sql-review", "sql-optimization")
 
 
 class OceanBaseDeveloperSkillTests(unittest.TestCase):
-    def test_bundle_has_unique_named_entrypoints(self) -> None:
-        names: set[str] = set()
-        for path in [BUNDLE / "SKILL.md", *(BUNDLE / child / "SKILL.md" for child in CHILDREN)]:
-            content = path.read_text(encoding="utf-8")
-            match = re.search(r"^name:\s*([^\n]+)$", content, re.MULTILINE)
-            self.assertIsNotNone(match, path)
-            name = match.group(1).strip()
-            self.assertNotIn(name, names)
-            names.add(name)
+    def test_root_is_the_only_skill_and_matches_its_directory(self) -> None:
+        entry = BUNDLE / "SKILL.md"
+        self.assertEqual(list(BUNDLE.rglob("SKILL.md")), [entry])
+        frontmatter = entry.read_text(encoding="utf-8").split("---", 2)[1]
+        self.assertIn(f"\nname: {BUNDLE.name}\n", frontmatter)
 
-    def test_router_references_every_child_and_shared_contract(self) -> None:
+    def test_router_references_every_route_and_shared_contract(self) -> None:
         router = (BUNDLE / "SKILL.md").read_text(encoding="utf-8")
-        for child in CHILDREN:
-            self.assertIn(f"{child}/SKILL.md", router)
+        for route in ROUTES:
+            self.assertIn(f"references/{route}.md", router)
+        for page in BUNDLE.rglob("*.md"):
+            for link in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
+                if "://" not in link and not link.startswith("#"):
+                    target = (page.parent / link.split("#", 1)[0]).resolve()
+                    self.assertTrue(target.is_relative_to(BUNDLE) and target.is_file(), (page, link))
         for reference in ("context-and-evidence", "documentation-sources", "safety-and-execution"):
             self.assertIn(f"references/{reference}.md", router)
 
@@ -99,11 +100,41 @@ class OceanBaseDeveloperSkillTests(unittest.TestCase):
         self.assertEqual(db.execute("SELECT business_key, version_column FROM table_name ORDER BY 1").fetchall(),
                          [(1, 4), (2, 3)])
 
+    def test_published_join_keeps_the_tenant_in_the_relationship(self) -> None:
+        card = (BUNDLE / "references/offline/common-sql.md").read_text()
+        query = re.search(r"^SELECT p\.parent_id[^;]+;", card, re.MULTILINE).group(0)
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE parent_table(tenant_key, parent_id, display_name);
+            CREATE TABLE child_table(tenant_key, parent_id, child_id, status);
+            INSERT INTO parent_table VALUES (1, 9, 'one'), (2, 9, 'two');
+            INSERT INTO child_table VALUES (1, 9, 7, 'open'), (2, 9, 8, 'open');
+        """)
+        self.assertEqual(db.execute(query, {"tenant_key": 1, "status": "open"}).fetchall(),
+                         [(9, "one", "open")])
+
+    def test_published_pagination_keeps_both_tie_branches_in_scope(self) -> None:
+        card = (BUNDLE / "references/pagination-patterns.md").read_text()
+        predicates = re.findall(r"```sql\n(WHERE [^`]+)```", card)
+        self.assertEqual(len(predicates), 2)
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE orders(account_id, state, created_us, id);
+            INSERT INTO orders VALUES (1, 'open', 10, 4), (1, 'open', 10, 6),
+                (2, 'open', 10, 3), (2, 'open', 10, 7),
+                (1, 'closed', 10, 2), (1, 'closed', 10, 8);
+        """)
+        for predicate, expected in zip(predicates, (4, 6)):
+            with self.subTest(expected=expected):
+                rows = db.execute("SELECT id FROM orders " + predicate, (1, "open", 10, 10, 5))
+                self.assertEqual(rows.fetchall(), [(expected,)])
+
     def test_distribution_manifests_include_complete_bundle(self) -> None:
         root_package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
         self.assertIn("skills/oceanbase-developer/SKILL.md", root_package["files"])
-        for directory in ("references", *CHILDREN):
-            self.assertIn(f"skills/oceanbase-developer/{directory}/", root_package["files"])
+        self.assertIn("skills/oceanbase-developer/references/", root_package["files"])
 
         qoder = json.loads((ROOT / ".qoder-plugin/plugin.json").read_text(encoding="utf-8"))
         self.assertIn("./skills/oceanbase-developer", qoder["skills"])
@@ -116,12 +147,12 @@ class OceanBaseDeveloperSkillTests(unittest.TestCase):
         root = json.loads((ROOT / "package.json").read_text(encoding="utf8"))
         developer = json.loads((BUNDLE / "package.json").read_text(encoding="utf8"))
         self.assertEqual(developer["version"], "2.0.4")
-        for path in [BUNDLE / "SKILL.md", *(BUNDLE / child / "SKILL.md" for child in CHILDREN)]:
-            metadata = re.search(r"^metadata:\n((?:  .+\n)+)", path.read_text(encoding="utf-8"), re.MULTILINE)
-            self.assertIsNotNone(metadata, path)
-            version = re.search(r'^  version: "?([^"\n]+)"?$', metadata.group(1), re.MULTILINE)
-            self.assertIsNotNone(version, path)
-            self.assertEqual(version.group(1), root["version"])
+        content = (BUNDLE / "SKILL.md").read_text(encoding="utf-8")
+        metadata = re.search(r"^metadata:\n((?:  .+\n)+)", content, re.MULTILINE)
+        self.assertIsNotNone(metadata)
+        version = re.search(r'^  version: "?([^"\n]+)"?$', metadata.group(1), re.MULTILINE)
+        self.assertIsNotNone(version)
+        self.assertEqual(version.group(1), root["version"])
 
     def test_framework_mapping_covers_common_data_access_layers(self) -> None:
         mapping = (BUNDLE / "references/framework-mapping.md").read_text(encoding="utf-8")

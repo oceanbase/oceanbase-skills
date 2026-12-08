@@ -1,16 +1,8 @@
----
-name: oceanbase-sql-optimization
-description: Trace slow application requests through SQL Audit and the plan cache, and improve OceanBase SQL using EXPLAIN, schema, indexes, statistics, bind shapes, and runtime evidence. Use for slow queries, full scans, poor joins, missing partition pruning, index selection, query rewrites, and before-and-after performance validation.
-metadata:
-  author: oceanbase
-  version: "2.0.4"
----
-
 # Optimize OceanBase SQL
 
 Treat optimization as an evidence-driven comparison. A rewritten query or proposed index is a candidate until correctness and performance are measured.
 
-For request latency, a trace, SQL ID, or audit export, start with [request triage](../references/request-triage.md), then [slow request diagnosis](../references/slow-requests.md). Use the workflow below once the expensive database work has been identified.
+For request latency, a trace, SQL ID, or audit export, start with [request triage](request-triage.md), then [slow request diagnosis](slow-requests.md). Use the workflow below once the expensive database work has been identified.
 
 ## Evidence Order
 
@@ -24,12 +16,12 @@ If an actual plan is unavailable, provide hypotheses and the next plan command; 
 
 ## Workflow
 
-1. Read [context and evidence](../references/context-and-evidence.md), the offline [EXPLAIN and optimization card](../references/offline/explain-and-optimization.md), and [safety and execution](../references/safety-and-execution.md).
+1. Read [context and evidence](context-and-evidence.md), the offline [EXPLAIN and optimization card](offline/explain-and-optimization.md), and [safety and execution](safety-and-execution.md).
 2. Confirm semantic correctness and the result contract before changing the query.
 3. Interpret access paths, join order and methods, estimated cardinality, filters, sorts, aggregation, partition pruning, and index use only to the extent exposed and documented by the target version.
 4. Form the smallest candidate change: query rewrite, predicate/type correction, index adjustment, statistics action, or schema change.
 5. Explain tradeoffs for reads, writes, storage, concurrency, and operational rollout.
-6. Verify plan terminology or hints through [official documentation sources](../references/documentation-sources.md); never invent a hint or plan field.
+6. Verify plan terminology or hints through [official documentation sources](documentation-sources.md); never invent a hint or plan field.
 7. Compare baseline and candidate with the same correctness checks, bind shapes, data, cache assumptions, concurrency, and measurement method.
 
 ## Guardrails
