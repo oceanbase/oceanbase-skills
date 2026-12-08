@@ -139,6 +139,8 @@ public final class AuditAcceptance {
             cold = runRequest(st);
             warm = runRequest(st);
             assertDiagnosticDenial(st);
+            // Record a later use so the plan's sampled last-active time can bound the warm request.
+            runRequest(st);
         }
         if (cold.equals(warm)) throw new AssertionError("expected distinct cold and warm request traces");
         long end = (System.currentTimeMillis() + window.toMillis()) * 1000;
