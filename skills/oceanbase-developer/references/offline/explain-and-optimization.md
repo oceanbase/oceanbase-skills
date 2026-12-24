@@ -15,6 +15,8 @@ Keep these items together:
 
 ## Read the Plan Conservatively
 
+For historical latency, separate the audit row from the cache snapshot. If either time window is missing, report the historical access path as unknown. Matching IDs alone only identify a cache candidate. Follow the [slow request procedure](../slow-requests.md) before attributing operators.
+
 Identify the access path, filters, join order and method, estimated cardinality, sorting, aggregation, and partition pruning only when those properties are present in the target plan. Plan labels and fields can change between OceanBase releases.
 
 Treat estimates as estimates. A lower estimated cost does not prove lower latency, resource use, or better concurrency.

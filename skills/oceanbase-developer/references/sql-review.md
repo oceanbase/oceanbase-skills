@@ -26,7 +26,7 @@ For each suspected regression, establish all four facts before writing a finding
 3. Follow the input through each guard. Stop at the first return or rejection. A mapper branch reachable only by bypassing that guard cannot establish a defect in this path.
 4. Show a concrete incorrect result or violated requirement. An unknown capacity threshold or a different interpretation of the return value needs evidence before assigning severity.
 
-Discard candidates that fail these checks. If the user asks only for reachable defects, leave out hypothetical callers and defense-in-depth suggestions entirely. If no candidate survives, state that clearly and name the controlling guard or remaining evidence limit.
+Discard candidates that fail these checks. Keep capacity planning out of a defect-only review unless a supported input exceeds an established limit or there is a demonstrated regression. SQL size growing with a collection alone establishes neither. If the user asks only for reachable defects, leave out hypothetical callers and defense-in-depth suggestions entirely. If no candidate survives, state that clearly and name the controlling guard or remaining evidence limit.
 
 ## Finding Format
 

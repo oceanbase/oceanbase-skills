@@ -51,6 +51,6 @@ For substantive work, return:
 - **Verification:** safe commands or checks the user can run, including before/after measurements for performance work.
 - **Execution boundary:** whether the output was only generated, read-only evidence was inspected, or an authorized mutation was executed.
 
-Before sending a review, remove any finding whose own explanation says the trigger cannot reach the SQL. For diagnosis, label matching cached operators as candidates until the execution and plan time windows are known to be compatible.
+Before sending a review, remove any finding whose own explanation says the trigger cannot reach the SQL. For request diagnosis, report the audit facts and plan attribution separately. If either the request interval or the cache lifetime is missing, write **historical access path unconfirmed**. Keep every scan or index name from the cache in a separate candidate section. Never state that the request used that operator or skipped an index based on matching identifiers alone.
 
 Do not claim that SQL is supported merely because it works in upstream MySQL or Oracle. Do not claim a query is faster without comparable before-and-after evidence.

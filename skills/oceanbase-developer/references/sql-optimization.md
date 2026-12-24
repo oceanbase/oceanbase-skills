@@ -14,6 +14,19 @@ For request latency, a trace, SQL ID, or audit export, start with [request triag
 
 If an actual plan is unavailable, provide hypotheses and the next plan command; do not assert the chosen access path.
 
+## Report historical plan evidence
+
+Use these fields for each trace or export, including when the IDs match exactly.
+
+| Field | What belongs here |
+| --- | --- |
+| Execution facts | Only values recorded for the identified request, such as elapsed time, server and plan ID. |
+| Historical access path | Default to **unconfirmed**. Require a unique execution and a matching plan on that server with compatible request and plan timestamps before attributing operators. |
+| Cache candidate | Describe what the cache entry shows separately. If the time check is unavailable, keep scan types and index use out of execution facts and headings. |
+| Cause and next check | Explain what further measurement would distinguish the possible causes. An operator by itself cannot establish the bottleneck. |
+
+Example with missing times: “Audit records the plan ID. The matching cache entry currently shows a range scan. The request's historical access path is unconfirmed. Obtain request time and duration, first load and last activity on the same server.”
+
 ## Workflow
 
 1. Read [context and evidence](context-and-evidence.md), the offline [EXPLAIN and optimization card](offline/explain-and-optimization.md), and [safety and execution](safety-and-execution.md).
