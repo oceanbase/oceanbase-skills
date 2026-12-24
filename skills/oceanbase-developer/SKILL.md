@@ -36,6 +36,10 @@ Read [context and evidence](references/context-and-evidence.md) before making a 
 
 When a request spans multiple areas, use this order unless the user specifies another: understand the workload, design or inspect the schema, write or review the SQL, then optimize with an actual plan.
 
+## Review only reachable changes
+
+Before assigning severity, trace one concrete input from an existing caller through the changed code to a harmful effect. Exclude paths blocked by caller guards, hypothetical future callers and unstated business requirements. When asked for introduced, reachable defects only, omit speculative hardening advice. A clean review is a valid result.
+
 ## Output Contract
 
 For substantive work, return:
@@ -46,5 +50,7 @@ For substantive work, return:
 - **Compatibility evidence:** version-matched official documentation or inspected database metadata; mark anything not yet verified.
 - **Verification:** safe commands or checks the user can run, including before/after measurements for performance work.
 - **Execution boundary:** whether the output was only generated, read-only evidence was inspected, or an authorized mutation was executed.
+
+Before sending a review, remove any finding whose own explanation says the trigger cannot reach the SQL. For diagnosis, label matching cached operators as candidates until the execution and plan time windows are known to be compatible.
 
 Do not claim that SQL is supported merely because it works in upstream MySQL or Oracle. Do not claim a query is faster without comparable before-and-after evidence.

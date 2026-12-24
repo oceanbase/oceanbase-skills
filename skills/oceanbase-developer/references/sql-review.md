@@ -17,6 +17,17 @@ Review the supplied statement without executing it unless the user separately au
 
 For a change review, use [reviewing project diffs](project-sql.md#review-a-change) to compare base and head, trace callers, and locate each introduced finding on the diff.
 
+## Decide what qualifies as a finding
+
+For each suspected regression, establish all four facts before writing a finding.
+
+1. Cite a changed line and explain what differed at the base revision.
+2. Give an input allowed by the stated contract and identify a caller present in the reviewed code.
+3. Follow the input through each guard. Stop at the first return or rejection. A mapper branch reachable only by bypassing that guard cannot establish a defect in this path.
+4. Show a concrete incorrect result or violated requirement. An unknown capacity threshold or a different interpretation of the return value needs evidence before assigning severity.
+
+Discard candidates that fail these checks. If the user asks only for reachable defects, leave out hypothetical callers and defense-in-depth suggestions entirely. If no candidate survives, state that clearly and name the controlling guard or remaining evidence limit.
+
 ## Finding Format
 
 For each actionable finding, include:

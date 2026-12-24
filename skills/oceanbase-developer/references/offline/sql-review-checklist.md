@@ -56,7 +56,7 @@ These are risk indicators, not proof. Require an actual plan and measurement for
 
 ## Finding Format
 
-Report severity, confidence, affected fragment, consequence, minimal correction, and required validation. Separate blockers from optional readability suggestions.
+For a diff review, exclude inputs stopped by existing caller guards. Require a concrete caller, introduced change and demonstrated impact before assigning severity. Report severity, confidence, affected fragment, consequence, minimal correction, and required validation. Separate blockers from optional readability suggestions.
 
 ## Requires Version-matched Documentation
 
