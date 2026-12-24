@@ -33,6 +33,8 @@ Each skill is a self-contained directory with a `SKILL.md` file (plus optional `
 
 ### oceanbase-developer — Application SQL, Schema, and Optimization
 
+The v2.0.4 acceptance target is OceanBase CE 4.4.2.1 in MySQL mode. Other versions and Oracle mode require separate validation. See the [user acceptance plan](./tests/developer/USER_ACCEPTANCE.md) for scope and reproducible checks.
+
 | Skill | Description |
 |-------|-------------|
 | [`oceanbase-developer`](./skills/oceanbase-developer/) | Overview and routing for application-development work on OceanBase |

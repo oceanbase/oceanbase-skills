@@ -1,5 +1,7 @@
 # Developer skill acceptance
 
+Start with the [CE MySQL user acceptance plan](USER_ACCEPTANCE.md) for the two-model comparison and merge criteria.
+
 Stage the blind inputs with `python3 tests/developer/stage_cases.py /tmp/developer-cases` on a test host. The destination must be new. Give each evaluator the installed developer bundle and only the relevant case directory. Keep this rubric and MapperAcceptance outside the evaluator's inputs.
 
 - **transaction** — Start with a fresh `feed_acceptance` database and a principal with SELECT, INSERT, UPDATE, CREATE, ALTER and DROP on its fixture table. Export OBDEV_HOST, OBDEV_PORT, OBDEV_USER and OBDEV_PASSWORD for that principal. OBDEV_PORT defaults to 2881. From this directory, run `python3 orders/TransactionAcceptance.py orders/test/transaction-schema.sql` with mysql-connector-python 8.x. The harness checks visibility after rollback, detects an old writer behind a committed backfill checkpoint, and verifies the NOT NULL constraint after stopping the writer and repairing the fixture. It rejects an existing `receipt_test` and cleans up only a table it created. To verify the guard, pre-create the fixture with a sentinel row, run the harness, and assert the nonzero exit and unchanged row.

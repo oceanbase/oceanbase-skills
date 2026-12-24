@@ -10,6 +10,8 @@ metadata:
 
 Use this entry point for application-facing database work after, or independently of, deployment. Route deployment and operational work to `oceanbase-deploy`; do not run OBD commands from this skill.
 
+This release targets OceanBase CE 4.4.2.1 in MySQL mode for live application validation. Treat other versions and Oracle mode as unverified unless independent evidence is available.
+
 ## Establish the Target Context
 
 Before producing nontrivial SQL or a compatibility claim, determine:
