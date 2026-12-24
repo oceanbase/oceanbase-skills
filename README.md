@@ -2,7 +2,7 @@
 
 A collection of **AI Agent Skills** for OceanBase products — designed for use with Claude Code, Cursor, Windsurf, and any other agent that supports the **Agent Skills Specification**.
 
-Each skill is a self-contained directory with a `SKILL.md` file (plus optional `references/`) that gives AI agents the domain knowledge needed to help you operate OceanBase products correctly and safely.
+Each skill is a self-contained directory with a `SKILL.md` file (plus optional `references/`) that gives AI agents the domain knowledge needed to help you develop on and operate OceanBase products correctly and safely.
 
 ---
 
@@ -31,7 +31,21 @@ Each skill is a self-contained directory with a `SKILL.md` file (plus optional `
 | [`seekdb/importing`](./skills/seekdb/importing/) | Import CSV/Excel data into SeekDB, with per-column vectorization |
 | [`seekdb/querying`](./skills/seekdb/querying/) | Query/export — scalar filters, hybrid search (full-text + semantic), export results to CSV/Excel |
 
-> More skills are on the way. Planned areas include OceanBase kernel tuning, SQL diagnostics, migration, and more.
+### oceanbase-developer — Application SQL, Schema, and Optimization
+
+The v2.0.4 acceptance target is OceanBase CE 4.4.2.1 in MySQL mode. Other versions and Oracle mode require separate validation. See the [user acceptance plan](./tests/developer/USER_ACCEPTANCE.md) for scope and reproducible checks.
+
+| Skill | Description |
+|-------|-------------|
+| [`oceanbase-developer`](./skills/oceanbase-developer/) | Overview and routing for application-development work on OceanBase |
+| [`sql-writing`](./skills/oceanbase-developer/references/sql-writing.md) | Write application SQL against the active project schema and MyBatis mappings |
+| [`schema-design`](./skills/oceanbase-developer/references/schema-design.md) | Design tables, partitions, keys, and indexes from workload evidence |
+| [`sql-review`](./skills/oceanbase-developer/references/sql-review.md) | Review SQL changes in a diff, including caller guards and dynamic branches |
+| [`sql-optimization`](./skills/oceanbase-developer/references/sql-optimization.md) | Trace slow requests using tenant audit records and cached plans |
+
+The developer bundle is offline-first: it includes original core cards for common SQL, schema/index decisions, and plan analysis. Version-specific syntax is resolved from an immutable public documentation revision; an authorized private documentation source can be used internally without becoming a dependency for external users.
+
+> More skills are on the way. Planned areas include OceanBase kernel tuning, migration, and more.
 
 ---
 
@@ -46,6 +60,9 @@ npx skills add oceanbase/oceanbase-skills --skill oceanbase-deploy
 # Install the seekdb standalone skill (install / build from source)
 npx skills add oceanbase/oceanbase-skills --skill seekdb
 
+# Install the OceanBase application-development skill
+npx skills add oceanbase/oceanbase-skills --skill oceanbase-developer
+
 # Or install all skills from this repo
 npx skills add oceanbase/oceanbase-skills
 ```
@@ -53,12 +70,14 @@ npx skills add oceanbase/oceanbase-skills
 ### Manual install — clone and copy
 
 Clone the repository, then copy the skill directories into your agent's skills
-folder. Cloning gives you a verifiable, version-pinned copy of the skill files
-instead of fetching agent instructions over the network at runtime.
+folder. A plain clone follows the default branch. For a repeatable installation,
+set `SKILLS_COMMIT` to the full SHA of the reviewed public commit and verify the checkout before copying.
 
 ```bash
 git clone https://github.com/oceanbase/oceanbase-skills.git
 cd oceanbase-skills
+: "${SKILLS_COMMIT:?Set SKILLS_COMMIT to the reviewed public commit SHA}"
+git checkout --detach "$SKILLS_COMMIT" && test "$(git rev-parse HEAD)" = "$SKILLS_COMMIT" || exit 1
 
 # oceanbase-deploy (copy the complete routed bundle)
 mkdir -p .claude/skills
@@ -66,12 +85,15 @@ cp -R skills/oceanbase-deploy .claude/skills/
 
 # SeekDB standalone skill bundle (install + build + docs + cli + importing + querying)
 cp -R skills/seekdb .claude/skills/
+
+# OceanBase application-development bundle (SQL + schema + review + optimization)
+cp -R skills/oceanbase-developer .claude/skills/
 ```
 
 Cursor and Windsurf use the same layout under `.cursor/skills/` and
 `.windsurf/skills/` respectively.
 
-`oceanbase-deploy` is a routed bundle, not a standalone `SKILL.md`. Its root entrypoint, shared `references/`, and child skill directories must remain together. If any required child or reference is missing, agents must fail closed and provide only non-executable orientation.
+Install `oceanbase-developer` as one directory containing its root entry point and four workflow references. Keep the root entry point, shared references and child directories together when installing `oceanbase-deploy`. If a required file is missing, provide only non-executable orientation.
 
 ### Browse the skills on GitHub
 
@@ -96,6 +118,10 @@ npx skills add oceanbase/oceanbase-skills --skill oceanbase-deploy
 ### Claude Code (manual)
 
 Use the clone-and-copy steps in [Manual install](#manual-install--clone-and-copy) above. Copy the complete `skills/oceanbase-deploy/` directory into `.claude/skills/`; do not place only its root `SKILL.md`.
+
+### Qoder
+
+The repository includes `.qoder-plugin/plugin.json` for the Qoder plugin loader. It points Qoder at the complete `skills/oceanbase-developer`, `skills/oceanbase-deploy`, and `skills/seekdb` directories; there is no separate standalone CLI installation command. Install or enable the plugin from the Qoder IDE, then verify that the complete routed bundle directories were loaded.
 
 ### Other Agents
 
@@ -181,6 +207,24 @@ Run a sysbench test against the mysql tenant on test-cluster
 Give me the full TPC-H command and parameters
 ```
 
+### Application Development
+
+```text
+Write a MySQL-mode OceanBase query for cursor-based pagination over the orders table
+```
+
+```text
+Design the tables and indexes for this order-search API, and explain each index tradeoff
+```
+
+```text
+Review this SQL for OceanBase 4.x MySQL mode. Do not execute it.
+```
+
+```text
+Analyze this EXPLAIN plan and propose the smallest measurable optimization
+```
+
 ### Tips
 
 - Want the agent to execute directly? Say **"go ahead and run it"**.
@@ -220,30 +264,19 @@ oceanbase-skills/
     │   └── testing-and-benchmark/     # Benchmarks
     │       ├── SKILL.md
     │       └── references/
-    └── seekdb/                        # Standalone SeekDB — full lifecycle
-        ├── SKILL.md                   # Overview & routing (6 sub-skills)
+    ├── seekdb/                        # Standalone SeekDB — full lifecycle
+    │   ├── SKILL.md                   # Overview & routing (6 sub-skills)
+    │   ├── package.json
+    │   ├── install/                   # Install via Homebrew/Docker/yum/apt/pip/MSI
+    │   ├── build/                     # Build from source (macOS/Linux/Android/Windows)
+    │   ├── docs/                      # Documentation catalog (~1000 entries)
+    │   ├── cli/                       # seekdb-cli usage guide
+    │   ├── importing/                 # CSV/Excel import + vectorization
+    │   └── querying/                  # Scalar + hybrid search, CSV/Excel export
+    └── oceanbase-developer/           # Application SQL, schema, and optimization
+        ├── SKILL.md                   # Overview & routing
         ├── package.json
-        ├── install/                   # Install via Homebrew/Docker/yum/apt/pip/MSI
-        │   ├── SKILL.md
-        │   └── references/
-        ├── build/                     # Build from source (macOS/Linux/Android/Windows)
-        │   ├── SKILL.md
-        │   └── references/
-        ├── docs/                      # Documentation catalog (~1000 entries)
-        │   ├── SKILL.md
-        │   ├── references/            # seekdb-docs-catalog.jsonl + examples
-        │   ├── seekdb-docs/           # Mirrored doc tree (optional, refreshable)
-        │   └── scripts/               # Maintainer scripts (update_docs.sh, generate_catalog.py)
-        ├── cli/                       # seekdb-cli usage guide
-        │   ├── SKILL.md
-        │   └── references/
-        ├── importing/                 # CSV/Excel import + vectorization
-        │   ├── SKILL.md
-        │   ├── scripts/               # import_to_seekdb.py, read_excel.py
-        │   └── example-data/          # sample_products.csv / .xlsx
-        └── querying/                  # Scalar + hybrid search, CSV/Excel export
-            ├── SKILL.md
-            └── scripts/               # query_from_seekdb.py
+        └── references/                # Four workflows and shared guidance
 ```
 
 Each skill follows the **Agent Skills Specification**:
@@ -257,7 +290,7 @@ Each skill follows the **Agent Skills Specification**:
 
 ## Release Quality
 
-- [v2.0.3 release-candidate evidence](./docs/release-evidence/v2.0.3.md)
+- [v2.0.4 release-candidate evidence](./docs/release-evidence/v2.0.4.md)
 - [Maintainer release process](./docs/RELEASING.md)
 
 The evidence document lists both tested and explicitly unverified scenarios. Do not infer whole-product runtime coverage from a package version or a Skill description.

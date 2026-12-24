@@ -41,11 +41,20 @@ class ReleaseEvidenceTests(unittest.TestCase):
         files += [f"skills/seekdb/{name}/SKILL.md" for name in (
             "build", "cli", "docs", "install", "importing", "querying",
         )]
+        developer = SOURCE / "skills/oceanbase-developer"
+        files += [str(path.relative_to(SOURCE)) for path in developer.rglob("*") if path.is_file()]
         for name in files:
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SOURCE / name, target)
+        root_package = json.loads((self.root / "package.json").read_text(encoding="utf-8"))
+        root_package.pop("workspaces", None)
+        (self.root / "package.json").write_text(json.dumps(root_package), encoding="utf-8")
         (self.root / ".gitignore").write_text(".npm-cache/\n*.tgz\n", encoding="utf-8")
+        (self.root / "package-lock.json").write_text(json.dumps({
+            "lockfileVersion": 3,
+            "packages": {"": {"name": "oceanbase-skills", "version": self.version}},
+        }), encoding="utf-8")
         (self.root / self.evidence).parent.mkdir(parents=True)
         (self.root / self.evidence).write_text("# Evidence\n", encoding="utf-8")
         self.run_cmd("git", "init", "-q")
@@ -161,12 +170,22 @@ class ReleaseEvidenceTests(unittest.TestCase):
     def test_future_version_requires_matching_evidence(self) -> None:
         next_version = f"{self.version.split('.')[0]}.999.999"
         self.assertNotEqual(next_version, self.version)
-        for name in ("package.json", "skills/oceanbase-deploy/package.json", ".qoder-plugin/plugin.json",
+        for name in ("package.json", "skills/oceanbase-deploy/package.json",
+                     "skills/oceanbase-developer/package.json", ".qoder-plugin/plugin.json",
                      ".claude-plugin/marketplace.json"):
             path = self.root / name
             package = json.loads(path.read_text())
             (package["metadata"] if "marketplace" in name else package)["version"] = next_version
             path.write_text(json.dumps(package), encoding="utf-8")
+        (self.root / "package-lock.json").write_text(json.dumps({
+            "lockfileVersion": 3,
+            "packages": {"": {"name": "oceanbase-skills", "version": next_version}},
+        }), encoding="utf-8")
+        for path in (self.root / "skills/oceanbase-developer").glob("**/SKILL.md"):
+            content = path.read_text(encoding="utf-8").replace(
+                'version: "' + self.version + '"', 'version: "' + next_version + '"',
+            )
+            path.write_text(content, encoding="utf-8")
         self.commit()
         self.assertNotEqual(self.validator(success=False).returncode, 0)
         digest = self.validator("--print-digest").stdout.strip()
