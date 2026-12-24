@@ -44,6 +44,10 @@ Before assigning severity, trace one concrete input from an existing caller thro
 
 For a new required field, read the [rolling deployment procedure](references/offline/change-validation.md#enforce-a-new-non-null-field-during-a-rolling-deployment). A late insert or update can leave NULLs **behind** a committed checkpoint. Stop incompatible writes, drain outstanding transactions, repair and verify the entire key range under that guarantee, then enforce the constraint. A tail-only scan must block rollout.
 
+## Check performance claims
+
+Separate the proposed design from observations. Without a representative plan or measurement, mark capacity, index choice, scan volume and speed **unknown**. Daily growth supports a row-count projection only. LIMIT bounds the result size. Neither establishes rows scanned, sustainable throughput or storage headroom. Report measured regressions without guessing their cause.
+
 ## Output Contract
 
 Respect requested artifact counts and formats. If the user asks for one code block, keep verification steps in prose and provide just that block. For substantive work, return:

@@ -45,6 +45,8 @@ Example with missing times: “Audit records the plan ID. The matching cache ent
 - Do not claim improvement from lower estimated cost alone.
 - Distinguish optimizer estimates, observed runtime metrics, and speculation.
 
+For a measured comparison, distinguish the observed change from its cause. A latency increase with an index does not by itself implicate table lookups, cache misses, sorting or a particular operator. Label such explanations as hypotheses and name the measurement that could distinguish them.
+
 ## Output
 
 Return the bottleneck evidence, candidate changes in priority order, compatibility evidence, risks, exact verification plan, and before/after results when available. State what remains unproved.

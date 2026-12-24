@@ -26,6 +26,10 @@ For reviewing an existing branch or patch, start from [reviewing project diffs](
 - Do not claim an index will be selected without checking the final schema, statistics, predicates, bind shapes, and plan.
 - Make partition-key and unique-key interactions explicit and version/mode verified.
 
+## Check sizing assumptions
+
+Keep arithmetic projections separate from capacity decisions. Compute expected rows over a stated retention period, then list missing evidence such as row and index sizes, tenant resources, skew, peak concurrency and measured write cost. Avoid saying a single table will handle the projected volume. Give a load test and a decision criterion. A top-N query can visit more than N rows even with a matching index.
+
 ## Output
 
 Include assumptions, proposed DDL, each key/index purpose, expected read and write effects, unresolved risks, migration considerations, and verification queries or plan checks.
