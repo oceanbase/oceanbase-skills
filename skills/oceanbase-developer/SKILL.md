@@ -40,9 +40,13 @@ When a request spans multiple areas, use this order unless the user specifies an
 
 Before assigning severity, trace one concrete input from an existing caller through the changed code to a harmful effect. Exclude paths blocked by caller guards, hypothetical future callers and unstated business requirements. When asked for introduced, reachable defects only, omit speculative hardening advice. A clean review is a valid result.
 
+## Roll out schema changes
+
+For a new required field, read the [rolling deployment procedure](references/offline/change-validation.md#enforce-a-new-non-null-field-during-a-rolling-deployment). A late insert or update can leave NULLs **behind** a committed checkpoint. Stop incompatible writes, drain outstanding transactions, repair and verify the entire key range under that guarantee, then enforce the constraint. A tail-only scan must block rollout.
+
 ## Output Contract
 
-For substantive work, return:
+Respect requested artifact counts and formats. If the user asks for one code block, keep verification steps in prose and provide just that block. For substantive work, return:
 
 - **Target:** OceanBase version and compatibility mode, including explicit assumptions.
 - **Result:** SQL, design, review findings, or optimization proposal.

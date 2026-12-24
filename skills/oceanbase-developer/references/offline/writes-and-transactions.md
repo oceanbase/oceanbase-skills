@@ -41,6 +41,8 @@ Keep transactions as short as correctness allows. Do not hold a database transac
 - Treat timeouts and lost connections as an unknown-outcome case until the application can prove whether commit occurred.
 - Separate duplicate-request handling from the database's mode-specific duplicate-key syntax.
 
+Scope downstream deduplication keys to the same business identity. An account-local order ID alone can collide across accounts. For a lost commit reply use the [application reconciliation procedure](application-integration.md). Treat a unique-key conflict as a result to reconcile, and verify the driver's error or affected-row behavior.
+
 ## Batches
 
 - Use bounded batches sized from measured latency, lock duration, payload size, and log pressure.

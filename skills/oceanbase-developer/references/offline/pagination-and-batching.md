@@ -35,6 +35,8 @@ For maintenance or migration work:
 
 Avoid “process everything not yet marked” without a deterministic claim/resume model; concurrent workers can overlap or starve rows.
 
+A committed checkpoint records progress. Later writes can still change earlier keys. Before tightening a constraint, follow the [rolling deployment checks](change-validation.md#enforce-a-new-non-null-field-during-a-rolling-deployment) over the full key range after incompatible writes stop.
+
 ## Consistency Contract
 
 State whether pagination is a live view, a stable snapshot, or best-effort navigation. A live view naturally reflects concurrent changes; a stable snapshot may require product-specific transaction or read semantics. Do not promise snapshot behavior from pagination syntax alone.
