@@ -1,1 +1,0 @@
-CREATE TABLE orders (id INTEGER PRIMARY KEY, created_at VARCHAR(32));

@@ -29,12 +29,8 @@ if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(rootPackage
 const evidencePath = `docs/release-evidence/v${rootPackage.version}.md`;
 const staged = git(["diff-index", "--cached", "--name-only", "-z", "HEAD", "--"]);
 if (staged) fail("the index differs from HEAD; commit the candidate before validation");
-const objectFormat = spawnSync("git", ["rev-parse", "--show-object-format"], {
-  cwd: process.cwd(), encoding: "utf8",
-});
-const digestName = objectFormat.status === 0 && objectFormat.stdout.trim() === "sha256"
-  ? "sha256"
-  : "sha1";
+const objectFormat = git(["rev-parse", "--show-object-format"]).trim();
+if (!["sha1", "sha256"].includes(objectFormat)) fail("unsupported Git object format");
 
 function validateWorktree(entry) {
   try {
@@ -50,7 +46,7 @@ function validateWorktree(entry) {
       }
       bytes = readFileSync(entry.path);
     }
-    const actual = createHash(digestName)
+    const actual = createHash(objectFormat)
       .update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
     if (actual !== entry.objectId) fail(`working-tree content differs from HEAD: ${entry.path}`);
   } catch (error) {

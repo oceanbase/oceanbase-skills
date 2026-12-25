@@ -41,17 +41,14 @@ oceanbase-skills/
 │   │   └── testing-and-benchmark/ # Benchmarks
 │   │       ├── SKILL.md
 │   │       └── references/
-│   ├── seekdb/                   # SeekDB product skill family (standalone)
-│   │   ├── SKILL.md              # Overview & routing
-│   │   ├── install/              # Install on Linux/macOS/Windows
-│   │   ├── build/                # Build from source
-│   │   ├── docs/                 # Documentation lookup
-│   │   ├── cli/                  # seekdb-cli operations
-│   │   ├── importing/            # CSV/Excel import
-│   │   └── querying/             # Query and export
-│   └── oceanbase-developer/      # Application-development skill family
+│   └── seekdb/                   # SeekDB product skill family (standalone)
 │       ├── SKILL.md              # Overview & routing
-│       └── references/           # Four Developer workflows and shared guidance
+│       ├── install/              # Install on Linux/macOS/Windows
+│       ├── build/                # Build from source
+│       ├── docs/                 # Documentation lookup
+│       ├── cli/                  # seekdb-cli operations
+│       ├── importing/            # CSV/Excel import
+│       └── querying/             # Query and export
 ```
 
 ### Conventions
@@ -82,7 +79,6 @@ oceanbase-skills/
 | `skills/seekdb/cli` | `seekdb-cli` | SQL, schema, vector, and AI operations through seekdb-cli |
 | `skills/seekdb/importing` | `importing-to-seekdb` | CSV/Excel import and vectorization |
 | `skills/seekdb/querying` | `querying-from-seekdb` | Collection querying and export |
-| `skills/oceanbase-developer` | `oceanbase-developer` | Application SQL, schema, index, review, and optimization routing |
 
 ---
 
@@ -90,20 +86,20 @@ oceanbase-skills/
 
 ### Adding a New Skill
 
-1. Create `skills/<bundle-name>/` for a top-level bundle, or add a focused child under its owning bundle.
+1. Create `skills/oceanbase-deploy/<new-skill-name>/`.
 2. Write `SKILL.md` with YAML frontmatter (`name`, `description`, `compatibility`, `metadata`) and clear instructions.
 3. Add `references/` for detailed content that should be loaded on demand.
 4. Keep `SKILL.md` under 500 lines — move details to `references/`.
 
 ### Editing an Existing Skill
 
-- The source of truth for skill content is the relevant `skills/<bundle-name>/.../SKILL.md`.
+- The source of truth for skill content is `skills/oceanbase-deploy/<skill-name>/SKILL.md`.
 - When updating commands, flags, or behaviors, verify against official OceanBase documentation.
 - Preserve safety rules — do not weaken or remove confirmation requirements for destructive operations.
 
 ### What NOT to Do
 
-- Do not add production application source code. This repository is documentation plus release tooling; only add minimal, reproducible acceptance fixtures when they verify a documented Skill contract.
+- Do not add application source code (this repo is documentation only).
 - Do not remove or soften safety warnings (e.g., confirmation before `destroy`, `redeploy`, `failover`).
 - Do not invent undocumented commands or flags.
 - Do not commit secrets, credentials, or environment-specific configuration.
