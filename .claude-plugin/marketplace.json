@@ -28,12 +28,12 @@
       ]
     },
     {
-      "name": "oceanseek-ops",
+      "name": "oceanseek",
       "description": "Deploy and operate OceanSeek with Docker Compose, Helm, or OCP",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/oceanseek-ops"
+        "./skills/oceanseek"
       ]
     }
   ]

@@ -15,6 +15,6 @@
   "skills": [
     "./skills/oceanbase-deploy",
     "./skills/seekdb",
-    "./skills/oceanseek-ops"
+    "./skills/oceanseek"
   ]
 }

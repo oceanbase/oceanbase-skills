@@ -1,4 +1,4 @@
-# OceanSeek Ops
+# OceanSeek
 
 在专用测试机上从零部署 OceanSeek，或者在已有环境中检查和维护实例。本包包含操作说明、脚本、示例配置和固定版本的制品清单。使用完整解压目录即可运行，无需登录代码托管平台或镜像仓库。
 
@@ -16,12 +16,12 @@ OCP 的 AI 集群、专用 LS 和可选的存储销毁分别确认。更换目�
 
 ## 准备
 
-收到压缩包后，先核对发布方提供的 SHA-256。在空目录解压，保留整个 `oceanseek-ops` 目录。使用支持 Skill 的客户端时，将整个目录安装到客户端的技能目录，不要只复制 `SKILL.md`。也可以直接在管理机运行脚本。
+收到压缩包后，先核对发布方提供的 SHA-256。在空目录解压，保留整个 `oceanseek` 目录。使用支持 Skill 的客户端时，将整个目录安装到客户端的技能目录，不要只复制 `SKILL.md`。也可以直接在管理机运行脚本。
 
 ```bash
-sha256sum -c oceanseek-ops-0.1.28-public.tar.gz.sha256
-tar -xzf oceanseek-ops-0.1.28-public.tar.gz
-cd oceanseek-ops
+sha256sum -c oceanseek-0.1.28-public.tar.gz.sha256
+tar -xzf oceanseek-0.1.28-public.tar.gz
+cd oceanseek
 ```
 
 ## 选择部署方式

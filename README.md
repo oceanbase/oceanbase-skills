@@ -31,9 +31,9 @@ Each skill is a self-contained directory with a `SKILL.md` file (plus optional `
 | [`seekdb/importing`](./skills/seekdb/importing/) | Import CSV/Excel data into SeekDB, with per-column vectorization |
 | [`seekdb/querying`](./skills/seekdb/querying/) | Query/export — scalar filters, hybrid search (full-text + semantic), export results to CSV/Excel |
 
-### oceanseek-ops — OceanSeek deployment and operations
+### oceanseek — OceanSeek deployment and operations
 
-[OceanSeek Ops](./skills/oceanseek-ops/README.md) covers Docker Compose, Helm, and OCP deployments. For a fresh Compose deployment, the default is 23 GiB when available. With 6 to less than 23 GiB available, the default is 6 GiB. An explicit budget must fit. Use budgets below 23 GiB only for short SQL checks. They are unsuitable for load testing, performance testing, or production. See [memory settings and manual expansion](./skills/oceanseek-ops/references/compose.md).
+[OceanSeek](./skills/oceanseek/README.md) covers Docker Compose, Helm, and OCP deployments. For a fresh Compose deployment, the default is 23 GiB when available. With 6 to less than 23 GiB available, the default is 6 GiB. An explicit budget must fit. Use budgets below 23 GiB only for short SQL checks. They are unsuitable for load testing, performance testing, or production. See [memory settings and manual expansion](./skills/oceanseek/references/compose.md).
 
 > More skills are on the way. Planned areas include OceanBase kernel tuning, SQL diagnostics, migration, and more.
 
@@ -50,8 +50,8 @@ npx skills add oceanbase/oceanbase-skills --skill oceanbase-deploy
 # Install the seekdb standalone skill (install / build from source)
 npx skills add oceanbase/oceanbase-skills --skill seekdb
 
-# Install OceanSeek Ops with its scripts, assets, and references
-npx skills add oceanbase/oceanbase-skills --skill oceanseek-ops
+# Install OceanSeek with its scripts, assets, and references
+npx skills add oceanbase/oceanbase-skills --skill oceanseek
 
 # Or install all skills from this repo
 npx skills add oceanbase/oceanbase-skills
@@ -74,8 +74,8 @@ cp -R skills/oceanbase-deploy .claude/skills/
 # SeekDB standalone skill bundle (install + build + docs + cli + importing + querying)
 cp -R skills/seekdb .claude/skills/
 
-# OceanSeek Ops
-cp -R skills/oceanseek-ops .claude/skills/
+# OceanSeek
+cp -R skills/oceanseek .claude/skills/
 ```
 
 Cursor and Windsurf use the same layout under `.cursor/skills/` and
@@ -230,7 +230,7 @@ oceanbase-skills/
     │   └── testing-and-benchmark/     # Benchmarks
     │       ├── SKILL.md
     │       └── references/
-    ├── oceanseek-ops/              # OceanSeek deployment and operations
+    ├── oceanseek/                  # OceanSeek deployment and operations
     └── seekdb/                        # Standalone SeekDB — full lifecycle
         ├── SKILL.md                   # Overview & routing (6 sub-skills)
         ├── package.json
