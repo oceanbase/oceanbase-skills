@@ -1,6 +1,6 @@
 # Docker Compose 与 Helm 单机无人值守联测
 
-Compose 使用 OceanSeek 4.6.3.1 和 LogService 1.3.4，Helm 保留 OceanSeek 4.6.3.0 和 LogService 1.3.3。两者均使用内置 MinIO。脚本自动下载发布文件、按摘要拉取 Linux AMD64 镜像、经 SSH 分发、安装运行时并执行 SQL 事务和重连回读。仅限空白、可回收的专用测试机。已有实例或共享集群请使用 [Compose](compose.md) 或 [Helm](helm.md) 运维流程。
+Compose 与 Helm（固定 Chart 1.0.3）均使用 OceanSeek 4.6.3.1 和 LogService 1.3.4。要检查更新或在已有 Kubernetes 集群使用最新稳定版，见[版本选择](helm.md#启动前检查版本)。两者均使用内置 MinIO。脚本自动下载发布文件、按摘要拉取 Linux AMD64 镜像、经 SSH 分发、安装运行时并执行 SQL 事务和重连回读。仅限空白、可回收的专用测试机。已有实例或共享集群请使用 [Compose](compose.md) 或 [Helm](helm.md) 运维流程。
 
 ## 运行前
 

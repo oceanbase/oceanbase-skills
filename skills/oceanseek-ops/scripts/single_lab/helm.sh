@@ -42,8 +42,8 @@ done
 "${K[@]}" version
 helm version --short
 import_images 15
-report 'Installing Chart oceanseek-1.0.0'
-CHART=./oceanseek-1.0.0.tgz
+report 'Installing Chart oceanseek-1.0.3'
+CHART=./oceanseek-1.0.3.tgz
 SC=local-path
 helm show chart "$CHART" | grep -E '^(name|version|appVersion):'
 V=(--set-string "storageClass=$SC" --set-string "minio.storageClass=$SC"
@@ -52,7 +52,7 @@ V=(--set-string "storageClass=$SC" --set-string "minio.storageClass=$SC"
 helm template oceanseek "$CHART" -n oceanseek "${V[@]}" --show-only templates/sql-service.yaml
 "${H[@]}" install oceanseek "$CHART" --create-namespace "${V[@]}" \
   --wait --wait-for-jobs --timeout 35m
-"${H[@]}" list -o json | jq -e 'any(.[]; .name=="oceanseek" and .status=="deployed" and .chart=="oceanseek-1.0.0")'
+"${H[@]}" list -o json | jq -e 'any(.[]; .name=="oceanseek" and .status=="deployed" and .chart=="oceanseek-1.0.3")'
 "${KN[@]}" get obclusters,oblogserviceclusters -o json | jq -e '(.items|length)==2 and all(.items[];.status.status=="running")'
 "${KN[@]}" get svc oceanseek-sql -o json | jq -e '.spec.type=="ClusterIP" and .spec.ports[0].port==2883'
 "${KN[@]}" get jobs -o json | jq -e 'all(.items[]; (.status.succeeded//0)>=1 and (.status.failed//0)==0)'

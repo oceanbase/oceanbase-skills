@@ -1,5 +1,21 @@
 # Helm / Kubernetes 部署
 
+## 启动前检查版本
+
+有网络且没有指定 Chart 时，从 Skill 目录执行版本检查。此工具依赖 Python 3、PyYAML 和 curl。第一条只查版本，第二条用于已有 Kubernetes 的新装，第三条用于指定版本，按任务选择一条。
+
+```bash
+python3 scripts/helm-release.py
+python3 scripts/helm-release.py --download ./charts
+python3 scripts/helm-release.py --version 1.0.3 --download ./charts
+```
+
+- 从[官方索引](https://oceanbase.github.io/ob-operator/index.yaml)选择最高的非弃用稳定版，忽略预发布版本。仅下载官方仓库中对应版本的文件。工具检查 SHA-256、Chart 名称、版本和归档路径，不覆盖已存在的文件。核对输出中的版本、来源和摘要，保存到本次记录。索引和摘要来自同一发布方，不是独立签名。
+- 已有 Kubernetes 新装时，使用输出的 `Verified` 文件作为 `CHART_FILE`。核对以下包契约、镜像可用性、资源和存储，继续 lint、渲染及安装验证。新版本需按其实际模板重新确认参数。下载成功本身不能证明部署兼容。
+- 专用机 `single-lab.py helm` 固定打包 Chart、K3s 和镜像清单。若官方版更新，明确告诉用户两个版本。用户明确要求最新版时，不得静默安装旧版。改用符合要求的已有 Kubernetes 部署流程，或使用已同步新版锁文件的 Skill。
+- 已有集群查询版本只读。升级另按[生命周期流程](lifecycle.md)检查原版本、变更、备份和回退。无法联网核验时说明最新版本未知。专用机仍可按原锁和同摘要备用包部署固定版。若摘要不符则停止。
+- 发布维护时，更新 `single_lab/files.lock`、本地备用 Chart、许可证及第三方声明，按目标架构复查 `images.lock`，同步部署与运维脚本及测试。旧实例的原始包校验必须保留。先跑离线用例和 Helm 渲染，再在专用机完成实际验收。
+
 ## 确定目标和包契约
 
 先解析本地已校验 Chart 的元信息、values、schema（如果提供）、USAGE/NOTES 和依赖。Chart 文件名可保留旧 lakehouse 命名，不根据 OceanSeek 产品名推断包名、资源名或仓库名。

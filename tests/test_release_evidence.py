@@ -37,10 +37,11 @@ class ReleaseEvidenceTests(unittest.TestCase):
             "skills/oceanseek-ops/agents/openai.yaml",
             "skills/oceanseek-ops/assets/deployment-record.yaml",
             "skills/oceanseek-ops/references/compose.md",
+            "skills/oceanseek-ops/scripts/helm-release.py",
             "skills/oceanseek-ops/scripts/single_lab/memory.py",
             "skills/oceanseek-ops/scripts/single_lab/files.lock",
             "skills/oceanseek-ops/scripts/single_lab/images.lock",
-            "skills/oceanseek-ops/scripts/single_lab/oceanseek-1.0.0.tgz",
+            "skills/oceanseek-ops/scripts/single_lab/oceanseek-1.0.3.tgz",
             "skills/oceanseek-ops/scripts/single_lab/LICENSE-ob-operator.txt",
             "skills/oceanseek-ops/scripts/single_lab/THIRD-PARTY-NOTICES.md",
             "skills/oceanbase-deploy/SKILL.md", "skills/seekdb/SKILL.md",
@@ -100,10 +101,11 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), artifact["sha256"])
         with tarfile.open(archive) as packed:
             for path in ("skills/oceanbase-deploy/SKILL.md", "skills/oceanseek-ops/SKILL.md",
+                         "skills/oceanseek-ops/scripts/helm-release.py",
                          "skills/oceanseek-ops/scripts/single_lab/memory.py",
                          "skills/oceanseek-ops/scripts/single_lab/LICENSE-ob-operator.txt",
                          "skills/oceanseek-ops/scripts/single_lab/THIRD-PARTY-NOTICES.md",
-                         "skills/oceanseek-ops/scripts/single_lab/oceanseek-1.0.0.tgz"):
+                         "skills/oceanseek-ops/scripts/single_lab/oceanseek-1.0.3.tgz"):
                 self.assertEqual(packed.extractfile("package/" + path).read(), (self.root / path).read_bytes())
 
     def test_unstaged_content_is_rejected_before_pack(self) -> None:

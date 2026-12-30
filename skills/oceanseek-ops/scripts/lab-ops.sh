@@ -46,7 +46,14 @@ if [[ $mode == compose ]]; then
     pkg=compose.yaml
     port=32881
 else
-    pkg=oceanseek-1.0.0.tgz
+    # Resolve the original deployment from its own manifest. An updated Skill
+    # must never select a new chart for maintenance of an older deployment.
+    pkg=$(awk '$1=="helm" && $2 ~ /^oceanseek-[0-9]+[.][0-9]+[.][0-9]+[.]tgz$/ {print $2}' files.lock)
+    case "$pkg" in
+        oceanseek-1.0.3.tgz) ;;
+        oceanseek-1.0.0.tgz) ;;
+        *) fail 'Missing, ambiguous or unsupported original Chart' ;;
+    esac
     K=(kubectl --kubeconfig "$PWD/kubeconfig" --context default)
     namespace=oceanseek
     if [[ -s .replacement-uid ]];then
@@ -60,6 +67,10 @@ else
     [[ $("${K[@]}" get nodes -o name) == node/oceanseek-lab ]]
 fi
 pin=$(awk -v name="$pkg" -v m="$mode" '$1==m && $2==name {print $3}' "$here/single_lab/files.lock")
+if [[ $mode == helm && $pkg == oceanseek-1.0.0.tgz ]]; then
+    # Previously shipped 1.0.0. Never use this pin for new installations.
+    pin=4ba295011ee636d1d3bac3805ba57dfb1b6d3d937071d920634d06e02ef90c29
+fi
 [[ ${#pin} == 64 && $(sha256sum "$pkg" | cut -d' ' -f1) == "$pin" ]] || fail 'Unexpected package'
 echo "Target $target"
 status() {

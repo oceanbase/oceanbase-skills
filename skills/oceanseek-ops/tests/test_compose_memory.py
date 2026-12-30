@@ -131,7 +131,7 @@ class ComposeMemory(unittest.TestCase):
             for name in ('LICENSE-ob-operator.txt', 'THIRD-PARTY-NOTICES.md'):
                 self.assertEqual((folder / name).read_bytes(), (build.HERE / name).read_bytes())
                 self.assertIn(build.sha(folder / name) + '  ' + name, sums)
-            self.assertIn('oceanseek:4.6.3.0-', (folder / 'images.list').read_text())
+            self.assertIn('oceanseek:4.6.3.1-', (folder / 'images.list').read_text())
             with self.assertRaises(ValueError):
                 build.build('helm', folder, memory_gib=12)
 

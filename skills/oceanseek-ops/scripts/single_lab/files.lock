@@ -4,4 +4,4 @@ compose compose.yaml afa9b36d86eb8b3566ef92457bf2e6414a40b571cfdace6f6213ac24fe1
 helm k3s 5cd49f0faca5b2ea4355d4761e7b1445b8aa05cd50e612fd9c370551db49e5e2 https://rancher-mirror.rancher.cn/k3s/v1.35.10-k3s1/k3s https://github.com/k3s-io/k3s/releases/download/v1.35.10%2Bk3s1/k3s
 helm k3s-airgap-images-amd64.tar.gz 0acc2140b72a00d72d160a5551d506f54d5cc57a6153aa66e2da2f426cbd12ca https://rancher-mirror.rancher.cn/k3s/v1.35.10-k3s1/k3s-airgap-images-amd64.tar.gz https://github.com/k3s-io/k3s/releases/download/v1.35.10%2Bk3s1/k3s-airgap-images-amd64.tar.gz
 helm helm.tgz ceb5ab7ba9f8e973a79c23fe68b5932dbf4f943cb2de0679aaf54e68794a9ffd https://get.helm.sh/helm-v3.22.2-linux-amd64.tar.gz
-helm oceanseek-1.0.0.tgz 4ba295011ee636d1d3bac3805ba57dfb1b6d3d937071d920634d06e02ef90c29 https://github.com/oceanbase/ob-operator/releases/download/oceanseek-1.0.0/oceanseek-1.0.0.tgz
+helm oceanseek-1.0.3.tgz 029dfe2eada1c16cc50f0a93513d160cf7732cf88726a96a27256e9b5132647e https://github.com/oceanbase/ob-operator/releases/download/oceanseek-1.0.3/oceanseek-1.0.3.tgz

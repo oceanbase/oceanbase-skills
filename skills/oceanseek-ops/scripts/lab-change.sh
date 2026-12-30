@@ -18,7 +18,7 @@ capacity_cycle() {
 }
 
 helm_revision() {
-    "${H[@]}" list -o json | jq -er '.[] | select(.name=="oceanseek" and .chart=="oceanseek-1.0.0" and .status=="deployed")|.revision'
+    "${H[@]}" list -o json | jq -er --arg chart "${pkg%.tgz}" '.[] | select(.name=="oceanseek" and .chart==$chart and .status=="deployed")|.revision'
 }
 identities() {
     "${KN[@]}" get obclusters,oblogserviceclusters,pvc -o json | jq -r '

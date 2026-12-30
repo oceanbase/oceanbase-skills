@@ -2,7 +2,7 @@
 
 在专用测试机上从零部署 OceanSeek，或者在已有环境中检查和维护实例。本包包含操作说明、脚本、示例配置和固定版本的制品清单。使用完整解压目录即可运行，无需登录代码托管平台或镜像仓库。
 
-单机 Helm 使用固定版本，不会自动跟随上游发版。分发备用 Chart 时请一并保留[许可和第三方声明](references/releases.md#helm-制品与许可)。
+在线 Helm 新装可以直接说“用最新稳定版在已有 Kubernetes 上部署 OceanSeek”。运行 `python3 scripts/helm-release.py` 查看最新版，增加 `--download ./charts` 下载并校验，不会修改集群。详见[版本检查](references/helm.md#启动前检查版本)。专用机自动安装使用 Chart 1.0.3 和配套的固定镜像。分发备用 Chart 时请一并保留[许可和第三方声明](references/releases.md#helm-制品与许可)。
 
 ## 卸载前确认
 

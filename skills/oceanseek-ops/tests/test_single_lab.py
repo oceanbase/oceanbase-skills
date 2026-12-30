@@ -76,7 +76,7 @@ class ReleaseTest(unittest.TestCase):
     @patch.object(build.time, 'sleep', return_value=None)
     def test_public_retry_without_bundle(self, _):
         with tempfile.TemporaryDirectory() as tmp, patch.object(build, 'HERE', Path(tmp) / "empty"):
-            dest = Path(tmp) / "oceanseek-1.0.0.tgz"
+            dest = Path(tmp) / "oceanseek-1.0.3.tgz"
             digest = hashlib.sha256(b"public").hexdigest()
             def fetch(args):
                 self.assertEqual(args[:2], ["curl", "-q"])
@@ -105,7 +105,7 @@ class ReleaseTest(unittest.TestCase):
 
     @patch.object(build.time, 'sleep', return_value=None)
     def test_chart_network_failure_and_corruption(self, _):
-        chart = "oceanseek-1.0.0.tgz"
+        chart = "oceanseek-1.0.3.tgz"
         digest, = [line.split()[2] for line in (build.HERE / "files.lock").read_text().splitlines()
                    if line.split()[1] == chart]
         with tempfile.TemporaryDirectory() as tmp:

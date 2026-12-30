@@ -2,9 +2,9 @@
 
 ## Helm 制品与许可
 
-当前单机 Helm 入口固定使用 [OceanSeek Chart 1.0.0](https://github.com/oceanbase/ob-operator/releases/tag/oceanseek-1.0.0)。发布新 Chart 不会自动改变这个版本。更新时同步核对文件名、下载地址与摘要、备用包、镜像版本与摘要、部署和运维脚本、许可及测试。不得用新包替换同名旧文件。
+当前单机 Helm 入口固定使用 [OceanSeek Chart 1.0.3](https://github.com/oceanbase/ob-operator/releases/tag/oceanseek-1.0.3)。发布新 Chart 不会自动改变这个版本。更新时同步核对文件名、下载地址与摘要、备用包、镜像版本与摘要、部署和运维脚本、许可及测试。不得用新包替换同名旧文件。
 
-本 Skill 原样保留上游 Chart，随附 [Mulan PSL v2 许可副本](../scripts/single_lab/LICENSE-ob-operator.txt) 和 [第三方组件说明](../scripts/single_lab/THIRD-PARTY-NOTICES.md)。两份文件取自上游的 [LICENSE](https://github.com/oceanbase/ob-operator/blob/oceanseek-1.0.0/LICENSE) 和 [THIRD-PARTY-NOTICES.md](https://github.com/oceanbase/ob-operator/blob/oceanseek-1.0.0/scripts/oceanseek/THIRD-PARTY-NOTICES.md)。分发时一并保留，包括 Chart 内 cert-manager 的 LICENSE 与 NOTICE。Skill 不包含 MinIO 或 mc 镜像层。若单独分发离线镜像，请按第三方说明核对对应版本的许可、声明、源码和构建材料。
+本 Skill 原样保留上游 Chart，随附 [Mulan PSL v2 许可副本](../scripts/single_lab/LICENSE-ob-operator.txt) 和 [第三方组件说明](../scripts/single_lab/THIRD-PARTY-NOTICES.md)。两份文件取自上游的 [LICENSE](https://github.com/oceanbase/ob-operator/blob/oceanseek-1.0.3/LICENSE) 和 [THIRD-PARTY-NOTICES.md](https://github.com/oceanbase/ob-operator/blob/oceanseek-1.0.3/scripts/oceanseek/THIRD-PARTY-NOTICES.md)。分发时一并保留，包括 Chart 内 cert-manager 的 LICENSE 与 NOTICE。Skill 不包含 MinIO 或 mc 镜像层。若单独分发离线镜像，请按第三方说明核对对应版本的许可、声明、源码和构建材料。
 
 ## 公开下载
 
@@ -13,7 +13,7 @@
 | 路径 | 发起方 | 下载内容与来源 |
 | --- | --- | --- |
 | Compose | 管理机 | [Compose 文件](https://mirrors.aliyun.com/oceanbase/docker/oceanseek/compose.yaml)、Docker 静态包和 Compose 插件。运行时工具可回退到 `download.docker.com` |
-| Helm | 管理机 | [公开 Chart 1.0.0](https://github.com/oceanbase/ob-operator/releases/download/oceanseek-1.0.0/oceanseek-1.0.0.tgz)、`get.helm.sh` 的 Helm 和 `rancher-mirror.rancher.cn` 或 GitHub Release 的 K3s 及基础镜像 |
+| Helm | 管理机 | [公开 Chart 1.0.3](https://github.com/oceanbase/ob-operator/releases/download/oceanseek-1.0.3/oceanseek-1.0.3.tgz)、`get.helm.sh` 的 Helm 和 `rancher-mirror.rancher.cn` 或 GitHub Release 的 K3s 及基础镜像 |
 | Compose、Helm | 管理机 | [镜像清单](../scripts/single_lab/images.lock)中的 Quay 公开镜像，默认通过 HTTPS 匿名分段下载并校验 Linux AMD64 摘要。管理机通过 SSH 发送制品，目标机导入后再核对配置 ID |
 | Compose、Helm | 专用目标机 | 本机 Alibaba Cloud Linux 3 DNF 软件源中的系统依赖 |
 | 四机 OCP | 管理机 | [固定 RPM 清单](../scripts/ocp_lab/manifest)中的 11 个公开 RPM，来自 `mirrors.oceanbase.com`，另使用系统启用的 DNF 软件源 |
@@ -21,7 +21,7 @@
 
 请允许 DNS 解析、HTTPS 和公开站点的下载重定向，例如 `release-assets.githubusercontent.com` 以及 Quay 的镜像层存储站点。管理机如使用代理，按网络环境使用 `HTTPS_PROXY` 和 `NO_PROXY`。不要在源码或日志中记录带凭据的 URL。
 
-单机部署按 [files.lock](../scripts/single_lab/files.lock) 中的顺序尝试下载地址，最多三轮。某个文件成功返回但 SHA-256 不匹配时立即停止，不跳过校验或改用其他内容。Chart 下载均失败时才会使用 Skill 目录内的同版公开原包，仍校验相同摘要。可在 [Helm 公开索引](https://oceanbase.github.io/ob-operator/index.yaml) 中核对 `oceanseek` 版本 `1.0.0` 的 URL 和 digest。随包副本只覆盖 Chart，其他镜像与运行时仍需联网获取。
+单机部署按 [files.lock](../scripts/single_lab/files.lock) 中的顺序尝试下载地址，最多三轮。某个文件成功返回但 SHA-256 不匹配时立即停止，不跳过校验或改用其他内容。Chart 下载均失败时才会使用 Skill 目录内的同版公开原包，仍校验相同摘要。可在 [Helm 公开索引](https://oceanbase.github.io/ob-operator/index.yaml) 中核对 `oceanseek` 版本 `1.0.3` 的 URL 和 digest。随包副本只覆盖 Chart，其他镜像与运行时仍需联网获取。
 
 公网下载失败先核对报错的主机名、代理、证书和目标机的软件源。在单机脚本输出 `Installing OS dependencies` 之前，下载失败不会改动目标机。若已进入安装阶段，保留现场排查，切勿覆盖已有实例。
 

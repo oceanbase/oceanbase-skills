@@ -39,6 +39,10 @@ OBD 4.7.0-3 在发起接管前，按预检的 Region 和 IDC 纳管管理机及�
 
 这些不是新安装默认版本，也不是 skill 自身完成了该产品版本的全量验收声明。新版本需要重新核对下表；未声明的兼容性不能从工具名称相同推导。
 
+### 公开 Chart 1.0.3
+
+本次单机基线为 Chart 1.0.3，appVersion 为 `4.6.3.1-22026121814`，SHA-256 为 `029dfe2eada1c16cc50f0a93513d160cf7732cf88726a96a27256e9b5132647e`。LogService 更新为 1.3.4，OBProxy 为 4.4.1.0-1，Operator 和 helper 镜像为 2.4.1。旧版示例只作为历史参考。单机脚本关闭 Dashboard，使用 local-path 与 ClusterIP。应用新版前须复核渲染结果和目标环境。
+
 ### 公开 Chart 1.0.0 的后续核对
 
 2026-11-29 核对的公开包名为 `oceanseek`，Chart `1.0.0`、appVersion `4.6.3.0-482026112114`，包 SHA-256 为 `4ba295011ee636d1d3bac3805ba57dfb1b6d3d937071d920634d06e02ef90c29`。下面描述该包实际 values/templates；同名同版本重新发布的包仍须按摘要复核，不把这组值当未来默认值。

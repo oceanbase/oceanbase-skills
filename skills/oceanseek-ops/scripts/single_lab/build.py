@@ -39,7 +39,7 @@ def download(dest, expected, *urls):
             time.sleep(2 ** attempt)
     if not source:
         bundled = HERE / dest.name
-        if dest.name != 'oceanseek-1.0.0.tgz' or not bundled.is_file():
+        if dest.name != 'oceanseek-1.0.3.tgz' or not bundled.is_file():
             raise RuntimeError('Public download failed for %s: %s' % (dest.name, ', '.join(urls)))
         source = 'bundled public release'
         shutil.copyfile(bundled, dest)
