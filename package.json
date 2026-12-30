@@ -1,7 +1,7 @@
 {
   "name": "oceanbase-skills",
-  "version": "2.0.3",
-  "description": "OceanBase and SeekDB AI Agent Skills for OBD administration, deployment, tenant operations, diagnostics, testing, and standalone SeekDB workflows",
+  "version": "2.1.0",
+  "description": "AI Agent Skills for OceanBase administration, standalone SeekDB workflows, and OceanSeek deployment and operations",
   "main": "skills/oceanbase-deploy/SKILL.md",
   "workspaces": [
     "skills/*"
@@ -30,6 +30,12 @@
     "skills/seekdb/importing/",
     "skills/seekdb/install/",
     "skills/seekdb/querying/",
+    "skills/oceanseek-ops/SKILL.md",
+    "skills/oceanseek-ops/README.md",
+    "skills/oceanseek-ops/agents/",
+    "skills/oceanseek-ops/assets/",
+    "skills/oceanseek-ops/references/",
+    "skills/oceanseek-ops/scripts/",
     "README.md",
     "AGENTS.md",
     "LICENSE"
@@ -39,6 +45,7 @@
     "obd",
     "deploy",
     "seekdb",
+    "oceanseek",
     "agent",
     "skill",
     "cursor",

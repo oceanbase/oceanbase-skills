@@ -41,6 +41,7 @@ oceanbase-skills/
 │   │   └── testing-and-benchmark/ # Benchmarks
 │   │       ├── SKILL.md
 │   │       └── references/
+│   ├── oceanseek-ops/              # OceanSeek deployment and operations
 │   └── seekdb/                   # SeekDB product skill family (standalone)
 │       ├── SKILL.md              # Overview & routing
 │       ├── install/              # Install on Linux/macOS/Windows
@@ -58,6 +59,7 @@ oceanbase-skills/
 - **`references/*.md`** contains supplemental documentation loaded on demand — keeps `SKILL.md` under 500 lines.
 - **`README.md`** (where present) explains how end-users install and integrate the skill. It is human-facing.
 - **`oceanbase-deploy` is a complete routed bundle.** Packaging and manual-install instructions must retain its root entrypoint, shared references, and child skill directories; do not instruct users to paste only the root `SKILL.md`.
+- **OceanSeek Ops is self-contained.** Keep its scripts, pinned artifacts, agents, assets, and references together. Run the dedicated Linux tests with their pinned OBD fixture.
 - **The root `package.json` is the published npm package authority.** Keep its release version and SPDX license synchronized with the intended release and root `LICENSE`; the nested legacy package is not a substitute.
 
 ---
@@ -72,6 +74,7 @@ oceanbase-skills/
 | `skills/oceanbase-deploy/obdiag-diagnostics` | `obdiag-diagnostics` | Diagnostic collection, checks, analysis, scenes, ASH, and RCA through OBD |
 | `skills/oceanbase-deploy/tenant-management` | `tenant-management` | Tenant CRUD, backup, restore |
 | `skills/oceanbase-deploy/testing-and-benchmark` | `testing-and-benchmark` | Sysbench, TPC-H, TPC-C, mysqltest |
+| `skills/oceanseek-ops` | `oceanseek-ops` | OceanSeek deployment and operations with Compose, Helm, and OCP |
 | `skills/seekdb` | `seekdb` (product) | Standalone SeekDB product: overview and routing |
 | `skills/seekdb/install` | `seekdb-install` | Install SeekDB on Linux/macOS/Windows (Homebrew / Docker / yum / apt / MSI / pip) |
 | `skills/seekdb/build` | `seekdb-build` | Build SeekDB from source: macOS, Linux, Android cross, Windows, Python wheel |

@@ -32,6 +32,15 @@ class ReleaseEvidenceTests(unittest.TestCase):
             ".qoder-plugin/plugin.json", ".claude-plugin/marketplace.json",
             "scripts/validate-release-evidence.mjs", "scripts/validate-package-contents.mjs",
             "skills/oceanbase-deploy/package.json", "skills/seekdb/package.json",
+            "skills/oceanseek-ops/SKILL.md",
+            "skills/oceanseek-ops/README.md",
+            "skills/oceanseek-ops/agents/openai.yaml",
+            "skills/oceanseek-ops/assets/deployment-record.yaml",
+            "skills/oceanseek-ops/references/compose.md",
+            "skills/oceanseek-ops/scripts/single_lab/memory.py",
+            "skills/oceanseek-ops/scripts/single_lab/files.lock",
+            "skills/oceanseek-ops/scripts/single_lab/images.lock",
+            "skills/oceanseek-ops/scripts/single_lab/oceanseek-1.0.0.tgz",
             "skills/oceanbase-deploy/SKILL.md", "skills/seekdb/SKILL.md",
         ]
         files += [f"skills/oceanbase-deploy/{name}/SKILL.md" for name in (
@@ -45,7 +54,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SOURCE / name, target)
-        (self.root / ".gitignore").write_text(".npm-cache/\n*.tgz\n", encoding="utf-8")
+        (self.root / ".gitignore").write_text(".npm-cache/\n/*.tgz\n", encoding="utf-8")
         (self.root / self.evidence).parent.mkdir(parents=True)
         (self.root / self.evidence).write_text("# Evidence\n", encoding="utf-8")
         self.run_cmd("git", "init", "-q")
@@ -88,8 +97,10 @@ class ReleaseEvidenceTests(unittest.TestCase):
         archive = self.root / artifact["filename"]
         self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), artifact["sha256"])
         with tarfile.open(archive) as packed:
-            actual = packed.extractfile("package/skills/oceanbase-deploy/SKILL.md").read()
-        self.assertEqual(actual, (self.root / "skills/oceanbase-deploy/SKILL.md").read_bytes())
+            for path in ("skills/oceanbase-deploy/SKILL.md", "skills/oceanseek-ops/SKILL.md",
+                         "skills/oceanseek-ops/scripts/single_lab/memory.py",
+                         "skills/oceanseek-ops/scripts/single_lab/oceanseek-1.0.0.tgz"):
+                self.assertEqual(packed.extractfile("package/" + path).read(), (self.root / path).read_bytes())
 
     def test_unstaged_content_is_rejected_before_pack(self) -> None:
         self.mutate_skill()

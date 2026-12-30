@@ -5,8 +5,8 @@
     "email": "opensource@oceanbase.com"
   },
   "metadata": {
-    "description": "OceanBase AI Agent Skills — cluster management, tenant management, SeekDB, testing and benchmarks via obd",
-    "version": "2.0.3"
+    "description": "OceanBase AI Agent Skills — cluster management, tenant management, SeekDB, OceanSeek operations, and benchmarks via obd",
+    "version": "2.1.0"
   },
   "plugins": [
     {
@@ -25,6 +25,15 @@
       "strict": false,
       "skills": [
         "./skills/seekdb"
+      ]
+    },
+    {
+      "name": "oceanseek-ops",
+      "description": "Deploy and operate OceanSeek with Docker Compose, Helm, or OCP",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/oceanseek-ops"
       ]
     }
   ]

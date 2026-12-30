@@ -1,6 +1,6 @@
 {
   "name": "oceanbase-deploy",
-  "version": "2.0.3",
+  "version": "2.1.0",
   "description": "OceanBase OBD deployment and operations skills for community and commercial distributed deployments, including multi-node maximum-utilization sizing, administration, diagnostics, and monitoring",
   "keywords": [
     "oceanbase",
