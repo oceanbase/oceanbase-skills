@@ -32,6 +32,18 @@ class ReleaseEvidenceTests(unittest.TestCase):
             ".qoder-plugin/plugin.json", ".claude-plugin/marketplace.json",
             "scripts/validate-release-evidence.mjs", "scripts/validate-package-contents.mjs",
             "skills/oceanbase-deploy/package.json", "skills/seekdb/package.json",
+            "skills/oceanseek/SKILL.md", "skills/oceanseek/package.json",
+            "skills/oceanseek/README.md", "skills/oceanseek/LICENSE",
+            "skills/oceanseek/agents/openai.yaml",
+            "skills/oceanseek/assets/deployment-record.yaml",
+            "skills/oceanseek/references/compose.md",
+            "skills/oceanseek/scripts/helm-release.py",
+            "skills/oceanseek/scripts/single_lab/memory.py",
+            "skills/oceanseek/scripts/single_lab/files.lock",
+            "skills/oceanseek/scripts/single_lab/images.lock",
+            "skills/oceanseek/scripts/single_lab/oceanseek-1.0.3.tgz",
+            "skills/oceanseek/scripts/single_lab/LICENSE-ob-operator.txt",
+            "skills/oceanseek/scripts/single_lab/THIRD-PARTY-NOTICES.md",
             "skills/oceanbase-deploy/SKILL.md", "skills/seekdb/SKILL.md",
         ]
         files += [f"skills/oceanbase-deploy/{name}/SKILL.md" for name in (
@@ -45,7 +57,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SOURCE / name, target)
-        (self.root / ".gitignore").write_text(".npm-cache/\n*.tgz\n", encoding="utf-8")
+        (self.root / ".gitignore").write_text(".npm-cache/\n/*.tgz\n", encoding="utf-8")
         (self.root / self.evidence).parent.mkdir(parents=True)
         (self.root / self.evidence).write_text("# Evidence\n", encoding="utf-8")
         self.run_cmd("git", "init", "-q")
@@ -88,8 +100,15 @@ class ReleaseEvidenceTests(unittest.TestCase):
         archive = self.root / artifact["filename"]
         self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), artifact["sha256"])
         with tarfile.open(archive) as packed:
-            actual = packed.extractfile("package/skills/oceanbase-deploy/SKILL.md").read()
-        self.assertEqual(actual, (self.root / "skills/oceanbase-deploy/SKILL.md").read_bytes())
+            for path in ("skills/oceanbase-deploy/package.json", "skills/seekdb/package.json",
+                         "skills/oceanseek/package.json", "skills/oceanbase-deploy/SKILL.md",
+                         "skills/oceanseek/SKILL.md", "skills/oceanseek/LICENSE",
+                         "skills/oceanseek/scripts/helm-release.py",
+                         "skills/oceanseek/scripts/single_lab/memory.py",
+                         "skills/oceanseek/scripts/single_lab/LICENSE-ob-operator.txt",
+                         "skills/oceanseek/scripts/single_lab/THIRD-PARTY-NOTICES.md",
+                         "skills/oceanseek/scripts/single_lab/oceanseek-1.0.3.tgz"):
+                self.assertEqual(packed.extractfile("package/" + path).read(), (self.root / path).read_bytes())
 
     def test_unstaged_content_is_rejected_before_pack(self) -> None:
         self.mutate_skill()
@@ -158,11 +177,35 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.commit()
         self.assertNotEqual(self.validator(success=False).returncode, 0)
 
+    def test_oceanseek_includes_distribution_license(self) -> None:
+        product = self.root / "skills/oceanseek"
+        self.assertEqual((product / "LICENSE").read_bytes(), (self.root / "LICENSE").read_bytes())
+        self.assertIn("LICENSE", json.loads((product / "package.json").read_text())["files"])
+
+    def test_oceanseek_skill_matches_its_product_version(self) -> None:
+        product = self.root / "skills/oceanseek"
+        version = json.loads((product / "package.json").read_text())["version"]
+        frontmatter = (product / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
+        self.assertIn(f'  version: "{version}"', frontmatter.splitlines())
+
+    def test_plugin_versions_still_follow_distribution(self) -> None:
+        for name in (".qoder-plugin/plugin.json", ".claude-plugin/marketplace.json"):
+            with self.subTest(name=name):
+                path = self.root / name
+                original = path.read_text()
+                package = json.loads(original)
+                (package["metadata"] if "marketplace" in name else package)["version"] = "0.0.0-test"
+                path.write_text(json.dumps(package), encoding="utf-8")
+                result = self.package(success=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("does not match root", result.stderr)
+                path.write_text(original, encoding="utf-8")
+
     def test_future_version_requires_matching_evidence(self) -> None:
         next_version = f"{self.version.split('.')[0]}.999.999"
         self.assertNotEqual(next_version, self.version)
-        for name in ("package.json", "skills/oceanbase-deploy/package.json", ".qoder-plugin/plugin.json",
-                     ".claude-plugin/marketplace.json"):
+        # A distribution release leaves all product versions untouched.
+        for name in ("package.json", ".qoder-plugin/plugin.json", ".claude-plugin/marketplace.json"):
             path = self.root / name
             package = json.loads(path.read_text())
             (package["metadata"] if "marketplace" in name else package)["version"] = next_version

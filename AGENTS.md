@@ -41,6 +41,7 @@ oceanbase-skills/
 │   │   └── testing-and-benchmark/ # Benchmarks
 │   │       ├── SKILL.md
 │   │       └── references/
+│   ├── oceanseek/                  # OceanSeek deployment and operations
 │   └── seekdb/                   # SeekDB product skill family (standalone)
 │       ├── SKILL.md              # Overview & routing
 │       ├── install/              # Install on Linux/macOS/Windows
@@ -58,7 +59,8 @@ oceanbase-skills/
 - **`references/*.md`** contains supplemental documentation loaded on demand — keeps `SKILL.md` under 500 lines.
 - **`README.md`** (where present) explains how end-users install and integrate the skill. It is human-facing.
 - **`oceanbase-deploy` is a complete routed bundle.** Packaging and manual-install instructions must retain its root entrypoint, shared references, and child skill directories; do not instruct users to paste only the root `SKILL.md`.
-- **The root `package.json` is the published npm package authority.** Keep its release version and SPDX license synchronized with the intended release and root `LICENSE`; the nested legacy package is not a substitute.
+- **The OceanSeek skill is self-contained.** Keep its scripts, pinned artifacts, agents, assets, and references together. Run the dedicated Linux tests with their pinned OBD fixture.
+- **The root `package.json` is the published npm package authority.** Keep its release version and SPDX license synchronized with the intended release and root `LICENSE`; Qoder and Claude follow this version. Product versions under `skills/` are independent.
 
 ---
 
@@ -72,6 +74,7 @@ oceanbase-skills/
 | `skills/oceanbase-deploy/obdiag-diagnostics` | `obdiag-diagnostics` | Diagnostic collection, checks, analysis, scenes, ASH, and RCA through OBD |
 | `skills/oceanbase-deploy/tenant-management` | `tenant-management` | Tenant CRUD, backup, restore |
 | `skills/oceanbase-deploy/testing-and-benchmark` | `testing-and-benchmark` | Sysbench, TPC-H, TPC-C, mysqltest |
+| `skills/oceanseek` | `oceanseek` | OceanSeek deployment and operations with Compose, Helm, and OCP |
 | `skills/seekdb` | `seekdb` (product) | Standalone SeekDB product: overview and routing |
 | `skills/seekdb/install` | `seekdb-install` | Install SeekDB on Linux/macOS/Windows (Homebrew / Docker / yum / apt / MSI / pip) |
 | `skills/seekdb/build` | `seekdb-build` | Build SeekDB from source: macOS, Linux, Android cross, Windows, Python wheel |
@@ -86,14 +89,14 @@ oceanbase-skills/
 
 ### Adding a New Skill
 
-1. Create `skills/oceanbase-deploy/<new-skill-name>/`.
+1. Create `skills/<product>/` for a standalone product like `seekdb` or `oceanseek`. Add OBD sub-skills under `skills/oceanbase-deploy/<new-skill-name>/`.
 2. Write `SKILL.md` with YAML frontmatter (`name`, `description`, `compatibility`, `metadata`) and clear instructions.
 3. Add `references/` for detailed content that should be loaded on demand.
 4. Keep `SKILL.md` under 500 lines — move details to `references/`.
 
 ### Editing an Existing Skill
 
-- The source of truth for skill content is `skills/oceanbase-deploy/<skill-name>/SKILL.md`.
+- The source of truth for each skill is its own `SKILL.md` under `skills/`.
 - When updating commands, flags, or behaviors, verify against official OceanBase documentation.
 - Preserve safety rules — do not weaken or remove confirmation requirements for destructive operations.
 
