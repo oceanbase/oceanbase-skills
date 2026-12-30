@@ -82,6 +82,7 @@ const required = [
   "AGENTS.md",
   "LICENSE",
   "skills/oceanseek/SKILL.md",
+  "skills/oceanseek/package.json",
   "skills/oceanseek/README.md",
   "skills/oceanseek/agents/openai.yaml",
   "skills/oceanseek/assets/deployment-record.yaml",
@@ -94,12 +95,14 @@ const required = [
   "skills/oceanseek/scripts/single_lab/LICENSE-ob-operator.txt",
   "skills/oceanseek/scripts/single_lab/THIRD-PARTY-NOTICES.md",
   "skills/oceanbase-deploy/SKILL.md",
+  "skills/oceanbase-deploy/package.json",
   "skills/oceanbase-deploy/cluster-management/SKILL.md",
   "skills/oceanbase-deploy/obd-administration/SKILL.md",
   "skills/oceanbase-deploy/obdiag-diagnostics/SKILL.md",
   "skills/oceanbase-deploy/tenant-management/SKILL.md",
   "skills/oceanbase-deploy/testing-and-benchmark/SKILL.md",
   "skills/seekdb/SKILL.md",
+  "skills/seekdb/package.json",
   "skills/seekdb/build/SKILL.md",
   "skills/seekdb/cli/SKILL.md",
   "skills/seekdb/docs/SKILL.md",
@@ -112,11 +115,17 @@ if (missing.length > 0) {
   fail(`required bundle paths are missing: ${missing.join(", ")}`);
 }
 
-const obdPackage = JSON.parse(readFileSync("skills/oceanbase-deploy/package.json", "utf8"));
+// Product workspaces release independently of the distribution and its plugins.
+for (const name of ["oceanbase-deploy", "seekdb", "oceanseek"]) {
+  const product = JSON.parse(readFileSync(`skills/${name}/package.json`, "utf8"));
+  if (product.name !== name || typeof product.version !== "string" || !product.version.trim()) {
+    fail(`invalid product name or version in skills/${name}/package.json`);
+  }
+}
+
 const qoder = JSON.parse(readFileSync(".qoder-plugin/plugin.json", "utf8"));
 const claude = JSON.parse(readFileSync(".claude-plugin/marketplace.json", "utf8"));
 for (const [label, version] of [
-  ["oceanbase-deploy package", obdPackage.version],
   ["Qoder plugin", qoder.version],
   ["Claude marketplace", claude.metadata?.version],
 ]) {

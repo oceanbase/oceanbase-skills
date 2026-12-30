@@ -60,7 +60,7 @@ oceanbase-skills/
 - **`README.md`** (where present) explains how end-users install and integrate the skill. It is human-facing.
 - **`oceanbase-deploy` is a complete routed bundle.** Packaging and manual-install instructions must retain its root entrypoint, shared references, and child skill directories; do not instruct users to paste only the root `SKILL.md`.
 - **The OceanSeek skill is self-contained.** Keep its scripts, pinned artifacts, agents, assets, and references together. Run the dedicated Linux tests with their pinned OBD fixture.
-- **The root `package.json` is the published npm package authority.** Keep its release version and SPDX license synchronized with the intended release and root `LICENSE`; the nested legacy package is not a substitute.
+- **The root `package.json` is the published npm package authority.** Keep its release version and SPDX license synchronized with the intended release and root `LICENSE`; Qoder and Claude follow this version. Product versions under `skills/` are independent.
 
 ---
 

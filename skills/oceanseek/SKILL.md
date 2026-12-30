@@ -2,7 +2,7 @@
 name: oceanseek
 description: 安装、配置和运维 OceanSeek 湖库，支持在专用测试机安装 OCP 并由 OBD 接管 MetaDB，支持通过 OceanBase 云平台（OCP）创建、启停、卸载 OceanSeek AI 集群，管理关联的 LogService、跟踪任务与验证读写，也支持 Docker Compose 与 Helm/Kubernetes 的部署、排障、定制、升级、数据保护和专用 MinIO 完整销毁。用户提及 OceanSeek 部署或运维时使用；不用于独立 seekdb SDK 开发或把普通 OceanBase 集群直接转换为湖库。
 metadata:
-  version: "0.1.28"
+  version: "0.1.0"
 ---
 
 # OceanSeek 运维

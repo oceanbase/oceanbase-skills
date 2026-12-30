@@ -19,8 +19,8 @@ OCP 的 AI 集群、专用 LS 和可选的存储销毁分别确认。更换目�
 收到压缩包后，先核对发布方提供的 SHA-256。在空目录解压，保留整个 `oceanseek` 目录。使用支持 Skill 的客户端时，将整个目录安装到客户端的技能目录，不要只复制 `SKILL.md`。也可以直接在管理机运行脚本。
 
 ```bash
-sha256sum -c oceanseek-0.1.28-public.tar.gz.sha256
-tar -xzf oceanseek-0.1.28-public.tar.gz
+sha256sum -c oceanseek-0.1.0-public.tar.gz.sha256
+tar -xzf oceanseek-0.1.0-public.tar.gz
 cd oceanseek
 ```
 
@@ -39,7 +39,7 @@ cd oceanseek
 
 Compose 新装默认选择 23 GiB 标准模式。可用内存达到 6 GiB 且不足 23 GiB 时自动使用 6 GiB。用户可指定整套预算，例如“部署一个 16G 的 OceanSeek”或在下方 Compose 命令中加 `--memory 16G`。预算低于 6 GiB 或可用内存不足时停止。**所有低于 23 GiB 的部署仅用于短时 SQL 验证，不能用于压力测试、性能测试或生产。** 如需压测，请告诉我，我可以检查资源并调大配置。标准模式为整套 23 GiB，建议至少 4 vCPU 和 250 GiB 可用 SSD 空间。Skill 按预算在部署目录生成配置，镜像站只需提供原版 `compose.yaml`。已有 Docker 见[本机安装](references/compose.md)，下列命令仅用于空白专用机。
 
-测试同学可按[选档验收表](references/single-lab.md#内存选档验收)验证新装。已部署的低配实例需在维护窗口按[保留原卷升至标准模式](references/compose.md#保留原卷升至标准模式)手动调整。0.1.28 没有一键在线升配命令。
+测试同学可按[选档验收表](references/single-lab.md#内存选档验收)验证新装。已部署的低配实例需在维护窗口按[保留原卷升至标准模式](references/compose.md#保留原卷升至标准模式)手动调整。目前没有一键在线升配命令。
 
 在联网管理机的解压目录执行其中一条命令。管理机负责下载和传输，目标机负责安装、运行与 SQL 验收。两条命令分别使用不同的空白 Alibaba Cloud Linux 3 x86_64 主机。
 

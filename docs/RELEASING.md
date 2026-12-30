@@ -1,11 +1,11 @@
 # Release Process
 
-The root `package.json` is the release-version and npm-package authority. Nested packages are legacy/workspace artifacts and must not replace or independently define the repository release.
+The root `package.json` is the release-version and npm-package authority. Each product workspace under `skills/` has its own version. Bump a product version only when releasing changes to that product. For OceanSeek, keep `skills/oceanseek/package.json`, the version in `SKILL.md` and the standalone archive examples in its README in sync.
 
 ## Prepare the candidate
 
 1. Start from a clean checkout of the intended GitLab candidate and fetch both GitLab and public GitHub remotes.
-2. Verify the root package, `skills/oceanbase-deploy/package.json`, Qoder manifest, and Claude marketplace metadata carry the same release version.
+2. Verify the root package, Qoder manifest, and Claude marketplace metadata carry the same release version.
 3. Commit the final implementation and release inputs first. Run `node scripts/validate-release-evidence.mjs --print-digest`, then record that digest and only sanitized, reproducible results in the matching file under `docs/release-evidence/`. Commit the evidence-only follow-up before validation. Do not publish target IP addresses, credentials, protected transcripts, or unredacted configuration.
 4. Run:
 
