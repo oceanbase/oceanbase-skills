@@ -59,12 +59,7 @@ for ip in "$@"; do
     test "$(wc -l <"probe-$ip.log")" = 6
 done
 echo "Deploying MetaDB, OBProxy and OCP"
-bash "$base/obd.sh" 2>&1 | "$py" "$base/redact.py" >deploy.log
-echo "Starting OBD with host preparation and MetaDB takeover"
-set +u
-source /etc/profile.d/obd.sh
-set -u
-"$py" "$base/hook.py" "$control" 2>&1 | "$py" "$base/redact.py" >start.log
+bash "$base/obd.sh" "$control" 2>&1 | "$py" "$base/redact.py" >deploy.log
 grep -q 'Original OBD plugin restored' start.log
 grep -q 'Host, Agent and SSH prerequisites passed' prereq.log
 "$py" "$base/metadb.py"

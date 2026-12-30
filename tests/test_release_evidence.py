@@ -33,7 +33,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
             "scripts/validate-release-evidence.mjs", "scripts/validate-package-contents.mjs",
             "skills/oceanbase-deploy/package.json", "skills/seekdb/package.json",
             "skills/oceanseek/SKILL.md", "skills/oceanseek/package.json",
-            "skills/oceanseek/README.md",
+            "skills/oceanseek/README.md", "skills/oceanseek/LICENSE",
             "skills/oceanseek/agents/openai.yaml",
             "skills/oceanseek/assets/deployment-record.yaml",
             "skills/oceanseek/references/compose.md",
@@ -102,7 +102,7 @@ class ReleaseEvidenceTests(unittest.TestCase):
         with tarfile.open(archive) as packed:
             for path in ("skills/oceanbase-deploy/package.json", "skills/seekdb/package.json",
                          "skills/oceanseek/package.json", "skills/oceanbase-deploy/SKILL.md",
-                         "skills/oceanseek/SKILL.md",
+                         "skills/oceanseek/SKILL.md", "skills/oceanseek/LICENSE",
                          "skills/oceanseek/scripts/helm-release.py",
                          "skills/oceanseek/scripts/single_lab/memory.py",
                          "skills/oceanseek/scripts/single_lab/LICENSE-ob-operator.txt",
@@ -176,6 +176,11 @@ class ReleaseEvidenceTests(unittest.TestCase):
         self.mutate_skill()
         self.commit()
         self.assertNotEqual(self.validator(success=False).returncode, 0)
+
+    def test_oceanseek_includes_distribution_license(self) -> None:
+        product = self.root / "skills/oceanseek"
+        self.assertEqual((product / "LICENSE").read_bytes(), (self.root / "LICENSE").read_bytes())
+        self.assertIn("LICENSE", json.loads((product / "package.json").read_text())["files"])
 
     def test_oceanseek_skill_matches_its_product_version(self) -> None:
         product = self.root / "skills/oceanseek"

@@ -1,6 +1,6 @@
 # Release Process
 
-The root `package.json` is the release-version and npm-package authority. Each product workspace under `skills/` has its own version. Bump a product version only when releasing changes to that product. For OceanSeek, keep `skills/oceanseek/package.json`, the version in `SKILL.md` and the standalone archive examples in its README in sync.
+The root `package.json` is the release-version and npm-package authority. Each product workspace under `skills/` has its own version. Bump a product version only when releasing changes to that product. For OceanSeek, keep `skills/oceanseek/package.json` and the version in `SKILL.md` in sync. The Skills CLI installs the product directory from GitHub. Include its Apache-2.0 LICENSE, the pinned Chart and upstream notices in that directory. Publish only the root npm package.
 
 ## Prepare the candidate
 

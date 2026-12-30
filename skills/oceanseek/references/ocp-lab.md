@@ -12,13 +12,13 @@
 | 工作机 3 | zone3，LogService、专用 MinIO |
 
 - 四台均为 Alibaba Cloud Linux 3 x86_64，至少 8 核、48 GiB 内存。每台 `/data/1`、`/data/log`、家目录分别至少留出 120、40、20 GiB 可用空间。两个数据目录须可写，使用独立的空白测试环境。系统提供 Bash、OpenSSH、curl、openssl、iputils、iproute、libaio、net-tools、sysstat、tar 和 `/usr/libexec/platform-python`。
-- 使用同名普通账号，家目录为 `/home/账号`，具备免密 sudo，不能使用 root 或 admin。管理机以该账号可通过 22 端口免交互登录四个 IPv4 地址（含自己），四个主机密钥已核对并记录在 `~/.ssh/known_hosts`。不要复制个人私钥。将完整 Skill 包解压到管理机即可。
+- 使用同名普通账号，家目录为 `/home/账号`，具备免密 sudo，不能使用 root 或 admin。管理机以该账号可通过 22 端口免交互登录四个 IPv4 地址（含自己），四个主机密钥已核对并记录在 `~/.ssh/known_hosts`。不要复制个人私钥。按[在线安装](../README.md#在线安装)在管理机安装完整 Skill。
 - 每台使用本机已启用网卡上到其余三台节点的路由源 IP（多网卡时优先核对组内网络），节点间网络双向可达、时钟同步。确保 SSH、Agent、8080、2881–2884、2886、7890/7891、9000、9901 等所需端口可用。MinIO 和测试站点使用 HTTP，仅在可信隔离网内运行。管理机可访问系统启用的公开 DNF 软件源和 `mirrors.oceanbase.com`，工作机 3 可访问 `quay.io` 和它的下载重定向目标。
 - 保持 `~/.obd`、`~/ocp-test`、`~/.ssh/ocp_test`、`~/logservice`、`~/oceanbase`、`~/ocp_agent`、`/data/1/obd-resources/ocpfinal`、`/data/log/logservice`、`/data/1/oseek20`、`/data/1/minio` 未占用。不要并发操作同一 OBD 目录。
 
 ## 运行
 
-在管理机的 Skill 解压目录执行。按上表顺序换成实际 IPv4 地址。`--dedicated-site` 表示允许在这四台机器上安装软件、追加专用纳管公钥、创建站点和集群、变更整站默认运行用户与 cgroup 版本门槛、写入随机测试库。脚本关闭标准输入，凭据由脚本随机生成。
+在管理机的 Skill 安装目录执行。按上表顺序换成实际 IPv4 地址。`--dedicated-site` 表示允许在这四台机器上安装软件、追加专用纳管公钥、创建站点和集群、变更整站默认运行用户与 cgroup 版本门槛、写入随机测试库。脚本关闭标准输入，凭据由脚本随机生成。自动确认只用于本次 OBD 部署和启动子进程。安装期间临时禁用远端镜像，退出时恢复原配置。
 
 ```bash
 bash scripts/ocp-lab.sh --dedicated-site 192.0.2.10 192.0.2.11 192.0.2.12 192.0.2.13
@@ -49,6 +49,8 @@ nohup bash -c 'bash scripts/ocp-lab.sh --dedicated-site "$@"; echo $? > ~/ocp-la
 
 需要卸载时，按 [OCP 卸载与验收](ocp.md#卸载湖库与关联的-logservice) 核对两个业务资源的 ID。保留 OCP 和 MetaDB，直到完成任务与资源核查。
 
+站点退役后，确认 OCP 不再使用纳管密钥，按 `~/.ssh/ocp_test.pub` 的公钥指纹逐台核对并撤销对应授权，保留其他 SSH 授权。若管理机意外断电或进程被强制终止，先检查 `~/.obd/mirror/remote/` 和 `~/.obd/.ocp-mirrors.*` 中的原始仓库配置，确认无并发修改后再恢复。旧测试版用户还需核对 `obd env show` 中的 `IO_DEFAULT_CONFIRM`，按账号原策略恢复。
+
 ## 失败处理
 
 | 停止位置 | 在管理机的 `~/ocp-test/` 下检查 |
@@ -62,7 +64,7 @@ nohup bash -c 'bash scripts/ocp-lab.sh --dedicated-site "$@"; echo $? > ~/ocp-la
 
 ## 辅助脚本回归
 
-在装有上述 OBD 版本的专用测试机的 Skill 解压目录，可单独执行 `/usr/libexec/platform-python tests/test_ocp_lab.py -v`。测试使用临时目录里的插件副本，覆盖地址拒绝、摘要不符、启动失败后恢复以及并发写入保护。实际部署验收仍以主命令的结果为准。
+在装有上述 OBD 版本的专用测试机的源码目录 `skills/oceanseek/` 中，可单独执行 `/usr/libexec/platform-python tests/test_ocp_lab.py -v`。测试使用临时目录里的插件副本，覆盖地址拒绝、摘要不符、启动失败后恢复以及并发写入保护。实际部署验收仍以主命令的结果为准。
 
 ## 卸载
 

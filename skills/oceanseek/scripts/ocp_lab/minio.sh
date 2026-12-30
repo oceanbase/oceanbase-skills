@@ -1,5 +1,6 @@
 # Pinned amd64 binary layer of quay.io/oceanbase/minio RELEASE.2025-10-15T17-29-55Z.
 set -euo pipefail
+set +x
 umask 077
 mkdir /data/1/minio
 cd ~/ocp-test
@@ -28,10 +29,14 @@ with ThreadPoolExecutor(max_workers=16) as pool:
 FETCH
 echo "$digest  minio.tar" | sha256sum -c -
 tar xf minio.tar usr/bin/minio usr/bin/mc
-printf 'MINIO_ROOT_USER=%s\nMINIO_ROOT_PASSWORD=%s\n' "$(openssl rand -hex 10)" "$(openssl rand -hex 20)" >minio.env
-set -a
-source minio.env
-set +a
+MINIO_ROOT_USER=$(openssl rand -hex 10)
+MINIO_ROOT_PASSWORD=$(openssl rand -hex 20)
+if ! [[ $MINIO_ROOT_USER =~ ^[0-9a-f]{20}$ && $MINIO_ROOT_PASSWORD =~ ^[0-9a-f]{40}$ ]]; then
+    echo 'Invalid generated MinIO credentials' >&2
+    exit 1
+fi
+printf 'MINIO_ROOT_USER=%s\nMINIO_ROOT_PASSWORD=%s\n' "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >minio.env
+export MINIO_ROOT_USER MINIO_ROOT_PASSWORD
 nohup ./usr/bin/minio server --address "$1:9000" --console-address 127.0.0.1:9901 /data/1/minio >minio.log 2>&1 </dev/null &
 pid=$!
 for i in $(seq 1 60); do

@@ -1,6 +1,16 @@
 # OceanSeek
 
-在专用测试机上从零部署 OceanSeek，或者在已有环境中检查和维护实例。本包包含操作说明、脚本、示例配置和固定版本的制品清单。使用完整解压目录即可运行，无需登录代码托管平台或镜像仓库。
+在专用测试机上从零部署 OceanSeek，或者在已有环境中检查和维护实例。Skill 提供操作说明、部署脚本、示例配置和固定版本的制品清单。
+
+## 在线安装
+
+在客户端所在的项目目录执行以下命令，选择需要使用 OceanSeek 的客户端。
+
+```bash
+npx skills add oceanbase/oceanbase-skills --skill oceanseek
+```
+
+安装后可直接让客户端部署或维护 OceanSeek。部署脚本按需从[公开下载源](references/releases.md#公开下载)获取镜像和制品。手动执行下文命令时，请先进入安装输出中显示的 `oceanseek` 目录。保留整个目录，包括[主许可证](LICENSE)和[第三方声明](references/releases.md#helm-制品与许可)。
 
 在线 Helm 新装可以直接说“用最新稳定版在已有 Kubernetes 上部署 OceanSeek”。运行 `python3 scripts/helm-release.py` 查看最新版，增加 `--download ./charts` 下载并校验，不会修改集群。详见[版本检查](references/helm.md#启动前检查版本)。专用机自动安装使用 Chart 1.0.3 和配套的固定镜像。分发备用 Chart 时请一并保留[许可和第三方声明](references/releases.md#helm-制品与许可)。
 
@@ -13,16 +23,6 @@
 卸载、完整销毁、移除业务容器或清理旧业务卷前，先展示站点或主机、资源名称和 ID、删除范围、数据风险、备份及保留项。核对无误后，在前台终端输入一次 `Y` 或 `y` 并回车。直接回车、输入其他内容或中断都会取消。使用控制台时，由操作人核对最终预览并亲自提交。
 
 OCP 的 AI 集群、专用 LS 和可选的存储销毁分别确认。更换目标或重试时必须重新确认。无人值守仅适用于部署。禁止代答、预填、通过管道输入或绕过确认。命令参数、清单摘要和先前授权均不能替代人工确认。
-
-## 准备
-
-收到压缩包后，先核对发布方提供的 SHA-256。在空目录解压，保留整个 `oceanseek` 目录。使用支持 Skill 的客户端时，将整个目录安装到客户端的技能目录，不要只复制 `SKILL.md`。也可以直接在管理机运行脚本。
-
-```bash
-sha256sum -c oceanseek-0.1.0-public.tar.gz.sha256
-tar -xzf oceanseek-0.1.0-public.tar.gz
-cd oceanseek
-```
 
 ## 选择部署方式
 
@@ -41,7 +41,7 @@ Compose 新装默认选择 23 GiB 标准模式。可用内存达到 6 GiB 且不
 
 测试同学可按[选档验收表](references/single-lab.md#内存选档验收)验证新装。已部署的低配实例需在维护窗口按[保留原卷升至标准模式](references/compose.md#保留原卷升至标准模式)手动调整。目前没有一键在线升配命令。
 
-在联网管理机的解压目录执行其中一条命令。管理机负责下载和传输，目标机负责安装、运行与 SQL 验收。两条命令分别使用不同的空白 Alibaba Cloud Linux 3 x86_64 主机。
+在联网管理机的 Skill 安装目录执行其中一条命令。管理机负责下载和传输，目标机负责安装、运行与 SQL 验收。两条命令分别使用不同的空白 Alibaba Cloud Linux 3 x86_64 主机。
 
 ```bash
 python3 scripts/single-lab.py compose --dedicated-host admin@192.0.2.10
@@ -55,7 +55,7 @@ python3 scripts/single-lab.py helm --dedicated-host admin@192.0.2.11
 
 ### 四机 OCP 部署
 
-在管理机解压目录中执行，依次指定管理机和三台工作机的可互通 IPv4 地址。工作机 3 提供 MinIO。管理机须能通过同名普通用户免交互 SSH 访问全部四台机器。
+在管理机的 Skill 安装目录中执行，依次指定管理机和三台工作机的可互通 IPv4 地址。工作机 3 提供 MinIO。管理机须能通过同名普通用户免交互 SSH 访问全部四台机器。
 
 ```bash
 bash scripts/ocp-lab.sh --dedicated-site 192.0.2.10 192.0.2.11 192.0.2.12 192.0.2.13

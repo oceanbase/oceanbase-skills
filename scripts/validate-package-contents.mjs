@@ -84,6 +84,7 @@ const required = [
   "skills/oceanseek/SKILL.md",
   "skills/oceanseek/package.json",
   "skills/oceanseek/README.md",
+  "skills/oceanseek/LICENSE",
   "skills/oceanseek/agents/openai.yaml",
   "skills/oceanseek/assets/deployment-record.yaml",
   "skills/oceanseek/references/compose.md",

@@ -15,6 +15,7 @@ if (
 where = b"        ssh_config = ssh_client.config\n"
 hook = b"""        import subprocess
         env = os.environ.copy()
+        env.pop("IO_DEFAULT_CONFIRM", None)
         helper = env.pop("OCP_LAB_PREPARE", "")
         if helper:
             if len(cluster_config.servers) != 1 or cluster_config.servers[0].ip != env["OCP_LAB_IP"]:
@@ -39,6 +40,7 @@ def replace(data):
 
 env = dict(
     os.environ,
+    IO_DEFAULT_CONFIRM="1",
     OCP_LAB_PREPARE=str(Path(__file__).resolve().with_name("prepare.py")),
     OCP_LAB_WORK=str(Path.cwd()),
     OCP_LAB_IP=sys.argv[1],

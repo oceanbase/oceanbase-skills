@@ -5,6 +5,7 @@
   "files": [
     "SKILL.md",
     "README.md",
+    "LICENSE",
     "agents/",
     "assets/",
     "references/",

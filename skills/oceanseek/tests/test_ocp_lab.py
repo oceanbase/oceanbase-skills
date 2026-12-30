@@ -93,6 +93,7 @@ class PluginTest(unittest.TestCase):
         def fail(cmd, env, stdin, check):
             self.assertEqual(cmd, ["obd", "cluster", "start", "ocpfinal"])
             self.assertEqual(env["OCP_LAB_IP"], CONTROL)
+            self.assertEqual(env["IO_DEFAULT_CONFIRM"], "1")
             self.assertEqual(stdin, subprocess.DEVNULL)
             self.assertTrue(check)
             self.assertIn(b"OCP_LAB_PREPARE", self.plugin.read_bytes())

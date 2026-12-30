@@ -22,7 +22,13 @@ curl -qfsSL --max-time 600 --proto '=https' --proto-redir '=https' -C - -o layer
 done
 echo "$d  layer"|sha256sum -c -
 tar -xf layer usr/bin/minio usr/bin/mc
-export MINIO_ROOT_USER=$(openssl rand -hex 12) MINIO_ROOT_PASSWORD=$(openssl rand -hex 22)
+MINIO_ROOT_USER=$(openssl rand -hex 12)
+MINIO_ROOT_PASSWORD=$(openssl rand -hex 22)
+if ! [[ $MINIO_ROOT_USER =~ ^[0-9a-f]{24}$ && $MINIO_ROOT_PASSWORD =~ ^[0-9a-f]{44}$ ]]; then
+    echo 'Invalid generated MinIO credentials' >&2
+    exit 1
+fi
+export MINIO_ROOT_USER MINIO_ROOT_PASSWORD
 export host="$2:19920"
 nohup ./usr/bin/minio server --address "$host" --console-address 127.0.0.1:19921 "$HOME/vault/storage" >log 2>&1 </dev/null &
 pid=$!
