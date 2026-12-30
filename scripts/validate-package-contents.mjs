@@ -90,6 +90,8 @@ const required = [
   "skills/oceanseek-ops/scripts/single_lab/files.lock",
   "skills/oceanseek-ops/scripts/single_lab/images.lock",
   "skills/oceanseek-ops/scripts/single_lab/oceanseek-1.0.0.tgz",
+  "skills/oceanseek-ops/scripts/single_lab/LICENSE-ob-operator.txt",
+  "skills/oceanseek-ops/scripts/single_lab/THIRD-PARTY-NOTICES.md",
   "skills/oceanbase-deploy/SKILL.md",
   "skills/oceanbase-deploy/cluster-management/SKILL.md",
   "skills/oceanbase-deploy/obd-administration/SKILL.md",

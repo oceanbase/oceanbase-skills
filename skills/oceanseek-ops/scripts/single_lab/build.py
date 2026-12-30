@@ -147,6 +147,10 @@ def build(mode, folder, transport='https', memory_gib=None):
             job.result()
     for name in ('install.sh', 'sql.sh', mode + '.sh', 'images.lock', 'files.lock'):
         shutil.copyfile(HERE / name, folder / name)
+    if mode == 'helm':
+        # Keep upstream terms with both the downloaded and fallback Chart.
+        for name in ('LICENSE-ob-operator.txt', 'THIRD-PARTY-NOTICES.md'):
+            shutil.copyfile(HERE / name, folder / name)
     write_sums(folder)
 
 

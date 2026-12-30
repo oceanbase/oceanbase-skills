@@ -1,5 +1,11 @@
 # 发布源、制品获取和版本记录
 
+## Helm 制品与许可
+
+当前单机 Helm 入口固定使用 [OceanSeek Chart 1.0.0](https://github.com/oceanbase/ob-operator/releases/tag/oceanseek-1.0.0)。发布新 Chart 不会自动改变这个版本。更新时同步核对文件名、下载地址与摘要、备用包、镜像版本与摘要、部署和运维脚本、许可及测试。不得用新包替换同名旧文件。
+
+本 Skill 原样保留上游 Chart，随附 [Mulan PSL v2 许可副本](../scripts/single_lab/LICENSE-ob-operator.txt) 和 [第三方组件说明](../scripts/single_lab/THIRD-PARTY-NOTICES.md)。两份文件取自上游的 [LICENSE](https://github.com/oceanbase/ob-operator/blob/oceanseek-1.0.0/LICENSE) 和 [THIRD-PARTY-NOTICES.md](https://github.com/oceanbase/ob-operator/blob/oceanseek-1.0.0/scripts/oceanseek/THIRD-PARTY-NOTICES.md)。分发时一并保留，包括 Chart 内 cert-manager 的 LICENSE 与 NOTICE。Skill 不包含 MinIO 或 mc 镜像层。若单独分发离线镜像，请按第三方说明核对对应版本的许可、声明、源码和构建材料。
+
 ## 公开下载
 
 脚本默认从下表中的公开站点获取固定版本，不要求用户登录 Git 服务或容器仓库。目标环境中的 SSH、sudo、Kubernetes 和 OCP 权限仍然需要。允许机器向外下载即可，不要向公网开放数据库、控制台、Kubernetes API 或 MinIO 端口。

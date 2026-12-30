@@ -127,6 +127,10 @@ class ComposeMemory(unittest.TestCase):
             folder = Path(d)
             build.build('helm', folder)
             self.assertFalse((folder / memory.OVERLAY).exists())
+            sums = (folder / 'SHA256SUMS').read_text()
+            for name in ('LICENSE-ob-operator.txt', 'THIRD-PARTY-NOTICES.md'):
+                self.assertEqual((folder / name).read_bytes(), (build.HERE / name).read_bytes())
+                self.assertIn(build.sha(folder / name) + '  ' + name, sums)
             self.assertIn('oceanseek:4.6.3.0-', (folder / 'images.list').read_text())
             with self.assertRaises(ValueError):
                 build.build('helm', folder, memory_gib=12)
