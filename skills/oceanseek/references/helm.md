@@ -94,7 +94,15 @@ K3s 默认通过 Kine 使用 SQLite（`<data-dir>/server/db/state.db`）保存 K
 
 浏览器在其他电脑且 kubectl 在远程主机时，还需浏览器电脑到该主机 loopback 的 SSH 隧道。Dashboard 单独转发；不能用 SQL 端口打开页面。
 
-基线 Dashboard 的 `admin` 初始密码与数据库 `root@sys` 密码独立。用 NOTES 和实际配置定位 Secret，支持自定义 rootExistingSecret，不固定自动生成的 Secret 名。已授权验收时，可通过不回显的目标环境安全凭据通道，将 Secret 直接供客户端使用或写入权限 0600 的临时客户端配置，用后清理；禁止密钥进入命令参数、工具输出、环境转储和报告。只有缺少安全通道时才转交用户在私有终端完成取密和验证。报告只说明凭据引用。是否要求首次改密取决于实际 Dashboard 配置；公开 1.0.0 核对包的 `dashboard.requirePasswordResetOnFirstLogin` 默认为 false。需要改密时按 Dashboard 流程执行，凭据轮换另见 operations.md。
+基线 Dashboard 的 `admin` 初始密码与数据库 `root@sys` 密码独立。用 NOTES 和实际配置定位 Secret，支持自定义 rootExistingSecret，不固定自动生成的 Secret 名。已授权验收时，可通过不回显的目标环境安全凭据通道，将 Secret 直接供客户端使用或写入权限 0600 的临时客户端配置，用后清理；禁止密钥进入命令参数、工具输出、环境转储和报告。只有缺少安全通道时才转交用户在私有终端完成取密和验证。部署记录只保存凭据引用。部署成功后的最终答复按[交付要求](../SKILL.md#交付结果)另附供用户在私有终端执行的数据库初始密码获取命令。是否要求首次改密取决于实际 Dashboard 配置；公开 1.0.0 核对包的 `dashboard.requirePasswordResetOnFirstLogin` 默认为 false。需要改密时按 Dashboard 流程执行，凭据轮换另见 operations.md。
+
+### 获取数据库初始密码
+
+以下 Bash 命令仅供用户在私有终端执行。交付前将示例中的 kubectl 上下文、命名空间、Secret 名和键替换为实际值，沿用部署使用的 kubeconfig。含点号的键需按 JSONPath 规则转义。仅在读取、解码均成功且结果非空时打印密码并换行。
+
+```bash
+(set +x; set -o pipefail; pw=$(kubectl --context default -n oceanseek get secret oceanseek-db-root --allow-missing-template-keys=false -o "jsonpath={.data.password}" 2>/dev/null | base64 -d) && test -n "$pw" && printf "%s\n" "$pw" || { echo "Cannot read database password" >&2; exit 1; })
+```
 
 ## 运维边界
 

@@ -45,4 +45,16 @@ if [[ -n ${PF_PID:-} ]]; then
     wait "$PF_PID" || true
     trap - EXIT
 fi
+# Print commands only. The private terminal runs them later.
+if [[ $mode == compose ]]; then
+    printf -v prefix '%q ' "${DC[@]}"
+    command_hint='cd "$HOME/oceanseek-lab" && '"${prefix}exec -T observer cat /run/secrets/ob_root_password && echo"
+else
+    printf -v prefix '%q ' "${KN[@]}"
+    # JSONPath errors can include the Secret. Only display a complete, non-empty value.
+    command_hint='(set +x; set -o pipefail; pw=$('"${prefix}"'get secret oceanseek-db-root --allow-missing-template-keys=false -o "jsonpath={.data.password}" 2>/dev/null | base64 -d) && test -n "$pw" && printf "%s\n" "$pw" || { echo "Cannot read database password" >&2; exit 1; })'
+    printf 'Keep this running in another terminal on the target host:\n%sport-forward --address 127.0.0.1 svc/oceanseek-sql %s:2883\n' "$prefix" "$SQL_PORT" >&3
+fi
+printf 'SQL login on the target host:\nmysql -h127.0.0.1 -P%s -uroot@sys -p\n' "$SQL_PORT" >&3
+printf 'Database initial password (run privately on the target host): %s\n' "$command_hint" >&3
 report "PASS unattended $mode"

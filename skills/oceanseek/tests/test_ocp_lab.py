@@ -36,6 +36,19 @@ fi
             account = Path(tmp) / "id"
             account.write_text("#!/bin/sh\necho oslab\n")
             account.chmod(0o700)
+            # Model the supported host so this test reaches the routing check on ARM too.
+            uname = Path(tmp) / "uname"
+            uname.write_text('#!/bin/sh\ntest "$1" = -m && echo x86_64\n')
+            uname.chmod(0o700)
+            grep = Path(tmp) / "grep"
+            grep.write_text("""#!/bin/sh
+if [ "$3" = /etc/os-release ]; then
+    echo 'NAME="Alibaba Cloud Linux 3"' | /usr/bin/grep "$1" "$2"
+else
+    exec /usr/bin/grep "$@"
+fi
+""")
+            grep.chmod(0o700)
             result = subprocess.run(
                 ["bash", str(LAB / "preflight.sh"), CONTROL, "oslab", CONTROL] + WORKERS,
                 env=dict(os.environ, PATH=tmp + ":/usr/bin:/bin", HOME="/home/oslab"),
@@ -61,6 +74,43 @@ fi
                 )
                 self.assertNotEqual(result.returncode, 0)
                 self.assertNotIn(b"Preflight", result.stderr)
+
+
+class LoginHintsTest(unittest.TestCase):
+    def test_login_only_after_sql_and_audits(self):
+        # Run the actual final checks and output, without any host preparation or SSH.
+        script = (ROOT / "scripts/ocp-lab.sh").read_text()
+        tail = script[script.index('bash "$base/verify-sql"'):]
+        setup = """set -euo pipefail
+base=$HOME
+py=check_audit
+check_audit() { test "${1##*/}" != "$FAIL"; }
+"""
+        for failure in ("verify-sql", "metadb.py", "audit.py", "requests-audit.py", ""):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory(prefix="ocp home ") as home:
+                (Path(home) / "verify-sql").write_text(
+                    'test "$FAIL" != verify-sql && test "$1" = "192.0.2.11" && test "$2" = "192.0.2.12"\n')
+                password = Path(home) / "ocp-test/instance/db.pw"
+                password.parent.mkdir(parents=True)
+                password.write_text("fixture")
+                env = dict(HOME=home, PATH="/usr/bin:/bin", FAIL=failure)
+                result = subprocess.run(["bash", "-c", setup + tail, "_", CONTROL] + WORKERS,
+                                        cwd=home, env=env, capture_output=True, text=True, timeout=5)
+                self.assertNotIn("fixture", result.stdout + result.stderr)
+                if failure:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, "")
+                    continue
+                self.assertEqual(result.returncode, 0)
+                hint = 'cat "$HOME/ocp-test/instance/db.pw" && echo'
+                self.assertEqual(result.stdout.splitlines(), [
+                    "SQL login from the control host:",
+                    "mysql -h192.0.2.11 -P2881 -uroot@sys -p",
+                    "Database initial password (run privately on the control host): " + hint,
+                    "PASS unattended",
+                ])
+                output = subprocess.check_output(["bash", "-c", hint], cwd=home, env=env, timeout=5)
+                self.assertEqual(output, b"fixture\n")
 
 
 class PluginTest(unittest.TestCase):
