@@ -16,6 +16,34 @@ from single_lab import build
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_login_and_password_hints_only_after_sql_success(self):
+        for mode, port, setup, expected in (
+            ("compose", 32881, "DC=(docker compose -p custom -f compose.yaml)",
+             'cd "$HOME/oceanseek-lab" && docker compose -p custom -f compose.yaml exec -T observer cat /run/secrets/ob_root_password'),
+            ("helm", 12883, "KN=(kubectl --context demo -n custom)",
+             "kubectl --context demo -n custom get secret oceanseek-db-root -o jsonpath='{.data.password}' | base64 -d"),
+        ):
+            for passed in (False, True):
+                with self.subTest(mode=mode, passed=passed), tempfile.TemporaryDirectory() as tmp:
+                    folder = Path(tmp)
+                    (folder / (mode + ".sh")).write_text(f"SQL_PORT={port}\n" + setup + """
+db_password() { touch unexpected-read; echo dummy-private-value; }
+""")
+                    (folder / "sql.sh").write_text("echo SQL PASS" if passed else "echo SQL FAILED")
+                    result = subprocess.run(["bash", str(build.HERE / "install.sh"), mode],
+                                            cwd=folder, capture_output=True, text=True, timeout=5)
+                    self.assertEqual(result.returncode == 0, passed)
+                    self.assertFalse((folder / "unexpected-read").exists())
+                    self.assertNotIn("dummy-private-value", result.stdout + result.stderr +
+                                     (folder / "install.log").read_text())
+                    self.assertEqual(expected in result.stdout, passed)
+                    logins = [line for line in result.stdout.splitlines() if line.startswith("mysql ")]
+                    self.assertEqual(logins, [f"mysql -h127.0.0.1 -P{port} -uroot@sys -p"] if passed else [])
+                    self.assertEqual("port-forward --address 127.0.0.1 svc/oceanseek-sql 12883:2883"
+                                     in result.stdout, passed and mode == "helm")
+                    if passed:
+                        self.assertTrue(result.stdout.rstrip().endswith("PASS unattended " + mode))
+
     def test_empty_host_recipes(self):
         for script in build.HERE.glob("*.sh"):
             subprocess.run(["bash", "-n", str(script)], check=True)
