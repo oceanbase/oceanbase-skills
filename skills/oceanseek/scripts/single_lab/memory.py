@@ -1,6 +1,9 @@
 """Compute a complete memory budget for a fresh OceanSeek Compose stack."""
 import argparse
 import json
+import os
+import platform
+import subprocess
 from pathlib import Path
 import re
 import sys
@@ -32,6 +35,56 @@ def choose_budget(available, requested=None):
         raise ValueError('Compose needs %d GiB, only %d GiB available (short by %d GiB)' %
                          (gib, available, gib - available))
     return gib
+
+
+def _read(*command):
+    try:
+        return subprocess.check_output(command, universal_newlines=True, timeout=30).strip()
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        raise ValueError('OrbStack probe failed: %s %s' % command[:2]) from exc
+
+
+def orbstack_budget(requested=None):
+    """Use only a local Intel Mac's running OrbStack VM for this trial exception."""
+    if (sys.platform != 'darwin' or platform.machine() != 'x86_64' or
+            os.environ.get('DOCKER_HOST') or _read('docker', 'context', 'show') != 'orbstack'):
+        raise ValueError('Expected a local Intel Mac with the orbstack Docker context')
+    socket = _read('docker', 'context', 'inspect', 'orbstack', '--format', '{{.Endpoints.docker.Host}}')
+    if socket != 'unix://' + str(Path.home() / '.orbstack/run/docker.sock'):
+        raise ValueError('Expected the local OrbStack Docker socket')
+    config = _read('orbctl', 'config', 'show')
+    if not re.search(r'^memory_mib: 6144$', config, re.M):
+        raise ValueError('The OrbStack trial requires a configured 6144 MiB VM')
+    docker = ('docker', '--context', 'orbstack')
+    info = _read(*docker, 'info', '--format',
+                 '{{.OperatingSystem}} {{.Architecture}} {{.NCPU}} {{.MemTotal}}')
+    match = re.fullmatch(r'OrbStack x86_64 (\d+) (\d+)', info)
+    if not match or int(match[1]) < 2 or not 5888 * 2**20 <= int(match[2]) <= 6 * 2**30:
+        raise ValueError('Check the running Intel OrbStack VM: need 2+ CPUs and 6 GiB configured')
+
+    # Execute only the locked client image by config ID, never an unverified local tag.
+    lock = Path(__file__).with_name('images.lock').read_text()
+    client = re.search(r'^compose (quay[.]io/sclorg/mariadb-\S+) \S+ (sha256:[0-9a-f]{64})$', lock, re.M)
+    if not client:
+        raise ValueError('Missing pinned Compose client in images.lock')
+    sample = _read(*docker, 'run', '--rm', '--pull', 'never', '--network', 'none',
+                   '--entrypoint', '/bin/sh', client[2], '-ec',
+                   'cat /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.max; grep "^MemAvailable:" /proc/meminfo')
+    free = re.fullmatch(r'max\nmax [0-9]+\nMemAvailable:\s+([0-9]+) kB', sample)
+    if not free:
+        raise ValueError('Cannot confirm unrestricted OrbStack cgroup and MemAvailable')
+    kib = int(free[1])
+    if kib > int(match[2]) // 1024:
+        raise ValueError('MemAvailable exceeds Docker memory')
+    if requested not in (None, MIN_GIB):
+        return choose_budget(kib // 2**20, requested)
+    # Leave the generic 6 GiB gate intact. Never count swap as available RAM.
+    if kib < 5 * 2**20:
+        raise ValueError('OrbStack trial needs 5120 MiB available, found %d MiB' % (kib // 1024))
+    print('OrbStack: %s CPUs, 6144 MiB configured, %d MiB available. '
+          '6 GiB is the sum of container limits, not available RAM.' %
+          (match[1], kib // 1024), file=sys.stderr)
+    return MIN_GIB
 
 
 def warn_budget(gib):
@@ -150,8 +203,11 @@ def check_limits(gib, lines):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('--available', type=int, metavar='GiB',
-                     help='Allocatable whole GiB on target. Auto-select 23G or 6G unless --memory is set.')
+    source = cli.add_mutually_exclusive_group()
+    source.add_argument('--orbstack', action='store_true',
+                        help='Probe a local 6 GiB Intel OrbStack VM for a short SQL trial')
+    source.add_argument('--available', type=int, metavar='GiB',
+                        help='Allocatable whole GiB on target. Auto-select 23G or 6G unless --memory is set.')
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument('--memory', type=parse_budget, help='Explicit total budget, e.g. 20G')
     mode.add_argument('--verify', action='store_true', help='Check the saved overlay')
@@ -160,8 +216,8 @@ def main():
     cli.add_argument('--output', type=Path, default=Path(OVERLAY))
     args = cli.parse_args()
     if args.verify or args.check_model or args.check_limits:
-        if args.available is not None:
-            cli.error('--available is for generation only')
+        if args.available is not None or args.orbstack:
+            cli.error('Resource probes are for generation only')
         gib = verify(args.output)
         if args.check_model:
             check_model(gib, json.load(sys.stdin)['services'])
@@ -171,9 +227,14 @@ def main():
         if args.check_limits:
             warn_budget(gib)
         return
-    if args.available is None and args.memory is None:
+    if args.orbstack:
+        gib = orbstack_budget(args.memory)
+    elif args.available is not None:
+        gib = choose_budget(args.available, args.memory)
+    elif args.memory is not None:
+        gib = args.memory
+    else:
         cli.error('Supply --available for automatic selection or --memory for an explicit budget')
-    gib = args.memory if args.available is None else choose_budget(args.available, args.memory)
     with args.output.open('x') as out:
         out.write(render(gib))
     print('Compose budget: %d GiB' % gib, flush=True)

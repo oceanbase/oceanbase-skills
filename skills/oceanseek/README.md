@@ -37,7 +37,7 @@ OCP 的 AI 集群、专用 LS 和可选的存储销毁分别确认。更换目�
 
 ### Docker Compose 或 Helm
 
-Compose 新装默认选择 23 GiB 标准模式。可用内存达到 6 GiB 且不足 23 GiB 时自动使用 6 GiB。用户可指定整套预算，例如“部署一个 16G 的 OceanSeek”或在下方 Compose 命令中加 `--memory 16G`。预算低于 6 GiB 或可用内存不足时停止。**所有低于 23 GiB 的部署仅用于短时 SQL 验证，不能用于压力测试、性能测试或生产。** 如需压测，请告诉我，我可以检查资源并调大配置。标准模式为整套 23 GiB，建议至少 4 vCPU 和 250 GiB 可用 SSD 空间。Skill 按预算在部署目录生成配置，镜像站只需提供原版 `compose.yaml`。已有 Docker 见[本机安装](references/compose.md)，下列命令仅用于空白专用机。
+Compose 新装默认选择 23 GiB 标准模式。可用内存达到 6 GiB 且不足 23 GiB 时自动使用 6 GiB。用户可指定整套预算，例如“部署一个 16G 的 OceanSeek”或在下方 Compose 命令中加 `--memory 16G`。Intel Mac 上的 OrbStack 配置为 2 核、6 GiB 时，Skill 会自动核对实际资源。Docker 至少有 2 个可用核心、虚拟机可用内存至少 5 GiB 且通过[专用预检](references/compose.md#整套服务的内存预算)即可试用 6 GiB 档。其他环境仍要求至少 6 GiB 可用。指定预算低于 6 GiB 或超出所支持的范围时停止。**所有低于 23 GiB 的部署仅用于短时 SQL 验证，不能用于压力测试、性能测试或生产。** 如需压测，请告诉我，我可以检查资源并调大配置。标准模式为整套 23 GiB，建议至少 4 vCPU 和 250 GiB 可用 SSD 空间。Skill 按预算在部署目录生成配置，镜像站只需提供原版 `compose.yaml`。已有 Docker 见[本机安装](references/compose.md)，下列命令仅用于空白专用机。
 
 测试同学可按[选档验收表](references/single-lab.md#内存选档验收)验证新装。已部署的低配实例需在维护窗口按[保留原卷升至标准模式](references/compose.md#保留原卷升至标准模式)手动调整。目前没有一键在线升配命令。
 

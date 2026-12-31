@@ -10,7 +10,7 @@
 
 只对本版 [files.lock](../scripts/single_lab/files.lock) 校验通过的 OceanSeek 4.6.3.1 单文件包和新卷使用。已有项目按部署记录复用原文件、项目名、环境和顺序，跳过生成步骤。更新 Skill 不会给旧卷自动调参，旧版联测实例继续使用安装时的 Skill。
 
-先按[前置检查](preflight.md)核定可分配的整数 GiB。用户明确给出部署预算时照用，例如“部署一个 20G 的”就使用 `--memory 20G`。只说“机器有 20G”时走自动选择。未指定时，可分配量 ≥23 GiB 选 23 GiB，6 至不足 23 GiB 选 6 GiB。预算低于 6 GiB 或资源不足时停止并报告差额。下表单位均为 MiB，括号内是引擎的 `MEMORY_LIMIT` 设置，计算总预算时只加各容器的上限。
+先按[前置检查](preflight.md)核定可分配的整数 GiB。用户明确给出部署预算时照用，例如“部署一个 20G 的”就使用 `--memory 20G`。只说“机器有 20G”时走自动选择。未指定时，可分配量 ≥23 GiB 选 23 GiB，6 至不足 23 GiB 选 6 GiB。预算低于 6 GiB 或资源不足时停止并报告差额，先检查下方 OrbStack 例外。下表单位均为 MiB，括号内是引擎的 `MEMORY_LIMIT` 设置，计算总预算时只加各容器的上限。
 
 | 总预算 | Observer | 每个 LogService，共 3 个 | MinIO | 监控、网络和初始化等合计 |
 | --- | --- | --- | --- | --- |
@@ -25,13 +25,22 @@
 
 镜像站本版默认数据文件初始 10G、步长 4G、上限 38G。数据文件上限不会在首装时一次性分配，也不会为 MinIO 留出空间。MinIO 的限额针对内存。桶和卷的磁盘容量单独检查。表中预算是 14 个容器的内存上限之和，未计 Docker 守护进程、系统和其他应用。
 
+**Intel Mac 的 6 GiB OrbStack 虚拟机。** 仅本机 Docker context 为 `orbstack` 且 `orbctl config show` 显示 `memory_mib: 6144` 时，用下方专用分支代替通用整数判断。用户不需要传参数。先准备 [images.lock](../scripts/single_lab/images.lock) 锁定的 amd64 MariaDB 客户端镜像。如果本地还没有，按锁中 manifest 摘要拉取并校验配置 ID。探测只运行该 ID 的一次性无网络容器，需保留 `memory.py` 同目录的 `images.lock`。
+
+专用检查要求运行中的 Docker 至少 2 核，报告总内存 5888–6144 MiB（允许最多 256 MiB 系统预留），探测容器没有额外的 CPU、内存 cgroup 上限，Linux `MemAvailable` 至少 5120 MiB。只允许自动或指定 6 GiB，容器上限之和可高于当前可用量，不计入交换空间。说明实测值和内存不足风险。探测失败时停止，不能用宿主机内存或单独传 `--memory` 代替。拉取镜像耗时较长或其他负载变化时，在启动前重新探测到临时文件并比对原覆盖文件。此例外不用于扩容、专用 Linux 安装器或其他虚拟机。
+
 在目标机用 Bash 执行。由 Agent 设置 Skill 绝对路径 `SKILL_DIR`、新实例目录 `DEPLOY_DIR`、项目名 `PROJECT`、实际可分配的整数 `AVAILABLE_GIB`。仅用户明确指定预算时设置 `BUDGET`，否则置空。远程操作时可将 Skill 内的 `memory.py` 放在远端私有临时目录并调整 `MEM`，无需从发布站下载脚本。校验材料后，在首装目录准备回环监听的环境文件，见下文。选用 6 GiB 或 Docker 只有 2 个可用 CPU 时，在同一环境文件中加入 `OBSERVER_CPUS=2`。仅新装执行以下生成步骤。
 
 ```bash
 set -euo pipefail
 cd "$DEPLOY_DIR"
 MEM="$SKILL_DIR/scripts/single_lab/memory.py"
-args=(--available "${AVAILABLE_GIB:?需要目标机可分配的整数 GiB}")
+if [[ $(uname -sm) == "Darwin x86_64" && $(docker context show) == orbstack ]] &&
+   orbctl config show | grep -Fx 'memory_mib: 6144' >/dev/null; then
+  args=(--orbstack)
+else
+  args=(--available "${AVAILABLE_GIB:?需要目标机可分配的整数 GiB}")
+fi
 if [[ -n ${BUDGET:-} ]]; then args+=(--memory "$BUDGET"); fi
 python3 "$MEM" "${args[@]}"
 ```

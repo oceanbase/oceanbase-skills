@@ -33,7 +33,7 @@ Each skill is a self-contained directory with a `SKILL.md` file (plus optional `
 
 ### oceanseek — OceanSeek deployment and operations
 
-[OceanSeek](./skills/oceanseek/README.md) covers Docker Compose, Helm, and OCP deployments. For a fresh Compose deployment, the default is 23 GiB when available. With 6 to less than 23 GiB available, the default is 6 GiB. An explicit budget must fit. Use budgets below 23 GiB only for short SQL checks. They are unsuitable for load testing, performance testing, or production. See [memory settings and manual expansion](./skills/oceanseek/references/compose.md).
+[OceanSeek](./skills/oceanseek/README.md) covers Docker Compose, Helm, and OCP deployments. For a fresh Compose deployment, the default is 23 GiB when available. With 6 to less than 23 GiB available, the default is 6 GiB. A local Intel Mac with a 6 GiB OrbStack VM can also run a short SQL trial after the [dedicated check](./skills/oceanseek/references/compose.md) confirms at least 2 CPUs and 5 GiB available. Larger explicit budgets must fit. Use budgets below 23 GiB only for short SQL checks. They are unsuitable for load testing, performance testing, or production. See [memory settings and manual expansion](./skills/oceanseek/references/compose.md).
 
 > More skills are on the way. Planned areas include OceanBase kernel tuning, SQL diagnostics, migration, and more.
 
