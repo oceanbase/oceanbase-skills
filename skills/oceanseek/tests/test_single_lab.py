@@ -2,6 +2,7 @@
 import gzip
 import hashlib
 import json
+import shlex
 import tarfile
 from pathlib import Path
 import subprocess
@@ -15,35 +16,113 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from single_lab import build
 
 
-class ReleaseTest(unittest.TestCase):
-    def test_login_and_password_hints_only_after_sql_success(self):
-        for mode, port, setup, expected in (
-            ("compose", 32881, "DC=(docker compose -p custom -f compose.yaml)",
-             'cd "$HOME/oceanseek-lab" && docker compose -p custom -f compose.yaml exec -T observer cat /run/secrets/ob_root_password'),
-            ("helm", 12883, "KN=(kubectl --context demo -n custom)",
-             "kubectl --context demo -n custom get secret oceanseek-db-root -o jsonpath='{.data.password}' | base64 -d"),
-        ):
-            for passed in (False, True):
-                with self.subTest(mode=mode, passed=passed), tempfile.TemporaryDirectory() as tmp:
-                    folder = Path(tmp)
-                    (folder / (mode + ".sh")).write_text(f"SQL_PORT={port}\n" + setup + """
+class LoginHintsTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix='test login ')
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name)
+        self.folder = self.home / 'oceanseek-lab'
+        self.folder.mkdir()
+        self.env = dict(HOME=tmp.name, PATH='/usr/bin:/bin', LC_ALL='C')
+
+    def install(self, mode, passed=True):
+        port, setup = {
+            'compose': (43061, 'DC=(docker compose -p custom -f "custom config.yaml")'),
+            'helm': (43062, 'KN=(kubectl --kubeconfig "$PWD/test config" --context demo -n custom)'),
+        }[mode]
+        (self.folder / (mode + '.sh')).write_text(f"SQL_PORT={port}\n" + setup + """
 db_password() { touch unexpected-read; echo dummy-private-value; }
 """)
-                    (folder / "sql.sh").write_text("echo SQL PASS" if passed else "echo SQL FAILED")
-                    result = subprocess.run(["bash", str(build.HERE / "install.sh"), mode],
-                                            cwd=folder, capture_output=True, text=True, timeout=5)
-                    self.assertEqual(result.returncode == 0, passed)
-                    self.assertFalse((folder / "unexpected-read").exists())
-                    self.assertNotIn("dummy-private-value", result.stdout + result.stderr +
-                                     (folder / "install.log").read_text())
-                    self.assertEqual(expected in result.stdout, passed)
-                    logins = [line for line in result.stdout.splitlines() if line.startswith("mysql ")]
-                    self.assertEqual(logins, [f"mysql -h127.0.0.1 -P{port} -uroot@sys -p"] if passed else [])
-                    self.assertEqual("port-forward --address 127.0.0.1 svc/oceanseek-sql 12883:2883"
-                                     in result.stdout, passed and mode == "helm")
-                    if passed:
-                        self.assertTrue(result.stdout.rstrip().endswith("PASS unattended " + mode))
+        (self.folder / 'sql.sh').write_text("echo SQL PASS" if passed else "echo SQL FAILED")
+        result = subprocess.run(['bash', str(build.HERE / 'install.sh'), mode],
+                                cwd=self.folder, env=self.env, capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode == 0, passed)
+        self.assertFalse((self.folder / 'unexpected-read').exists())
+        self.assertNotIn('dummy-private-value', result.stdout + result.stderr +
+                         (self.folder / 'install.log').read_text())
+        lines = result.stdout.splitlines()
+        if not passed:
+            for marker in ('mysql ', 'Database initial password', 'port-forward', 'PASS unattended'):
+                self.assertNotIn(marker, result.stdout)
+            return
+        self.assertEqual(lines[-1], 'PASS unattended ' + mode)
+        self.assertEqual(lines[-3], f'mysql -h127.0.0.1 -P{port} -uroot@sys -p')
+        label = 'Database initial password (run privately on the target host): '
+        self.assertTrue(lines[-2].startswith(label))
+        hint = lines[-2][len(label):]
+        for command in (hint, lines[-3]):
+            subprocess.run(['bash', '-n', '-c', command], check=True, env=self.env)
+        if mode == 'helm':
+            self.kn = ['kubectl', '--kubeconfig', str(self.folder.resolve() / 'test config'),
+                       '--context', 'demo', '-n', 'custom']
+            subprocess.run(['bash', '-n', '-c', lines[-5]], check=True, env=self.env)
+            self.assertEqual(shlex.split(lines[-5]), self.kn + [
+                'port-forward', '--address', '127.0.0.1', 'svc/oceanseek-sql', '43062:2883'])
+        return hint
 
+    def test_no_hints_on_failed_sql(self):
+        for mode in ('compose', 'helm'):
+            with self.subTest(mode=mode):
+                self.install(mode, passed=False)
+
+    def test_compose_login_and_private_command(self):
+        hint = self.install('compose')
+        stub = r"""
+docker() {
+    test "$PWD" = "$HOME/oceanseek-lab" || return 1
+    printf '%s\n' "$@" > "$HOME/args"
+    printf fixture
+}
+"""
+        result = subprocess.run(['bash', '-c', stub + hint], check=True, cwd=self.home,
+                                env=self.env, text=True, capture_output=True, timeout=5)
+        self.assertEqual(result.stdout, 'fixture\n')
+        self.assertEqual((self.home / 'args').read_text().splitlines(), [
+            'compose', '-p', 'custom', '-f', 'custom config.yaml',
+            'exec', '-T', 'observer', 'cat', '/run/secrets/ob_root_password'])
+
+    def test_helm_login_and_private_command(self):
+        hint = self.install('helm')
+        stub = r"""
+kubectl() {
+    printf '%s\n' "$@" > "$HOME/args"
+    printf '%s' "$DATA"
+    if [ "$STATUS" != 0 ]; then echo "fixture diagnostic" >&2; fi
+    return "$STATUS"
+}
+"""
+        for data, status, success in [('Zml4dHVyZQ==', 0, True), ('', 0, False),
+                                      ('', 1, False), ('Zml4dHVyZQ==', 1, False),
+                                      ('Zml4!!!!', 0, False)]:
+            with self.subTest(data=data, status=status):
+                result = subprocess.run(['bash', '-c', stub + hint], cwd=self.home,
+                                        env=dict(self.env, DATA=data, STATUS=str(status)),
+                                        text=True, capture_output=True, timeout=5)
+                self.assertEqual(result.returncode == 0, success)
+                self.assertNotIn("fixture diagnostic", result.stderr)
+                self.assertEqual(result.stdout, 'fixture\n' if success else '')
+                self.assertEqual((self.home / 'args').read_text().splitlines(), self.kn[1:] + [
+                    'get', 'secret', 'oceanseek-db-root', '--allow-missing-template-keys=false',
+                    '-o', 'jsonpath={.data.password}'])
+
+    def test_compose_windows_examples(self):
+        guide = (ROOT / 'references/compose.md').read_text()
+        command = 'docker exec oceanseek-observer-1 cat /run/secrets/ob_root_password'
+        self.assertIn('```powershell\n' + command + '; if ($LASTEXITCODE -eq 0) { Write-Host }', guide)
+        git_bash, = [line for line in guide.splitlines() if line.startswith('MSYS2_ARG_CONV_EXCL=')]
+        stub = r"""
+docker() {
+    test "$MSYS2_ARG_CONV_EXCL" = /run/secrets/ || return 1
+    test "$*" = "exec oceanseek-observer-1 cat /run/secrets/ob_root_password" || return 1
+    printf fixture
+}
+"""
+        result = subprocess.run(['bash', '-c', stub + git_bash], check=True, cwd=self.home,
+                                env=self.env, text=True, capture_output=True, timeout=5)
+        self.assertEqual(result.stdout, 'fixture\n')
+
+
+class ReleaseTest(unittest.TestCase):
     def test_empty_host_recipes(self):
         for script in build.HERE.glob("*.sh"):
             subprocess.run(["bash", "-n", str(script)], check=True)

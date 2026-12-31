@@ -82,9 +82,9 @@ mysql -h127.0.0.1 -P32881 -uroot@sys -p
 
 即使 SQL 已验收通过，也不能只列凭据路径。仅展示命令文本，提醒用户在私有终端自行运行，不要回传结果。禁止为展示而执行取密命令，禁止在对话、日志或报告中输出密码或其编码值。手工改密后初始凭据可能已失效。
 
-- [Docker Compose](references/compose.md#入口和凭据) 使用本次项目实际运行的 Observer 容器名。例如 `docker exec oceanseek-observer-1 cat /run/secrets/ob_root_password`。远程部署时注明在哪台主机执行。
-- [Helm](references/helm.md) 按目标集群、命名空间和实际数据库 Secret 的名称与键生成单字段取密命令。不要输出整个 Secret 或混用 Dashboard 密码。
-- OCP 按实际的数据库密码文件给出命令，四机联测在管理机执行 `cat "$HOME/ocp-test/instance/db.pw"`。若使用外部凭据管理器或无法核实凭据来源，说明获取途径或缺少的信息，不猜测命令、不重置密码。
+- [Docker Compose](references/compose.md#入口和凭据) 使用本次项目实际运行的 Observer 容器名。按执行命令的终端选择示例，Windows 优先用 PowerShell，Git Bash 调用 docker.exe 时排除容器路径转换。远程部署注明目标主机。
+- [Helm](references/helm.md#获取数据库初始密码) 按目标集群、命名空间和实际数据库 Secret 的名称与键生成单字段取密命令。查找或解码失败、字段缺失或值为空时必须返回失败。不要输出整个 Secret 或混用 Dashboard 密码。
+- OCP 按实际的数据库密码文件给出命令，四机联测在管理机执行 `cat "$HOME/ocp-test/instance/db.pw" && echo`。若使用外部凭据管理器或无法核实凭据来源，说明获取途径或缺少的信息，不猜测命令、不重置密码。
 
 **单机 Compose 新装或升配后的最终答复**必须说明实际生效的整套预算。低于 23 GiB 时，无论自动选择还是用户指定，都要在结尾用用户的语言明确告知以下限制、扩容方式和标准配置。即使 SQL 验收通过或脚本已经提示也不能省略。按实际值替换示例中的 6 GiB。
 

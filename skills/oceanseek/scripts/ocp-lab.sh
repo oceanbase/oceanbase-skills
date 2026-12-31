@@ -78,5 +78,5 @@ bash "$base/verify-sql" "$2" "$3"
 "$py" "$base/audit.py"
 "$py" "$base/requests-audit.py"
 printf 'SQL login from the control host:\nmysql -h%s -P2881 -uroot@sys -p\n' "$2"
-echo 'Database initial password (run privately on the control host): cat "$HOME/ocp-test/instance/db.pw"'
+echo 'Database initial password (run privately on the control host): cat "$HOME/ocp-test/instance/db.pw" && echo'
 echo 'PASS unattended'
