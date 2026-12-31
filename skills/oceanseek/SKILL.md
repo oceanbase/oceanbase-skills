@@ -17,9 +17,10 @@ metadata:
 
 仅适用于新建的单机 Docker Compose 实例。先按[前置检查](references/preflight.md)核实目标机可分配给整套服务的内存。仅说明整机容量不算指定部署预算。能实测时直接选档，无需先问用户。
 
-1. 用户明确要求“部署一个 16G 的”等具体规格时，优先按指定的整数 GiB 部署。低于 6 GiB 或超出可分配量时，说明最低要求、可用量和差额，停止部署，不擅自换档。
-2. 未指定时，可分配量达到 23 GiB 就用 **23 GiB 标准模式**。达到 6 GiB 且不足 23 GiB 就用 **6 GiB 短时 SQL 验证模式**。不足 6 GiB 时报告缺口并停止。交互与无人值守采用同一规则。
-3. 已有 Docker 按[本机新装](references/compose.md#整套服务的内存预算)生成并验证分组件覆盖文件。空白专用机按[自动部署](references/single-lab.md)执行，仅在用户指定时传入 `--memory`。保留三份 LogService、MinIO 和监控。已有实例沿用原配置。用户明确要求给本版专用测试实例调大内存时，按[保留原卷升至标准模式](references/compose.md#保留原卷升至标准模式)核对停机授权和引擎参数，不重跑新装。Helm、Kubernetes 和 OCP 沿用各自要求。
+1. 用户明确要求“部署一个 16G 的”等具体规格时，优先按指定的整数 GiB 部署。先检查下述 OrbStack 例外。其余情况低于 6 GiB 或超出可分配量时，说明最低要求、可用量和差额，停止部署，不擅自换档。
+2. 未指定时，可分配量达到 23 GiB 就用 **23 GiB 标准模式**。达到 6 GiB 且不足 23 GiB 就用 **6 GiB 短时 SQL 验证模式**。不足 6 GiB 时先核对下一条，其他情况报告缺口并停止。
+3. **Intel Mac 本机 OrbStack 配置 6144 MiB** 时，无论用户有无指定 6G，按[本机新装](references/compose.md#整套服务的内存预算)自动运行 `memory.py --orbstack`，不要先按整数可用量拒绝。仅限 2 核以上（含 2 核）、实测可用至少 5 GiB 的 6 GiB 短时 SQL 新装。探测失败或指定更大预算时停止，不更改虚拟机设置。
+4. 已有 Docker 按[本机新装](references/compose.md#整套服务的内存预算)生成并验证分组件覆盖文件。空白专用机按[自动部署](references/single-lab.md)执行，仅在用户指定时传入 `--memory`。保留三份 LogService、MinIO 和监控。已有实例沿用原配置。用户明确要求给本版专用测试实例调大内存时，按[保留原卷升至标准模式](references/compose.md#保留原卷升至标准模式)核对停机授权和引擎参数，不重跑新装。Helm、Kubernetes 和 OCP 沿用各自要求。
 
 ## 卸载前确认
 
